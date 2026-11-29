@@ -68,7 +68,7 @@ test('strict validation rejects malformed presets and duplicate stable IDs',()=>
 });
 test('browser-global loading gives identical CPU output without Node imports',()=>{
  const api=get(),context=vm.createContext({});
- for(const file of ['fog-field.js','fog-scene.js'])vm.runInContext(fs.readFileSync(require.resolve('../assets/rolling-fog/src/'+file),'utf8'),context);
+ for(const file of ['template/src/curve-core.js','template/src/color-core.js','rolling-fog/src/fog-field.js','rolling-fog/src/fog-scene.js'])vm.runInContext(fs.readFileSync(require.resolve('../assets/'+file),'utf8'),context);
  const actual=vm.runInContext('Array.from(FxFogScene.createPlan(FxFogScene.defaults()).frameAt(.7).rasterize(8,8))',context);
  assert.deepEqual(Array.from(actual),Array.from(api.createPlan(api.defaults()).frameAt(.7).rasterize(8,8)));
 });

@@ -4,7 +4,7 @@ Issue [#26](https://github.com/maximsokal/pixi-spine-fx-lab/issues/26). Implemen
 
 The existing CPU modules `assets/rolling-fog/src/fog-field.js` and `fog-scene.js` provide deterministic periodic noise, independent banks and straight RGBA sampling. The default preset has four layer slots (three enabled). The layer count is the length of `settings.layers` (1–8), not a second scalar setting. The maximum alpha applies per layer before source-over composition; combined alpha can be higher. The non-world anchor resolver must return the final world pose; missing anchors hide only their layer. The loop defaults to 120 frames at 60 FPS; one-shot requires 40 frames and is transparent at 39/60 s.
 
-The following Blueprint declares the intended remaining editor contract. Curves, palette variants, wisp schedules, quality profiles and GPU/export paths are not yet connected. The CPU raster is bounded to 512×512; proposed quality resolutions are samples per axis, not a certified performance profile. Preserve the existing Pixi and Spine pins and independent specialized editors. Do not advertise a working standalone editor until real acceptance passes.
+The following Blueprint declares the intended remaining editor contract. Bank density and vertical falloff now use the shared FxCurves evaluator through `settings.appearance.fogDensityCurve` and `settings.appearance.verticalFalloffCurve`. New presets enable both curves; older v1 presets without `appearance` normalize to `appearance: null` and preserve their original look. Density scales bank opacity, not flow speed. Loop density must have equal endpoints and no stepped jump at the seam. Optional `settings.appearance.bankPalette` uses FxColors and overrides bank RGB and alpha; `null` preserves each layer’s RGB. Natural, Stylized and Magical bank palettes use the effectTime domain, sampled forward then backward in a loop and forward in a one-shot. Particle-age palette and Wisp Alpha are separate planned controls; wisp schedules, quality profiles and GPU/export paths are not yet connected. The CPU raster is bounded to 512×512; proposed quality resolutions are samples per axis, not a certified performance profile. Preserve the existing Pixi and Spine pins and independent specialized editors. Do not advertise a working standalone editor until real acceptance passes.
 
 ## Machine-checkable Blueprint
 
@@ -362,7 +362,7 @@ The following Blueprint declares the intended remaining editor contract. Curves,
   "implementation": {
     "status": "specification-only",
     "sourceFiles": [],
-    "notes": "CPU fog-field.js and fog-scene.js exist. No editor, GPU, PNG or ZIP certification."
+    "notes": "CPU fog-field.js and fog-scene.js exist, including shared bank density/falloff and optional effectTime bank palette. No editor, GPU, PNG or ZIP certification."
   }
 }
 ```
