@@ -1,0 +1,368 @@
+# AIR-04 — Rolling Fog
+
+Issue [#26](https://github.com/maximsokal/pixi-spine-fx-lab/issues/26). Implementation candidate; acceptance pending.
+
+The existing CPU modules `assets/rolling-fog/src/fog-field.js` and `fog-scene.js` provide deterministic periodic noise, independent banks and straight RGBA sampling. The default preset has four layer slots (three enabled). The layer count is the length of `settings.layers` (1–8), not a second scalar setting. The maximum alpha applies per layer before source-over composition; combined alpha can be higher. The non-world anchor resolver must return the final world pose; missing anchors hide only their layer. The loop defaults to 120 frames at 60 FPS; one-shot requires 40 frames and is transparent at 39/60 s.
+
+The following Blueprint declares the intended remaining editor contract. Curves, palette variants, wisp schedules, quality profiles and GPU/export paths are not yet connected. The CPU raster is bounded to 512×512; proposed quality resolutions are samples per axis, not a certified performance profile. Preserve the existing Pixi and Spine pins and independent specialized editors. Do not advertise a working standalone editor until real acceptance passes.
+
+## Machine-checkable Blueprint
+
+```json
+{
+  "blueprintSchemaVersion": 1,
+  "effectId": "fx.air.rolling-fog",
+  "effectVersion": "0.1.0",
+  "presetSchemaVersion": 1,
+  "category": "air",
+  "styles": [
+    "natural",
+    "stylized",
+    "magical"
+  ],
+  "visualGoal": "Soft drifting low-contrast fog banks with transparent edges and an optional thin tendril.",
+  "phases": [
+    {
+      "id": "start",
+      "at": 0,
+      "look": "Loop starts with existing fog; one-shot starts transparent"
+    },
+    {
+      "id": "thicken",
+      "at": 0.4,
+      "look": "Visible soft fog with independently moving banks"
+    },
+    {
+      "id": "end",
+      "at": 1,
+      "look": "Periodic seam or transparent one-shot terminal"
+    }
+  ],
+  "layers": [
+    {
+      "id": "far-bank",
+      "kind": "geometry",
+      "position": "behind",
+      "purpose": "Far fog bank"
+    },
+    {
+      "id": "far-bank-2",
+      "kind": "geometry",
+      "position": "behind",
+      "purpose": "Second far fog bank"
+    },
+    {
+      "id": "near-bank",
+      "kind": "geometry",
+      "position": "front",
+      "purpose": "Near fog bank"
+    },
+    {
+      "id": "tendril",
+      "kind": "geometry",
+      "position": "front",
+      "purpose": "Optional thin tendril, disabled by default"
+    }
+  ],
+  "emitterAnchors": [
+    {
+      "id": "far-bank",
+      "space": "world/local/Spine",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "far-bank-2",
+      "space": "world/local/Spine",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "near-bank",
+      "space": "world/local/Spine",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "tendril",
+      "space": "world/local/Spine",
+      "onMissing": "hide-only-this-layer"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "flowSpeed",
+      "type": "number",
+      "default": 18,
+      "unit": "logical-pixels-per-second",
+      "controlGroup": "Motion",
+      "exportPath": "settings.flowSpeed",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "key": "noiseScale",
+      "type": "number",
+      "default": 0.012,
+      "unit": "inverse-logical-pixels",
+      "controlGroup": "Fog",
+      "exportPath": "settings.noiseScale",
+      "min": 0.002,
+      "max": 0.08,
+      "step": 0.001
+    },
+    {
+      "key": "maximumAlpha",
+      "type": "number",
+      "default": 0.45,
+      "unit": "normalized",
+      "controlGroup": "Fog",
+      "exportPath": "settings.maximumAlpha",
+      "min": 0,
+      "max": 0.9,
+      "step": 0.01
+    },
+    {
+      "key": "softness",
+      "type": "number",
+      "default": 0.85,
+      "unit": "normalized",
+      "controlGroup": "Fog",
+      "exportPath": "settings.softness",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "type": "number",
+      "default": 100,
+      "unit": "logical-pixels",
+      "controlGroup": "Fog",
+      "exportPath": "settings.height",
+      "min": 15,
+      "max": 400,
+      "step": 1
+    },
+    {
+      "key": "seed",
+      "type": "integer",
+      "default": 217,
+      "unit": "int32",
+      "controlGroup": "Advanced",
+      "exportPath": "settings.seed",
+      "min": -2147483648,
+      "max": 2147483647,
+      "step": 1
+    },
+    {
+      "key": "durationFrames",
+      "type": "integer",
+      "default": 120,
+      "unit": "frames-at-60fps",
+      "controlGroup": "Timing",
+      "exportPath": "settings.durationFrames",
+      "min": 1,
+      "max": 3600,
+      "step": 1
+    },
+    {
+      "key": "mode",
+      "type": "enum",
+      "default": "loop",
+      "unit": "mode",
+      "controlGroup": "Timing",
+      "exportPath": "settings.mode",
+      "choices": [
+        "loop",
+        "oneShot"
+      ]
+    }
+  ],
+  "controlGroups": [
+    "Fog",
+    "Motion",
+    "Advanced",
+    "Timing"
+  ],
+  "requiredContracts": [
+    "parameters",
+    "curves",
+    "spacing",
+    "emitters",
+    "colors",
+    "timeline"
+  ],
+  "curves": [
+    {
+      "id": "fog-density",
+      "key": "fogDensityCurve",
+      "domain": "effectTime",
+      "contract": "curves",
+      "keys": [
+        [
+          0,
+          0.35
+        ],
+        [
+          0.4,
+          0.8
+        ],
+        [
+          1,
+          0.35
+        ]
+      ]
+    },
+    {
+      "id": "vertical-falloff",
+      "key": "verticalFalloffCurve",
+      "domain": "pathPosition",
+      "contract": "curves",
+      "keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0.35,
+          1
+        ],
+        [
+          0.8,
+          0.6
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "wisp-alpha",
+      "key": "wispAlphaCurve",
+      "domain": "particleAge",
+      "contract": "curves",
+      "keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "spacing": {
+    "contract": "spacing",
+    "modes": [
+      "even",
+      "random",
+      "clustered"
+    ],
+    "meanSpacingPx": 25,
+    "note": "Planned independent temporal rate and arc-length wisp placement; current CPU field has no particle emission."
+  },
+  "palettes": [
+    {
+      "id": "natural-fog",
+      "key": "palette",
+      "domain": "particleAge",
+      "contract": "colors",
+      "stops": [
+        [
+          0,
+          "#CED3DB",
+          1
+        ],
+        [
+          1,
+          "#818D9D",
+          1
+        ]
+      ]
+    }
+  ],
+  "rng": {
+    "policy": "seeded-per-instance",
+    "seedParameter": "seed",
+    "streamPolicy": "Stable layer ID and seed; no global random state"
+  },
+  "rendering": {
+    "approach": "composition",
+    "strategy": "Bounded independently transformed noise fields; CPU reference exists, Pixi adapter pending.",
+    "backends": [
+      "webgl1",
+      "webgl2",
+      "webgpu"
+    ],
+    "runtimePins": {
+      "pixi": "8.22.0",
+      "spine": "4.2.120"
+    },
+    "fallback": "Report actual backend; no silent fallback claims",
+    "shaderStatus": "not implemented or tested"
+  },
+  "qualityBudgets": {
+    "low": {
+      "layers": 8,
+      "fieldSamplesPerAxis": 128
+    },
+    "balanced": {
+      "layers": 8,
+      "fieldSamplesPerAxis": 256
+    },
+    "high": {
+      "layers": 8,
+      "fieldSamplesPerAxis": 512
+    }
+  },
+  "tests": {
+    "verified": false,
+    "evidence": [],
+    "required": [
+      "Independent layer transforms, seeds, toggles, and missing anchor behavior",
+      "Actual rate and arc-length spacing witnesses",
+      "Loop continuity and transparent 40-frame one-shot terminal",
+      "Editable curves and palettes with preset round-trip",
+      "Real backend and camera-invariant straight-alpha PNG",
+      "Both offline developer ZIPs and independent visible-pixel acceptance"
+    ]
+  },
+  "outOfScope": [
+    "3D volumetric fog",
+    "Global screen overlay",
+    "Automatic runtime upgrades"
+  ],
+  "exportMapping": {
+    "presetSchemaVersion": 1,
+    "settingsRoot": "settings",
+    "parameterMap": {
+      "flowSpeed": "settings.flowSpeed",
+      "noiseScale": "settings.noiseScale",
+      "maximumAlpha": "settings.maximumAlpha",
+      "softness": "settings.softness",
+      "height": "settings.height",
+      "seed": "settings.seed",
+      "durationFrames": "settings.durationFrames",
+      "mode": "settings.mode"
+    },
+    "preview": "not-implemented",
+    "pngBake": "not-implemented",
+    "developerZip": "not-implemented"
+  },
+  "migration": {
+    "from": [],
+    "unknownVersion": "reject"
+  },
+  "implementation": {
+    "status": "specification-only",
+    "sourceFiles": [],
+    "notes": "CPU fog-field.js and fog-scene.js exist. No editor, GPU, PNG or ZIP certification."
+  }
+}
+```

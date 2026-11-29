@@ -292,7 +292,7 @@
       "issue": 26,
       "title": "Rolling Fog",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.air.rolling-fog",
       "coreIssues": [
         3,
         4,
