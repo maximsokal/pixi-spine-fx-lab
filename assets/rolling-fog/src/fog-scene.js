@@ -97,12 +97,18 @@
    });
    function coordinates(x,y){number(x,'x',-100000,100000);number(y,'y',-100000,100000);}
    function sampleLayer(id,x,y){coordinates(x,y);const row=rows.find(v=>v.layer.id===id);if(!row)fail('layer ID');return row.sample(x,y);}
-   function samplePixel(x,y){
+   function compositePixel(selected,x,y){
     coordinates(x,y);let r=0,g=0,b=0,a=0;
-    for(const row of rows){const [red,green,blue,opacity]=row.sample(x,y);if(!opacity)continue;const remain=1-opacity;r=red*opacity+r*remain;g=green*opacity+g*remain;b=blue*opacity+b*remain;a=opacity+a*remain;}
+    for(const row of selected){const [red,green,blue,opacity]=row.sample(x,y);if(!opacity)continue;const remain=1-opacity;r=red*opacity+r*remain;g=green*opacity+g*remain;b=blue*opacity+b*remain;a=opacity+a*remain;}
     const byte=Math.round(a*255);return byte?[Math.round(r/a),Math.round(g/a),Math.round(b/a),byte]:[0,0,0,0];
    }
-   function rasterize(width,height){integer(width,'raster width',1,512);integer(height,'raster height',1,512);const rgba=new Uint8Array(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++)rgba.set(samplePixel((x+.5)*512/width,(y+.5)*512/height),(y*width+x)*4);return rgba;}
+   function samplePixel(x,y){return compositePixel(rows,x,y);}
+   function rasterize(width,height,ids){
+    integer(width,'raster width',1,512);integer(height,'raster height',1,512);
+    let selected=rows;if(ids!==undefined){if(!Array.isArray(ids)||new Set(ids).size!==ids.length||Array.from(ids).some(id=>!rows.some(row=>row.layer.id===id)))fail('raster layer IDs');const set=new Set(ids);selected=rows.filter(row=>set.has(row.layer.id));}
+    const rgba=new Uint8Array(width*height*4);if(!selected.length)return rgba;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)rgba.set(compositePixel(selected,(x+.5)*512/width,(y+.5)*512/height),(y*width+x)*4);return rgba;
+   }
    function wispParticles(id){const row=rows.find(v=>v.layer.id===id);if(!row)fail('layer ID');return row.particles||[];}
    return Object.freeze({sampleLayer,samplePixel,rasterize,wispParticles});
   }
