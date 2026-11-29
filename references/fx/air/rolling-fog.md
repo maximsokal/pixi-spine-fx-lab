@@ -4,7 +4,7 @@ Issue [#26](https://github.com/maximsokal/pixi-spine-fx-lab/issues/26). Implemen
 
 The existing CPU modules `assets/rolling-fog/src/fog-field.js` and `fog-scene.js` provide deterministic periodic noise, independent banks and straight RGBA sampling. The default preset has four layer slots (three enabled). The layer count is the length of `settings.layers` (1–8), not a second scalar setting. The maximum alpha applies per layer before source-over composition; combined alpha can be higher. The non-world anchor resolver must return the final world pose; missing anchors hide only their layer. The loop defaults to 120 frames at 60 FPS; one-shot requires 40 frames and is transparent at 39/60 s.
 
-The following Blueprint declares the intended remaining editor contract. Bank density and vertical falloff now use the shared FxCurves evaluator through `settings.appearance.fogDensityCurve` and `settings.appearance.verticalFalloffCurve`. New presets enable both curves; older v1 presets without `appearance` normalize to `appearance: null` and preserve their original look. Density scales bank opacity, not flow speed. Loop density must have equal endpoints and no stepped jump at the seam. Optional `settings.appearance.bankPalette` uses FxColors and overrides bank RGB and alpha; `null` preserves each layer’s RGB. Natural, Stylized and Magical bank palettes use the effectTime domain, sampled forward then backward in a loop and forward in a one-shot. Particle-age palette and Wisp Alpha are separate planned controls; wisp schedules, quality profiles and GPU/export paths are not yet connected. The CPU raster is bounded to 512×512; proposed quality resolutions are samples per axis, not a certified performance profile. Preserve the existing Pixi and Spine pins and independent specialized editors. Do not advertise a working standalone editor until real acceptance passes.
+The following Blueprint declares the intended remaining editor contract. Bank density and vertical falloff now use the shared FxCurves evaluator through `settings.appearance.fogDensityCurve` and `settings.appearance.verticalFalloffCurve`. New presets enable both curves; older v1 presets without `appearance` normalize to `appearance: null` and preserve their original look. Density scales bank opacity, not flow speed. Loop density must have equal endpoints and no stepped jump at the seam. Optional `settings.appearance.bankPalette` uses FxColors and overrides bank RGB and alpha; `null` preserves each layer’s RGB. Natural, Stylized and Magical bank palettes use the effectTime domain, sampled forward then backward in a loop and forward in a one-shot. Optional `settings.wisps` enables particle wisps only in enabled tendril layers; missing or null preserves earlier presets. The default is null. `FxFogWisps.defaults()` provides 12 events/s, 25 logical px mean spacing, 48-frame lifetime, Even/Random/Clustered placement, seeded spacing jitter, optional physical `spacingCurve`, editable particle-age alpha and RGBA palette. The existing density curve drives actual spawn timestamps through FxSpacing, independently of flow speed and arc-length placement. Each layer uses a bounded local cubic path (not yet editable), and seeds include its stable ID. Lifetimes are capped at one loop period; one-shot is causal in local time and globally transparent at the terminal frame. Up to 512 scheduled events per layer and 1024 sites; over-budget presets are rejected, not truncated. `wispSchedule(id)` exposes actual event timestamps and distances, and `frameAt(t).wispParticles(id)` returns local-space ellipse primitives. The same CPU RGBA oracle composites them above their owning bank. Quality profiles, real Spine/Pixi rendering and export paths are not yet connected. The CPU raster is bounded to 512×512; proposed quality resolutions are samples per axis, not a certified performance profile. Preserve the existing Pixi and Spine pins and independent specialized editors. Do not advertise a working standalone editor until real acceptance passes.
 
 ## Machine-checkable Blueprint
 
@@ -265,7 +265,7 @@ The following Blueprint declares the intended remaining editor contract. Bank de
       "clustered"
     ],
     "meanSpacingPx": 25,
-    "note": "Planned independent temporal rate and arc-length wisp placement; current CPU field has no particle emission."
+    "note": "Optional tendril wisp CPU schedule uses independent temporal rate and arc-length placement; renderer and UI pending."
   },
   "palettes": [
     {
@@ -362,7 +362,7 @@ The following Blueprint declares the intended remaining editor contract. Bank de
   "implementation": {
     "status": "specification-only",
     "sourceFiles": [],
-    "notes": "CPU fog-field.js and fog-scene.js exist, including shared bank density/falloff and optional effectTime bank palette. No editor, GPU, PNG or ZIP certification."
+    "notes": "CPU fog-field.js, fog-scene.js and fog-wisps.js exist, including shared curves, palettes and independent temporal/spatial wisp schedules. No editor, GPU, PNG or ZIP certification."
   }
 }
 ```

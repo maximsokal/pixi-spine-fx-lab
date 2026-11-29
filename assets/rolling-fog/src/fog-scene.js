@@ -1,9 +1,9 @@
 (function(root,factory){
- const api=Object.freeze(factory(root.FxFogField||(typeof require==='function'?require('./fog-field.js'):null),root.FxCurves||(typeof require==='function'?require('../../template/src/curve-core.js'):null),root.FxColors||(typeof require==='function'?require('../../template/src/color-core.js'):null)));
+ const api=Object.freeze(factory(root.FxFogField||(typeof require==='function'?require('./fog-field.js'):null),root.FxCurves||(typeof require==='function'?require('../../template/src/curve-core.js'):null),root.FxColors||(typeof require==='function'?require('../../template/src/color-core.js'):null),root.FxFogWisps||(typeof require==='function'?require('./fog-wisps.js'):null)));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxFogScene=api;
-})(globalThis,function(Field,Curves,Colors){
+})(globalThis,function(Field,Curves,Colors,Wisps){
  'use strict';
- if(!Field||!Curves||!Colors)throw Error('AIR-04 requires FxFogField, FxCurves and FxColors');
+ if(!Field||!Curves||!Colors||!Wisps)throw Error('AIR-04 requires FxFogField, FxCurves, FxColors and FxFogWisps');
  const fail=name=>{throw RangeError('AIR-04 invalid '+name);};
  function number(v,name,min,max){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)fail(name);return v;}
  function integer(v,name,min,max){number(v,name,min,max);if(!Number.isInteger(v))fail(name);return v;}
@@ -36,7 +36,7 @@
   if(result.bankPalette&&(result.bankPalette.parameterKey!=='bankPalette'||result.bankPalette.domain!=='effectTime'))fail('bank palette binding');
   return result;
  }
- function defaults(){return {schemaVersion:1,mode:'loop',...Field.defaults(),appearance:defaultAppearance(),layers:[
+ function defaults(){return {schemaVersion:1,mode:'loop',...Field.defaults(),appearance:defaultAppearance(),wisps:null,layers:[
   layer('far-bank','far',71,-15,.7,[129,141,157]),layer('far-bank-2','far',89,12,.55,[157,169,182]),
   layer('near-bank','near',113,0,1,[206,211,219]),{...layer('tendril','tendril',137,-30,.5,[206,211,219],false),heightScale:.25,width:320}
  ]};}
@@ -48,6 +48,7 @@
  }
  function normalize(input){
   if(input&&typeof input==='object'&&!Array.isArray(input)&&!Object.hasOwn(input,'appearance'))input={...input,appearance:null};
+  if(input&&typeof input==='object'&&!Array.isArray(input)&&!Object.hasOwn(input,'wisps'))input={...input,wisps:null};
   exact(input,configKeys,'settings');if(input.schemaVersion!==1)fail('schemaVersion');
   const base=Field.createField(Object.fromEntries(Object.keys(Field.defaults()).map(k=>[k,input[k]]))).settings;
   const mode=pick(input.mode,['loop','oneShot'],'mode');if(mode==='oneShot'&&base.durationFrames!==40)fail('oneShot duration');
@@ -56,13 +57,13 @@
    exact(l,layerKeys,'layer');if(typeof l.id!=='string'||!/^[a-z][a-z0-9_-]{0,63}$/i.test(l.id)||ids.has(l.id))fail('layer ID');ids.add(l.id);
    if(!Array.isArray(l.color)||l.color.length!==3)fail('color');
    return {id:l.id,kind:pick(l.kind,['near','far','tendril'],'kind'),seed:integer(l.seed,'layer seed',-2147483648,2147483647),x:number(l.x,'layer x',-10000,10000),y:number(l.y,'layer y',-10000,10000),rotation:number(l.rotation,'layer rotation',-360,360),timeOffsetFrames:integer(l.timeOffsetFrames,'time offset',-3600,3600),enabled:bool(l.enabled,'enabled'),visible:bool(l.visible,'visible'),alpha:number(l.alpha,'layer alpha',0,1),color:Array.from(l.color,v=>integer(v,'RGB',0,255)),width:number(l.width,'width',15,1024),heightScale:number(l.heightScale,'height scale',.1,1),anchor:normalizeAnchor(l.anchor)};
-  });return freeze({schemaVersion:1,mode,...base,appearance:normalizeAppearance(input.appearance,mode),layers});
+  });return freeze({schemaVersion:1,mode,...base,appearance:normalizeAppearance(input.appearance,mode),wisps:Wisps.normalize(input.wisps),layers});
  }
  function phase(t,frames){const authored=t*60,nearest=Math.round(authored),v=Math.abs(authored-nearest)<=6e-8?nearest:authored;return ((v%frames)+frames)%frames/60;}
  function createPlan(input){
   const settings=normalize(input),period=settings.durationFrames/60,one=settings.mode==='oneShot',end=(settings.durationFrames-1)/60;
   const base=Object.fromEntries(Object.keys(Field.defaults()).map(k=>[k,settings[k]]));
-  const compiled=settings.layers.map(l=>({layer:l,field:Field.createField({...base,height:Math.max(15,base.height*l.heightScale),seed:(settings.seed^l.seed^hash(l.id))|0})}));
+  const compiled=settings.layers.map(l=>({layer:l,wisps:Wisps.createLayerPlan(settings,l),field:Field.createField({...base,height:Math.max(15,base.height*l.heightScale),seed:(settings.seed^l.seed^hash(l.id))|0})}));
   const fade=t=>t<=0||t>=end?0:Math.min(smooth(t/(end*.2)),smooth((end-t)/(end*.2)));
   const appearance=settings.appearance,falloffCache=new Map();
   function falloff(position){
@@ -75,34 +76,38 @@
   function frameAt(seconds,resolveAnchor){
    number(seconds,'seconds',0,1e8);if(resolveAnchor!==undefined&&typeof resolveAnchor!=='function')fail('anchor resolver');
    const t=one?seconds:phase(seconds,settings.durationFrames),frameFade=one?fade(t):1;
-   const rows=compiled.map(({layer:l,field})=>{
+   const rows=compiled.map(({layer:l,field,wisps})=>{
     const offset=l.timeOffsetFrames/60,local=one?t-offset:phase(t-offset,settings.durationFrames),envelope=l.alpha*frameFade*(one?fade(local):1);
-    if(!l.enabled||!l.visible||!envelope||!settings.maximumAlpha)return {layer:l,sample:()=>0};
+    if(!l.enabled||!l.visible||!envelope||!settings.maximumAlpha)return {layer:l,sample:()=>[0,0,0,0]};
     const progress=local/(one?end:period),density=appearance?Curves.evaluate(appearance.fogDensityCurve,progress):1;
     const rgba=appearance?.bankPalette?Colors.sample(appearance.bankPalette,one?progress:1-Math.abs(2*progress-1)):[...l.color,1];
-    const alpha=envelope*density*rgba[3];if(!alpha)return {layer:l,sample:()=>0};
+    const alpha=envelope*density*rgba[3];
     const a=l.anchor,pose=a.type==='world'?a:resolveAnchor?.(a,seconds);
-    if(pose==null)return {layer:l,sample:()=>0};
+    if(pose==null)return {layer:l,sample:()=>[0,0,0,0]};
     const px=number(pose.x,'resolved x',-100000,100000),py=number(pose.y,'resolved y',-100000,100000),ar=number(pose.rotation,'resolved rotation',-360000,360000)*Math.PI/180;
     const x=px+l.x*Math.cos(ar)-l.y*Math.sin(ar),y=py+l.x*Math.sin(ar)+l.y*Math.cos(ar),r=ar+l.rotation*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
-    return {layer:l,color:rgba.slice(0,3),sample:(wx,wy)=>{
+    const particles=wisps?wisps.particles(local,envelope):[];
+    return {layer:l,color:rgba.slice(0,3),particles,sample:(wx,wy)=>{
      const dx=wx-x,dy=wy-y,lx=dx*co+dy*si,ly=-dx*si+dy*co,edge=1-Math.abs(lx)/(l.width/2);
-     if(edge<=0)return 0;
-     const raw=field.sample(lx,ly,local);
-     return raw?alpha*smooth(edge/(.05+.45*settings.softness))*raw*falloff(ly/field.settings.height+.5):0;
+     const raw=edge>0&&alpha?field.sample(lx,ly,local):0;
+     const opacity=raw?alpha*smooth(edge/(.05+.45*settings.softness))*raw*falloff(ly/field.settings.height+.5):0;
+     const bank=opacity?[...rgba.slice(0,3),opacity]:[0,0,0,0];
+     return particles.length?Wisps.composite(bank,particles,lx,ly):bank;
     }};
    });
    function coordinates(x,y){number(x,'x',-100000,100000);number(y,'y',-100000,100000);}
-   function sampleLayer(id,x,y){coordinates(x,y);const row=rows.find(v=>v.layer.id===id);if(!row)fail('layer ID');const a=row.sample(x,y);return a?[...row.color,a]:[0,0,0,0];}
+   function sampleLayer(id,x,y){coordinates(x,y);const row=rows.find(v=>v.layer.id===id);if(!row)fail('layer ID');return row.sample(x,y);}
    function samplePixel(x,y){
     coordinates(x,y);let r=0,g=0,b=0,a=0;
-    for(const row of rows){const opacity=row.sample(x,y);if(!opacity)continue;const [red,green,blue]=row.color,remain=1-opacity;r=red*opacity+r*remain;g=green*opacity+g*remain;b=blue*opacity+b*remain;a=opacity+a*remain;}
+    for(const row of rows){const [red,green,blue,opacity]=row.sample(x,y);if(!opacity)continue;const remain=1-opacity;r=red*opacity+r*remain;g=green*opacity+g*remain;b=blue*opacity+b*remain;a=opacity+a*remain;}
     const byte=Math.round(a*255);return byte?[Math.round(r/a),Math.round(g/a),Math.round(b/a),byte]:[0,0,0,0];
    }
    function rasterize(width,height){integer(width,'raster width',1,512);integer(height,'raster height',1,512);const rgba=new Uint8Array(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++)rgba.set(samplePixel((x+.5)*512/width,(y+.5)*512/height),(y*width+x)*4);return rgba;}
-   return Object.freeze({sampleLayer,samplePixel,rasterize});
+   function wispParticles(id){const row=rows.find(v=>v.layer.id===id);if(!row)fail('layer ID');return row.particles||[];}
+   return Object.freeze({sampleLayer,samplePixel,rasterize,wispParticles});
   }
-  return Object.freeze({settings,period,frameAt});
+  function wispSchedule(id){const row=compiled.find(v=>v.layer.id===id);if(!row)fail('layer ID');return row.wisps?.trace||null;}
+  return Object.freeze({settings,period,frameAt,wispSchedule});
  }
  return {defaults,normalize,createPlan,bankPalette};
 });
