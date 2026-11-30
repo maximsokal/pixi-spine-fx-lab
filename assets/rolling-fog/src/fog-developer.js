@@ -1,11 +1,11 @@
 (function(root,factory){const api=Object.freeze(factory());if(typeof module==='object'&&module.exports)module.exports=api;else root.FxFogDeveloper=api;})(globalThis,function(){
  'use strict';
- const MODULES=[['curve-core','FxCurves',[]],['spacing-core','FxSpacing',['curve-core']],['color-core','FxColors',['curve-core']],['fog-field','FxFogField',[]],['fog-wisps','FxFogWisps',['curve-core','spacing-core','color-core']],['fog-scene','FxFogScene',['fog-field','fog-wisps','curve-core','color-core']],['fog-runtime','FxFogRuntime',['fog-scene']],['fog-editor','FxFogEditor',['fog-scene']]];
+ const MODULES=[['curve-core','FxCurves',[]],['spacing-core','FxSpacing',['curve-core']],['color-core','FxColors',['curve-core']],['fog-field','FxFogField',[]],['fog-wisps','FxFogWisps',['curve-core','spacing-core','color-core']],['fog-scene','FxFogScene',['fog-field','fog-wisps','curve-core','color-core']],['fog-runtime','FxFogRuntime',['fog-scene']],['fog-pose','FxFogPose',[]],['fog-editor','FxFogEditor',['fog-scene','fog-pose']]];
  const DEMO=`(async function(){
  const status=document.getElementById('backend');let app,fx,sp,raf=0;
  function cleanup(){cancelAnimationFrame(raf);try{fx?.destroy();}finally{try{sp?.dispose();}finally{if(app?.renderer)app.destroy(true);}}}
  try{
-  const {PIXI,spine,FxFogScene,FxFogRuntime,FxFogEditor}=globalThis;
+  const {PIXI,spine,FxFogScene,FxFogRuntime,FxFogEditor,FxFogPose}=globalThis;
   async function read(path){const response=await fetch('./'+path);if(!response.ok)throw Error('Cannot read '+path);return response;}
   const m=await (await read('preset.json')).json(),p=m.preset;
   if(m.schemaVersion!==1||p.effectId!=='fx.air.rolling-fog'||!['webgl','webgpu'].includes(m.target))throw Error('Invalid developer manifest');
@@ -13,16 +13,17 @@
   const actual=app.renderer.gl?'webgl':app.renderer.type===PIXI.RendererType.WEBGPU?'webgpu':'unknown';if(actual!==m.target)throw Error('Renderer mismatch: '+actual);
   const host=new PIXI.Container();app.stage.addChild(host);
   if(m.asset){const a=m.asset,images=new Map();for(const page of a.images)images.set(page.name,await (await read(page.path)).blob());sp=await FxFogEditor.readSpine({skeletonName:a.skeletonName,skeleton:await (await read(a.skeleton)).blob(),atlas:await (await read(a.atlas)).blob(),images},PIXI,spine);host.addChild(sp.model);}
-  const settings=FxFogScene.createPlan(p.settings).settings;fx=FxFogRuntime.createFog({PIXI,app,host,model:sp?.model??null,settings,quality:p.quality});
+  const settings=FxFogScene.createPlan(p.settings).settings;const pose=FxFogPose.options(m.poseSelection);FxFogPose.seek(sp?.model,settings,0,pose);fx=FxFogRuntime.createFog({PIXI,app,host,model:sp?.model??null,settings,quality:p.quality});
   document.body.append(app.canvas);app.render();status.textContent=actual+' / cpu-rgba';status.dataset.state='ready';let start=null,last=-1;
-  function tick(now){if(start===null)start=now;const n=Math.floor((now-start)*.06),frame=settings.mode==='loop'?n%settings.durationFrames:Math.min(n,settings.durationFrames-1);if(frame!==last){fx.seek(frame/60);app.render();last=frame;}if(settings.mode==='loop'||frame<settings.durationFrames-1)raf=requestAnimationFrame(tick);}
+  function tick(now){if(start===null)start=now;const n=Math.floor((now-start)*.06),frame=settings.mode==='loop'?n%settings.durationFrames:Math.min(n,settings.durationFrames-1);if(frame!==last){FxFogPose.seek(sp?.model,settings,frame/60,pose);fx.seek(frame/60);app.render();last=frame;}if(settings.mode==='loop'||frame<settings.durationFrames-1)raf=requestAnimationFrame(tick);}
   addEventListener('pagehide',cleanup,{once:true});raf=requestAnimationFrame(tick);
  }catch(error){cleanup();status.textContent=error.message;status.dataset.state='error';}
 })();\n`;
- function packageEntries({preset,target,asset=null,source}){
+ function packageEntries({preset,target,asset=null,poseSelection={skin:'',animation:''},source}){
   if(!['webgl','webgpu'].includes(target)||typeof source!=='function'||preset?.schemaVersion!==1||preset.effectId!=='fx.air.rolling-fog'||!['low','balanced','high'].includes(preset.quality)||!preset.settings)throw Error('Invalid fog developer configuration');
   const entries=[],put=(name,data)=>entries.push({name,data}),read=id=>{const s=source(id);if(typeof s!=='string'||!s.trim())throw Error('Missing fog source '+id);return s;};
-  const manifest={schemaVersion:1,target,generation:'cpu-rgba',preset:JSON.parse(JSON.stringify(preset)),asset:null};
+  if(!poseSelection||Object.keys(poseSelection).length!==2||typeof poseSelection.skin!=='string'||typeof poseSelection.animation!=='string'||(!asset&&(poseSelection.skin||poseSelection.animation)))throw Error('Invalid fog pose selection');
+  const manifest={schemaVersion:1,target,generation:'cpu-rgba',preset:JSON.parse(JSON.stringify(preset)),poseSelection:{...poseSelection},asset:null};
   if(asset){const ext=/\.(json|skel)$/i.exec(asset.skeletonName);if(!ext||!(asset.skeleton instanceof Blob)||!(asset.atlas instanceof Blob)||!(asset.images instanceof Map)||!asset.images.size||asset.images.size>256)throw Error('Invalid fog assets');
    const a={skeletonName:'skeleton.'+ext[1].toLowerCase(),skeleton:'assets/skeleton.'+ext[1].toLowerCase(),atlas:'assets/atlas.atlas',images:[]};let total=asset.skeleton.size+asset.atlas.size;
    put('public/'+a.skeleton,asset.skeleton);put('public/'+a.atlas,asset.atlas);
@@ -38,7 +39,7 @@
   const head='<!doctype html><html lang="en"><meta charset="utf-8"><title>Rolling Fog</title><output id="backend" data-state="loading">Starting</output>';
   put('index.html',head+'<script type="module" src="./example.mjs"></script></html>');put('public/offline.html',head+['pixi','spine',...MODULES.map(m=>m[0]),'demo'].map(id=>'<script src="./offline/'+id+'.js"></script>').join('')+'</html>');
   put('package.json',JSON.stringify({name:'pixi-spine-rolling-fog-'+target,private:true,type:'module',scripts:{dev:'vite',build:'vite build'},dependencies:{'pixi.js':'8.22.0','@esotericsoftware/spine-pixi-v8':'4.2.120'},devDependencies:{vite:'7.1.12'}},null,2));
-  put('README.md','# AIR-04 Rolling Fog\nRun python -m http.server 8000 --directory public and open http://localhost:8000/offline.html for the bundled runtime. For development, npm install (offline if cached), npm run dev, npm run build. CPU-generated RGBA textures; requested renderer mismatch is an error. Setup pose only.\n');
+  put('README.md','# AIR-04 Rolling Fog\nRun python -m http.server 8000 --directory public and open http://localhost:8000/offline.html for the bundled runtime. For development, npm install (offline if cached), npm run dev, npm run build. CPU-generated RGBA textures; requested renderer mismatch is an error. Skin and animation follow the authored 60 FPS clock.\n');
   return {manifest,entries};
  }
  return {packageEntries};

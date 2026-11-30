@@ -9,7 +9,7 @@ from build_editor import sample_data, text, local
 PINS = {'pixi': '8.22.0', 'spinePixiV8': '4.2.120', 'spineExport': '4.2.x'}
 VENDORS = ('vendor/pixi-8.22.0.min.js', 'vendor/spine-pixi-v8-4.2.120.min.js')
 CORES = ('src/curve-core.js', 'src/spacing-core.js', 'src/color-core.js')
-EFFECT = ('fog-field.js', 'fog-wisps.js', 'fog-scene.js', 'fog-runtime.js', 'fog-export.js', 'fog-developer.js')
+EFFECT = ('fog-field.js', 'fog-wisps.js', 'fog-scene.js', 'fog-runtime.js', 'fog-export.js', 'fog-developer.js', 'fog-pose.js')
 CODECS = ('blizzard-png.js', 'zip-core.js')
 MARKERS = ('<!-- VENDOR -->', '<!-- CORES -->', '__SAMPLE_DATA__', '<!-- APP -->')
 

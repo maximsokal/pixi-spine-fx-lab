@@ -64,19 +64,21 @@
   }catch(error){dispose();throw error;}
  }
  function mount(){
-  const {PIXI,spine,FxFogRuntime,FxFogWisps}=root,$=id=>document.getElementById(id);let scene=null,asset=null,busy=false,raf=0,last=null,bakeController=null;
+  const {PIXI,spine,FxFogRuntime,FxFogWisps}=root,$=id=>document.getElementById(id);let scene=null,asset=null,busy=false,raf=0,last=null,bakeController=null,poseSelection={skin:'',animation:''};
   function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
-  function render(t){if(scene){scene.fx.seek(t);scene.app.render();}}
-  const session=createSession(Scene.defaults(),{configure(c,q,t){if(!scene)return;try{scene.fx.configure(c,q);render(t);}catch(error){scene.fx.configure(session.settings,session.quality);render(session.frame/60);throw error;}},seek:render});
+  function render(t,c=session.settings){if(scene){root.FxFogPose.seek(scene.sp?.model,c,t,poseSelection);scene.fx.seek(t);scene.app.render();}}
+  const session=createSession(Scene.defaults(),{configure(c,q,t){if(!scene)return;try{scene.fx.configure(c,q);render(t,c);}catch(error){scene.fx.configure(session.settings,session.quality);render(session.frame/60);throw error;}},seek:render});
   function backend(app){const gl=app.renderer.gl;return gl?(typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext?'webgl2':'webgl1'):app.renderer.type===PIXI.RendererType.WEBGPU?'webgpu':app.renderer.name??'unknown';}
   async function switchScene(source,requested){if(busy)return;busy=true;session.pause();last=null;$('controls').disabled=true;status('Preparing offline scene');const app=new PIXI.Application();let host,fx,sp,initialized=false;
    try{await app.init({width:512,height:512,resolution:1,backgroundAlpha:0,preference:requested==='webgpu'?['webgpu','webgl']:['webgl'],preferWebGLVersion:requested==='webgl1'?1:2,autoStart:false,sharedTicker:false});initialized=true;
-    host=new PIXI.Container();app.stage.addChild(host);if(source){sp=await readSpine(source,PIXI,spine);host.addChild(sp.model);}
+    host=new PIXI.Container();app.stage.addChild(host);const nextPose=source&&source===asset?poseSelection:{skin:'',animation:''};if(source){sp=await readSpine(source,PIXI,spine);host.addChild(sp.model);root.FxFogPose.seek(sp.model,session.settings,session.frame/60,nextPose);}
     fx=FxFogRuntime.createFog({PIXI,app,host,model:sp?.model??null,settings:session.settings,quality:session.quality});fx.seek(session.frame/60);app.render();
-    const next={app,fx,sp,dispose(){try{fx.destroy();}finally{try{sp?.dispose();}finally{app.destroy(true);}}}};const old=scene;$('preview').replaceChildren(app.canvas);scene=next;asset=source;old?.dispose();$('actual').textContent=backend(app)+' / cpu-rgba';status(source?'Spine setup pose loaded':'Fog-only preview ready');
+    const next={app,fx,sp,dispose(){try{fx.destroy();}finally{try{sp?.dispose();}finally{app.destroy(true);}}}};const old=scene;$('preview').replaceChildren(app.canvas);scene=next;asset=source;poseSelection=nextPose;old?.dispose();populatePose();$('actual').textContent=backend(app)+' / cpu-rgba';status(source?'Spine model loaded':'Fog-only preview ready');
    }catch(error){if(scene?.app!==app){try{fx?.destroy();}finally{try{sp?.dispose();}finally{if(initialized)app.destroy(true);}}}status(error.message,true);}
    finally{busy=false;$('controls').disabled=false;refresh();}
   }
+  function populatePose(){for(const [key,items] of [['skin',scene?.sp?.model.skeleton.data.skins??[]],['animation',scene?.sp?.model.skeleton.data.animations??[]]]){const el=$(key);el.replaceChildren();const base=document.createElement('option');base.value='';base.textContent=key==='skin'?'Default skin':'Setup pose';el.append(base);for(const item of items){const o=document.createElement('option');o.value=item.name;o.textContent=item.name;el.append(o);}el.value=poseSelection[key];el.disabled=!scene?.sp;}}
+  for(const key of ['skin','animation'])$(key).onchange=()=>{if(busy||!scene?.sp)return;const old=poseSelection;try{poseSelection=root.FxFogPose.options({...old,[key]:$(key).value});session.pause();render(session.frame/60);status('Spine pose accepted');}catch(error){poseSelection=old;render(session.frame/60);status(error.message,true);}finally{populatePose();refreshTime();}};
   const numberKeys=['flowSpeed','noiseScale','maximumAlpha','softness','height','seed','durationFrames'];
   function refreshTime(){$('frame').max=session.settings.durationFrames-1;$('frame').value=session.frame;$('time').textContent=session.frame+' / '+(session.settings.durationFrames-1)+' frames';$('play').textContent=session.playing?'Pause':'Play';$('diagnostics').textContent=scene?.fx.diagnostics.map(x=>x.code+': '+x.name).join('; ')||'';}
   function refresh(){const c=session.settings;for(const key of numberKeys)$(key).value=c[key];$('mode').value=c.mode;$('durationFrames').disabled=c.mode==='oneShot';$('quality').value=session.quality;$('wisps').checked=!!c.wisps;$('appearance').checked=!!c.appearance;const palette=c.appearance?.bankPalette;$('palette').value=palette?(['natural','stylized','magical'].find(style=>JSON.stringify(Scene.bankPalette(style))===JSON.stringify(palette))||'custom'):'layer';$('preset').value=session.serialize();
@@ -98,7 +100,7 @@
   async function developerZip(target){
    if(busy||!scene)return;busy=true;const resume=session.playing;session.pause();last=null;$('controls').disabled=true;
    try{
-    const p=root.FxFogDeveloper.packageEntries({preset:JSON.parse(session.serialize()),target,asset,source:id=>$(id)?.textContent});
+    const p=root.FxFogDeveloper.packageEntries({preset:JSON.parse(session.serialize()),target,asset,poseSelection,source:id=>$(id)?.textContent});
     const zip=await root.FxBlizzardZip.makeZip(p.entries);root.FxBlizzardZip.download(zip,'Rolling_Fog_'+target+'_Developer.zip');status('Developer ZIP ready');
    }catch(error){status(error.message,true);}
    finally{busy=false;$('controls').disabled=false;if(resume)session.play();last=null;refreshTime();}
@@ -109,12 +111,15 @@
   $('bakePng').onclick=async()=>{
    if(busy||!scene)return;
    busy=true;const resume=session.playing;session.pause();last=null;
-   const controller=new AbortController();bakeController=controller;$('controls').disabled=true;$('cancelBake').hidden=false;
+   const controller=new AbortController();let isolated=null,isolatedStage=null;bakeController=controller;$('controls').disabled=true;$('cancelBake').hidden=false;
    try{
-    const result=await root.FxFogExport.bake({plan:Scene.createPlan(session.settings),quality:session.quality,resolveAnchor:a=>scene.fx.resolveAnchor(a),encodePng:root.FxBlizzardPng.encodePng,makeZip:root.FxBlizzardZip.makeZip,signal:controller.signal,onProgress:(n,total)=>status('Baking PNG '+n+' / '+total),yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,0))});
+    const settings=session.settings,selection=poseSelection;
+    if(asset){isolatedStage=new PIXI.Container();isolated=await readSpine(asset,PIXI,spine);isolatedStage.addChild(isolated.model);}
+    const poseAt=isolated?t=>{root.FxFogPose.seek(isolated.model,settings,t,selection);return a=>FxFogRuntime.resolveSpineAnchor(isolatedStage,isolated.model,a);}:undefined;
+    const result=await root.FxFogExport.bake({plan:Scene.createPlan(settings),quality:session.quality,poseAt,poseSelection:selection,resolveAnchor:a=>scene.fx.resolveAnchor(a),encodePng:root.FxBlizzardPng.encodePng,makeZip:root.FxBlizzardZip.makeZip,signal:controller.signal,onProgress:(n,total)=>status('Baking PNG '+n+' / '+total),yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,0))});
     if(!controller.signal.aborted){root.FxBlizzardZip.download(result.blob,'Rolling_Fog_PNG.zip');status('PNG sequence ready');}
    }catch(error){status(controller.signal.aborted?'PNG bake cancelled':error.message,!controller.signal.aborted);}
-   finally{bakeController=null;busy=false;$('cancelBake').hidden=true;$('controls').disabled=false;if(resume)session.play();last=null;refreshTime();}
+   finally{try{isolated?.dispose();}finally{try{isolatedStage?.destroy();}finally{bakeController=null;busy=false;$('cancelBake').hidden=true;$('controls').disabled=false;if(resume)session.play();last=null;refreshTime();}}}
   };
   function animate(now){if(session.playing&&!busy){try{if(last!==null)session.tick((now-last)/1000);last=now;refreshTime();}catch(e){session.pause();status(e.message,true);}}else last=null;raf=requestAnimationFrame(animate);}
   addEventListener('pagehide',()=>{cancelAnimationFrame(raf);bakeController?.abort();scene?.dispose();},{once:true});refresh();switchScene(null,$('backend').value);raf=requestAnimationFrame(animate);
