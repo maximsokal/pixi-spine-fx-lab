@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from build_rolling_fog_editor import build, PINS, CORES, EFFECT, VENDORS, MARKERS
+from build_rolling_fog_editor import build, PINS, CORES, EFFECT, VENDORS, MARKERS, CODECS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +19,10 @@ class FogBuilder(unittest.TestCase):
         self.effect.mkdir(parents=True)
         for name in (*EFFECT, 'fog-editor.js', 'ui.html'):
             shutil.copyfile(ROOT / 'assets/rolling-fog/src' / name, self.effect / name)
+        codecs = self.root / 'assets/blizzard/src'
+        codecs.mkdir(parents=True)
+        for name in CODECS:
+            shutil.copyfile(ROOT / 'assets/blizzard/src' / name, codecs / name)
         for name in CORES:
             path = self.template / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -38,7 +42,7 @@ class FogBuilder(unittest.TestCase):
     def test_dependency_order_and_embedded_pages(self):
         html = build(self.root)
         ids = re.findall(r'<script id="([^"]+)"', html)
-        self.assertEqual(ids, [Path(p).stem for p in (*VENDORS, *CORES, *EFFECT)] + ['runtimeLicenses', 'sampleData', 'fog-editor'])
+        self.assertEqual(ids, [Path(p).stem for p in (*VENDORS, *CORES, *EFFECT, *CODECS)] + ['runtimeLicenses', 'sampleData', 'fog-editor'])
         for marker in MARKERS:
             self.assertNotIn(marker, html)
         self.assertNotRegex(html, r'<script[^>]+src=')

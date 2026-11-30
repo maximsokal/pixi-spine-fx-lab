@@ -64,7 +64,7 @@
   }catch(error){dispose();throw error;}
  }
  function mount(){
-  const {PIXI,spine,FxFogRuntime,FxFogWisps}=root,$=id=>document.getElementById(id);let scene=null,asset=null,busy=false,raf=0,last=null;
+  const {PIXI,spine,FxFogRuntime,FxFogWisps}=root,$=id=>document.getElementById(id);let scene=null,asset=null,busy=false,raf=0,last=null,bakeController=null;
   function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
   function render(t){if(scene){scene.fx.seek(t);scene.app.render();}}
   const session=createSession(Scene.defaults(),{configure(c,q,t){if(!scene)return;try{scene.fx.configure(c,q);render(t);}catch(error){scene.fx.configure(session.settings,session.quality);render(session.frame/60);throw error;}},seek:render});
@@ -95,8 +95,19 @@
   $('files').onchange=()=>{try{const source=selectFiles([...$('files').files]);$('files').value='';switchScene(source,$('backend').value);}catch(e){status(e.message,true);}};
   $('sample').onclick=()=>{try{const p=JSON.parse($('sampleData').textContent);switchScene({skeletonName:p.skeletonName,skeleton:new Blob([JSON.stringify(p.skeleton)]),atlas:new Blob([p.atlas]),images:new Map(Object.entries(p.images).map(([n,v])=>[n,new Blob([Uint8Array.from(atob(v),c=>c.charCodeAt(0))])]))},$('backend').value);}catch(e){status(e.message,true);}};
   $('clear').onclick=()=>switchScene(null,$('backend').value);
+  $('cancelBake').onclick=()=>bakeController?.abort();
+  $('bakePng').onclick=async()=>{
+   if(busy||!scene)return;
+   busy=true;const resume=session.playing;session.pause();last=null;
+   const controller=new AbortController();bakeController=controller;$('controls').disabled=true;$('cancelBake').hidden=false;
+   try{
+    const result=await root.FxFogExport.bake({plan:Scene.createPlan(session.settings),quality:session.quality,resolveAnchor:a=>scene.fx.resolveAnchor(a),encodePng:root.FxBlizzardPng.encodePng,makeZip:root.FxBlizzardZip.makeZip,signal:controller.signal,onProgress:(n,total)=>status('Baking PNG '+n+' / '+total),yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,0))});
+    if(!controller.signal.aborted){root.FxBlizzardZip.download(result.blob,'Rolling_Fog_PNG.zip');status('PNG sequence ready');}
+   }catch(error){status(controller.signal.aborted?'PNG bake cancelled':error.message,!controller.signal.aborted);}
+   finally{bakeController=null;busy=false;$('cancelBake').hidden=true;$('controls').disabled=false;if(resume)session.play();last=null;refreshTime();}
+  };
   function animate(now){if(session.playing&&!busy){try{if(last!==null)session.tick((now-last)/1000);last=now;refreshTime();}catch(e){session.pause();status(e.message,true);}}else last=null;raf=requestAnimationFrame(animate);}
-  addEventListener('pagehide',()=>{cancelAnimationFrame(raf);scene?.dispose();},{once:true});refresh();switchScene(null,$('backend').value);raf=requestAnimationFrame(animate);
+  addEventListener('pagehide',()=>{cancelAnimationFrame(raf);bakeController?.abort();scene?.dispose();},{once:true});refresh();switchScene(null,$('backend').value);raf=requestAnimationFrame(animate);
  }
  return {createSession,pageBindings,spineVersion,selectFiles,readSpine,mount};
 });

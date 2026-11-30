@@ -9,7 +9,8 @@ from build_editor import sample_data, text, local
 PINS = {'pixi': '8.22.0', 'spinePixiV8': '4.2.120', 'spineExport': '4.2.x'}
 VENDORS = ('vendor/pixi-8.22.0.min.js', 'vendor/spine-pixi-v8-4.2.120.min.js')
 CORES = ('src/curve-core.js', 'src/spacing-core.js', 'src/color-core.js')
-EFFECT = ('fog-field.js', 'fog-wisps.js', 'fog-scene.js', 'fog-runtime.js')
+EFFECT = ('fog-field.js', 'fog-wisps.js', 'fog-scene.js', 'fog-runtime.js', 'fog-export.js')
+CODECS = ('blizzard-png.js', 'zip-core.js')
 MARKERS = ('<!-- VENDOR -->', '<!-- CORES -->', '__SAMPLE_DATA__', '<!-- APP -->')
 
 
@@ -32,6 +33,8 @@ def build(root):
     vendors = [script(text(local(template, name)), Path(name).stem) for name in VENDORS]
     cores = [script(text(local(template, name)), Path(name).stem) for name in CORES]
     cores += [script(text(local(effect, name)), Path(name).stem) for name in EFFECT]
+    codecs = (root / 'assets/blizzard/src').resolve()
+    cores += [script(text(local(codecs, name)), Path(name).stem) for name in CODECS]
     notices = text(local(template, 'licenses/spine.txt')) + '\n' + text(local(template, 'licenses/pixi.txt'))
     cores.append(script(notices, 'runtimeLicenses', 'text/plain'))
     sample = json.dumps(sample_data(template, manifest), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
