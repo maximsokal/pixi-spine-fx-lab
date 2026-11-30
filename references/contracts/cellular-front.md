@@ -21,3 +21,22 @@ Adopt for experimental exact reference only. Freeze Spread can evaluate a static
 ## Evidence
 
 `node --test scripts/test_cellular_front.cjs`. All 729 ternary 3×2 grids × 4 topology combinations × 7 sample steps (20,412 masks) compared byte-for-byte with an independently implemented synchronous oracle. Independent Manhattan/Chebyshev distance checks, blocked and wrap boundary cases, zero-step and cutoff, snapshot isolation, validation and a 1024² worst-size grid are also tested. This is CPU-only numerical acceptance; browser/backend/visual acceptance NOT RUN.
+
+
+## Weighted destination-cost propagation
+
+`FxCellularFront.compileWeighted({width,height,cells,costs,neighborhood,boundary,maxSteps})` adds an explicit Uint8Array of integer entry costs 1..16, including valid costs on blocked cells. Nuclei all start at zero. Each edge entering a nonblocked cell v costs costs[v], independent of predecessor. Output interface, cutoff, mask and frontier semantics are identical to compile, but a step is now a discrete cost tick, not a unit geometric distance. The original FIFO implementation is unchanged.
+
+Proof: when the earliest already reached neighbor u of v is processed in nondecreasing arrival order, every subsequent neighbor has arrival >= arrival[u]. All incoming edges have the identical positive cost costs[v]. Thus the first arrival assignment minimizes arrival[u]+costs[v]; a decrease-key is unnecessary. Inductively, any shorter undiscovered path would need a strictly earlier predecessor and contradict bucket processing order. All nuclei are initialized before processing, and blocked cells are never enqueued. This special-case argument does not apply to general edge-dependent or changing costs, delayed nuclei or reversible automata. Bucket heads and indexed links store each discovered cell at most once. Time O(N+maxSteps) for bounded-degree neighborhoods; compilation typed arrays 10N + 4(maxSteps+1) bytes, excluding caller arrays, output raster and JS overhead. No per-step history.
+
+## Research lead triage (2026-11-30)
+
+- [A273708](https://lefttosolve.com/p/oeis-a273708), [merged proof PR 27317](https://github.com/lefttosolve2/open-math-agents/pull/27317): catalog reports Lean-checked equality of sampled population counts for rules 873 and 889 at stages 2^n-1, with a parity/light-cone argument for the stated initialization and background. Decision: defer as possible discrete pattern research, not a general rule-equivalence theorem or proof for the monotone silhouette propagation above. The catalog describes the theorem and merged PR; Lean kernel was not rerun here.
+- [A224142](https://lefttosolve.com/p/oeis-a224142), [merged proof PR 38550](https://github.com/lefttosolve2/open-math-agents/pull/38550): catalog reports a generating function and recurrence for binary n-by-4 arrays with unimodal rows/antidiagonals and nondecreasing columns. Decision: reject for this effect; counting that constrained family does not compute a silhouette arrival field or show a runtime speedup.
+- Direct OEIS pages returned HTTP 403 and upstream license lookup returned 429. No upstream theorem code, data or assets copied; the weighted solver and proof above are independent. No independent formal-proof/license certification inferred from the catalog.
+
+## Native verification
+
+Node 22.16.0, isolated chat VM, native terminal test `node --test scripts/test_cellular_front.cjs scripts/test_freeze_mask.cjs scripts/test_weighted_freeze.cjs`: 17/17 pass. New suite RED 0/5 against exact baseline, GREEN 5/5. Exhaustive 729 ternary grids x 2 cost maps x 4 topology combinations = 5,832 configurations checked against independent repeated shortest-path relaxation; six arrival comparisons and five mask/frontier pairs each. Old 20,412 unit-growth mask comparisons remain passing. 1024² maximum unit-weight grid, alternate cheap detour, cutoff, snapshot isolation and invalid cost cases. Source/test Git blobs verified against native files. Syntax checks pass.
+
+Illustrative CPU benchmark (512², 8 neighbors, center nucleus, 300-tick cap, 3 warm-ups and median of 5 measured runs): FIFO 23.51 ms, weighted all-unit cost 56.20 ms, weighted repeating costs 1..4 48.01 ms including construction of its cost array. Different reachable regions, not an equivalent-speed comparison for varying costs. Preserve FIFO for zero roughness. GPU parity, physical performance, actual effect editor and full architecture suite NOT RUN. #92 remains open.
