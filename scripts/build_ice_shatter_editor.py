@@ -32,7 +32,7 @@ def build(root):
     sources['ground-impact-bake.js'] = text(local(ground, 'ground-impact-bake.js'))
     sources.update({n: text(local(ice, n)) for n in ICE})
     notices = '\n'.join(text(local(template, 'licenses/' + n)) for n in ('pixi.txt', 'spine.txt'))
-    scripts = {**vendors, **sources, **{n: text(local(template, 'src/' + n)) for n in UI}, 'shatter-editor.js': text(local(ice, 'shatter-editor.js'))}
+    scripts = {**vendors, **sources, **{n: text(local(template, 'src/' + n)) for n in UI}, 'shatter-path-edit.js': text(local(ice, 'shatter-path-edit.js')), 'shatter-editor.js': text(local(ice, 'shatter-editor.js'))}
     tags = '<script type="text/plain" id="runtimeLicenses">' + safe(notices) + '</script>\n' + '\n'.join('<script id="' + name + '">' + safe(value) + '</script>' for name, value in scripts.items())
     tags += '\n<script>FxIceShatterEditor.mount(globalThis);</script>'
     html = text(local(ice, 'ui.html'))

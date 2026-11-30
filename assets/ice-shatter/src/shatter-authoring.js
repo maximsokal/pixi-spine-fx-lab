@@ -32,8 +32,10 @@
   const path=Spacing.normalizePath(input.path),fractureGapPx=number(input.fractureGapPx,1,70,'fracture gap'),minGapPx=number(input.minGapPx,1,fractureGapPx,'minimum gap'),jitter=number(input.jitter,0,.45,'jitter');
   return freeze({path,fractureGapPx,minGapPx,jitter,spacingCurve:input.spacingCurve===null?null:curve(input.spacingCurve,'spacingCurve'),expansion:curve(input.expansion,'expansion'),size:curve(input.size,'size'),alpha:curve(input.alpha,'alpha')});
  }
+ function placementFor(settings,c,maxPoints){return Spacing.createSpatialPlacement({path:c.path,baseSpacingPx:c.fractureGapPx,minSpacing:c.minGapPx,maxSpacing:70,jitter:c.jitter,spacingCurve:c.spacingCurve,mode:'even',seed:(settings.seed^0x41e37b21)|0,maxPoints,tolerancePx:.25});}
+ function inspectCapacity(settings,authoring=defaults()){const s=Core.compile(settings).settings,c=normalize(authoring),p=placementFor(s,c,140);return freeze({capacity:p.points.length,capped:p.capped,lengthPx:p.table.length,arcErrorBoundPx:p.table.errorBound,points:p.points.map(q=>({x:q.x,y:q.y,distance:q.distance}))});}
  function compile(settings,authoring=defaults()){
-  const base=Core.compile(settings),c=normalize(authoring),placement=Spacing.createSpatialPlacement({path:c.path,baseSpacingPx:c.fractureGapPx,minSpacing:c.minGapPx,maxSpacing:70,jitter:c.jitter,spacingCurve:c.spacingCurve,mode:'even',seed:(base.settings.seed^0x41e37b21)|0,maxPoints:base.settings.count,tolerancePx:.25});
+  const base=Core.compile(settings),c=normalize(authoring),placement=placementFor(base.settings,c,base.settings.count);
   if(placement.points.length!==base.settings.count)fail('insufficient fracture path capacity');
   const shards=freeze(base.shards.map((s,i)=>({...s,offsetX:placement.points[i].x,offsetY:placement.points[i].y,pathDistancePx:placement.points[i].distance})));
   function sample(seconds){
@@ -46,5 +48,5 @@
   }
   return Object.freeze({settings:base.settings,authoring:c,shards,pathLengthPx:placement.table.length,arcErrorBoundPx:placement.table.errorBound,sample});
  }
- return {defaults,defaultCurve,normalize,compile};
+ return {defaults,defaultCurve,normalize,inspectCapacity,compile};
 });

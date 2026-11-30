@@ -25,7 +25,7 @@ class BuilderTests(unittest.TestCase):
         for n in (*B.GROUND, 'ground-impact-bake.js'):
             self.write('assets/ground-impact/src/' + n, '/* ' + n + ' */')
         self.write('assets/magic-shield/src/shield-export.js', '/* codec */')
-        for n in (*B.ICE, 'shatter-editor.js'):
+        for n in (*B.ICE, 'shatter-path-edit.js', 'shatter-editor.js'):
             self.write(self.ice + n, 'const text = "</script>"; /* ' + n + ' */')
         self.html = '<script type="application/json" id="sampleData">__SAMPLE_DATA__</script><script type="application/json" id="developerData">__DEVELOPER_DATA__</script><!-- SCRIPTS -->'
         self.write(self.ice + 'ui.html', self.html)
@@ -41,7 +41,7 @@ class BuilderTests(unittest.TestCase):
         html = B.build(self.root)
         self.assertEqual(html, B.build(self.root))
         ids = re.findall(r'<script id="([^"]+)">', html)
-        self.assertEqual(ids, [*B.VENDORS, *B.SHARED, *B.GROUND, 'shield-export.js', 'ground-impact-bake.js', *B.ICE, *B.UI, 'shatter-editor.js'])
+        self.assertEqual(ids, [*B.VENDORS, *B.SHARED, *B.GROUND, 'shield-export.js', 'ground-impact-bake.js', *B.ICE, *B.UI, 'shatter-path-edit.js', 'shatter-editor.js'])
         developer = json.loads(re.search(r'id="developerData">(.*?)</script>', html).group(1))
         self.assertEqual(developer['sources']['shatter-runtime.js'], 'const text = "</script>"; /* shatter-runtime.js */')
         self.assertIn('const text = "<\\/script>";', html)

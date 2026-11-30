@@ -44,3 +44,10 @@ test('preset round-trip, sparse input, curve binding and endpoint validation',()
  const e=Fx.defaultCurve('expansion');e.keys[0].y=.1;A.throws(()=>compile({},{expansion:e}),/endpoint/);
  const s=Fx.defaultCurve('size');delete s.keys[1];A.throws(()=>compile({},{size:s}),/sparse/);
 });
+
+test('capacity diagnostic uses identical seeded placement, reports cap and permits atomic count/gap edits',()=>{
+ const settings=Core.defaults(),authoring=Fx.defaults(),a=Fx.inspectCapacity(settings,authoring);A.equal(a.capacity,30);near(a.lengthPx,300);A.throws(()=>Fx.compile({...settings,count:140},authoring),/capacity/);
+ const edited={...authoring,fractureGapPx:2,minGapPx:1},c=Fx.inspectCapacity({...settings,count:140},edited);A.equal(c.capacity,140);A.equal(c.capped,true);const p=Fx.compile({...settings,count:140},edited);A.deepEqual(p.shards.map(s=>s.pathDistancePx),c.points.map(q=>q.distance));
+ for(const seed of [0,1,42,-42,2147483647]){const s={...settings,seed,count:10},x={...authoring,jitter:.45,minGapPx:8};const info=Fx.inspectCapacity(s,x),plan=Fx.compile(s,x);A.deepEqual(plan.shards.map(q=>[q.offsetX,q.offsetY,q.pathDistancePx]),info.points.slice(0,10).map(q=>[q.x,q.y,q.distance]));A.ok(Object.isFrozen(info.points));}
+ const closed=Fx.inspectCapacity(settings,{...authoring,path:line(30,true)});A.equal(closed.capacity,5);A.throws(()=>Fx.inspectCapacity(settings,{...authoring,minGapPx:11}));
+});
