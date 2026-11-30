@@ -1,6 +1,6 @@
 (function(root,factory){
  const api=Object.freeze(factory(root,root.FxFogScene||(typeof require==='function'?require('./fog-scene.js'):null)));
- if(typeof module==='object'&&module.exports)module.exports=api;else{root.FxFogEditor=api;api.mount();}
+ if(typeof module==='object'&&module.exports)module.exports=api;else{root.FxFogEditor=api;if(root.document?.getElementById('controls'))api.mount();}
 })(globalThis,function(root,Scene){
  'use strict';
  const ID='fx.air.rolling-fog',clone=v=>JSON.parse(JSON.stringify(v)),qualities=['low','balanced','high'];
@@ -95,6 +95,16 @@
   $('files').onchange=()=>{try{const source=selectFiles([...$('files').files]);$('files').value='';switchScene(source,$('backend').value);}catch(e){status(e.message,true);}};
   $('sample').onclick=()=>{try{const p=JSON.parse($('sampleData').textContent);switchScene({skeletonName:p.skeletonName,skeleton:new Blob([JSON.stringify(p.skeleton)]),atlas:new Blob([p.atlas]),images:new Map(Object.entries(p.images).map(([n,v])=>[n,new Blob([Uint8Array.from(atob(v),c=>c.charCodeAt(0))])]))},$('backend').value);}catch(e){status(e.message,true);}};
   $('clear').onclick=()=>switchScene(null,$('backend').value);
+  async function developerZip(target){
+   if(busy||!scene)return;busy=true;const resume=session.playing;session.pause();last=null;$('controls').disabled=true;
+   try{
+    const p=root.FxFogDeveloper.packageEntries({preset:JSON.parse(session.serialize()),target,asset,source:id=>$(id)?.textContent});
+    const zip=await root.FxBlizzardZip.makeZip(p.entries);root.FxBlizzardZip.download(zip,'Rolling_Fog_'+target+'_Developer.zip');status('Developer ZIP ready');
+   }catch(error){status(error.message,true);}
+   finally{busy=false;$('controls').disabled=false;if(resume)session.play();last=null;refreshTime();}
+  }
+  $('developerWebgl').onclick=()=>developerZip('webgl');
+  $('developerWebgpu').onclick=()=>developerZip('webgpu');
   $('cancelBake').onclick=()=>bakeController?.abort();
   $('bakePng').onclick=async()=>{
    if(busy||!scene)return;
