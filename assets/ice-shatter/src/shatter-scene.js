@@ -10,7 +10,7 @@
   const R=env.FxIceShatterRuntime,Q=env.FxGroundImpactPose;let config=normalize(initial,env),fx=null,asset=null,source=null,clock=0,busy=false,dead=false,broken=false,cleanupError=null,options=Q.options({animation:'',skin:'',speed:1,visible:true},null);const retired=[];
   function ready(){if(dead||busy||broken)fail('session unavailable');}
   function retire(x){if(!x)return;try{if(x.owned){for(const r of Object.values(x.owned))r.visible=false;}if(x.model)x.model.visible=false;x.destroy();}catch(e){retired.push(x);cleanupError=String(e.message);}}
-  function stage(c,a,t){const r=R.createRenderer({PIXI,world,host,behindHost,model:a?.model??null,...c});try{r.seek(t);return r;}catch(e){retire(r);throw e;}}
+  function stage(c,a,t){const r=R.createRenderer({PIXI,world,host,behindHost,model:a?.model??null,Spine:env.spine,...c});try{r.seek(t);return r;}catch(e){retire(r);throw e;}}
   function recover(e){try{Q.invalidate(asset);Q.seekAbsolute(asset,clock,options);fx.seek(clock);}catch(other){broken=true;if(asset)asset.model.visible=false;for(const r of Object.values(fx.owned))r.visible=false;throw new AggregateError([e,other],'ICE-02 session rollback failed');}throw e;}
   function configure(c){ready();const normalized=normalize(c,env);fx.configure(normalized);config=normalized;return config;}
   function seek(t){ready();if(!Number.isFinite(t)||t<0||t>END)fail('time');try{Q.seekAbsolute(asset,t,options);fx.seek(t);}catch(e){recover(e);}clock=t;return fx.frame;}

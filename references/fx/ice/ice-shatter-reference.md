@@ -1,6 +1,6 @@
-# ICE-02 Ice Shatter — deterministic shard CPU reference
+# ICE-02 Ice Shatter — standalone implementation candidate
 
-Issue [#35](https://github.com/maximsokal/pixi-spine-fx-lab/issues/35). This is a numerical candidate, not an implemented editor or renderer.
+Issue [#35](https://github.com/maximsokal/pixi-spine-fx-lab/issues/35). The offline editor and export candidate now exist. Real GPU/browser acceptance is pending. The sections below preserve the historical incremental evidence; the newest section supersedes earlier limitations.
 
 `FxIceShatter.defaults()` returns the editable starter configuration. `compile(settings)` accepts exactly seed (signed int32), count (3–140), sizePx (3–45), speedPxPerSec (0–850), angularVelocityDegPerSec (0–720), gravityPxPerSec2 (0–1000), originX/Y (0–512), and staggerFrames (0–6). Count and stagger are integers. Each shard has a stable ID, a birth frame in [3,3+staggerFrames], velocity, initial rotation, signed angular velocity and three counterclockwise vertices centered on their centroid. The maximum vertex radius is sizePx/2. Indexed seed streams follow the existing Ground Impact pattern; motion and geometry controls do not consume a shared mutable random stream.
 
@@ -71,3 +71,384 @@ Both WebGL and WebGPU developer ZIPs include pinned browser distributions, licen
 - Native isolated Python 3.13.5: `python scripts/test_ice_shatter_builder.py -v`, 3/3 fixture tests. Builder Git blob exactly matches the terminal-tested file. Source order, exact developer text, script escaping, embedded sample pages, pin drift, duplicate markers and missing modules tested. The fixture uses small stand-ins and the relevant existing build_editor helpers, not a full actual HTML build.
 - `node scripts/test_ice_shatter_scene.cjs` test bodies executed in isolated V8 against actual vendored Pixi/Spine CPU objects, real layer modules, actual Ground Impact pose/loader contracts and actual Shield PNG/ZIP codec, with DOM/platform/assertion shims and injected source loader/readback. Four test bodies, 193 assertions, including 40 frames per backend label, source rollback, byte-preserving developer packages, PMA conversion, cancellation and cleanup. Synthetic readback/asset/package-source fixtures do not prove actual GPU pixels, actual Spine file decoding, or real extracted demo startup. The native full Node suite, full checkout, actual built HTML and extracted ZIP browser smoke, WebGL1/2/WebGPU pixel checks and architecture suite are NOT RUN.
 - Machine-readable Blueprint registry still lacks Ice Shatter. Register only with a valid versioned Blueprint and matching router regression (current registry validator hard-codes the 34 existing entries). Do not mislabel this candidate a released reference. Attachment anchors, actual slot interleaving, graphical fracture-path editing, directional facet shading, real browser acceptance and GPU/export parity remain open. #35 stays open.
+
+## Active attachment bindings and agent registration
+
+The anchor binding now accepts type attachment with a nonempty slot and attachment name; the other four binding shapes remain backward compatible. Point attachment origin and local rotation come from the pinned Spine runtime. Region and deformed weighted mesh origins use the AABB center of current world vertices, as in the shared emitter contract; cap 65,536 scalar vertices. Offsets use the full projected local basis including point/region rotation, while particle geometry retains positive uniform scale. Wrong name, missing/inactive bone, unsupported type or nonfinite geometry hides only its layer. The editor exposes attachment slot and name, and preview/bake/developer use the same runtime. No slot-object insertion is claimed. The bake adapter now uses an explicit environment dependency list instead of enumerating the browser global object (avoids accessing unrelated window getters).
+
+Real pinned Pixi/Spine CPU integration test bodies in isolated V8: old runtime 2/3 (new attachment case rejected), new runtime 3/3, 6,607 assertions. Real point, region, deformed weighted mesh, invalid name, oversized vertex buffer, inactive bone, camera invariance and independent unaffected layer verified. No terminal full checkout, real GPU, browser or archive startup claim.
+
+The registry and ICE-02 backlog link now route to this document. Schema v1 only admits specification-only or verified reference-implementation; retain specification-only as a certification gate, following the established Falling Leaves candidate convention. Candidate build and export code are described in prose above. The machine metadata does not certify the candidate. Exact phrase Ice Shatter outranks the generic category word ice without suppressing explicit requests for both shatter and frost dissolve. Also demote the generic word projectile when an exact multiword effect matches: Energy Projectile no longer collides with Fireball Projectile; explicit two-effect requests still return ambiguous. Independent JavaScript checks against the complete 35-entry catalog: 52/52 existing route cases and new multilingual metadata checks. Native isolated Python: 5/5 targeted routing-body tests with a small keyword fixture (not the full router suite). Scene/export regression bodies: 5/5, 199 assertions in isolated V8; includes a throwing unrelated browser getter to verify the bake dependency list and Spine namespace forwarding. Full Python catalog/backlog suites, architecture, and actual GPU remain NOT RUN. Remaining: real browser/GPU/export acceptance, graphical fracture editing, slot insertion and artistic facet shading.
+
+## Machine-readable Blueprint
+
+```json
+{
+  "blueprintSchemaVersion": 1,
+  "effectId": "fx.ice.ice-shatter",
+  "effectVersion": "0.1.0",
+  "presetSchemaVersion": 1,
+  "category": "ice",
+  "styles": [
+    "crystalline",
+    "stylized",
+    "icy"
+  ],
+  "visualGoal": "A fracture line reveals before seeded angular ice shards scatter and fade; optional flash and fine splinters and mist remain independently authored.",
+  "phases": [
+    {
+      "id": "start",
+      "at": 0,
+      "look": "FX transparent"
+    },
+    {
+      "id": "stress",
+      "at": 0.05128205128205128,
+      "look": "Growing fracture lines"
+    },
+    {
+      "id": "burst",
+      "at": 0.23076923076923078,
+      "look": "Large and fine angular shards; expanding flash around birth"
+    },
+    {
+      "id": "scatter",
+      "at": 0.6153846153846154,
+      "look": "Ballistic shards fade; optional soft mist"
+    },
+    {
+      "id": "end",
+      "at": 1,
+      "look": "FX transparent; original Spine pose remains if visible"
+    }
+  ],
+  "layers": [
+    {
+      "id": "cracks",
+      "kind": "geometry",
+      "position": "front or behind, independently selected",
+      "purpose": "Growing fracture path and branches"
+    },
+    {
+      "id": "large",
+      "kind": "particles",
+      "position": "front or behind, independently selected",
+      "purpose": "Seeded large triangles"
+    },
+    {
+      "id": "fine",
+      "kind": "particles",
+      "position": "front or behind, independently selected",
+      "purpose": "Independently timed small fragments"
+    },
+    {
+      "id": "flash",
+      "kind": "geometry",
+      "position": "front or behind, independently selected",
+      "purpose": "Radial flash"
+    },
+    {
+      "id": "mist",
+      "kind": "particles",
+      "position": "front or behind, independently selected",
+      "purpose": "Optional radial frost puffs"
+    }
+  ],
+  "emitterAnchors": [
+    {
+      "id": "cracks",
+      "space": "world/local/Spine skeleton/bone/slot/active attachment",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "large",
+      "space": "world/local/Spine skeleton/bone/slot/active attachment",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "fine",
+      "space": "world/local/Spine skeleton/bone/slot/active attachment",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "flash",
+      "space": "world/local/Spine skeleton/bone/slot/active attachment",
+      "onMissing": "hide-only-this-layer"
+    },
+    {
+      "id": "mist",
+      "space": "world/local/Spine skeleton/bone/slot/active attachment",
+      "onMissing": "hide-only-this-layer"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "seed",
+      "type": "integer",
+      "default": 7311,
+      "unit": "int32",
+      "controlGroup": "Advanced",
+      "exportPath": "settings.seed",
+      "min": -2147483648,
+      "max": 2147483647,
+      "step": 1
+    },
+    {
+      "key": "count",
+      "type": "integer",
+      "default": 25,
+      "unit": "shards",
+      "controlGroup": "Geometry",
+      "exportPath": "settings.count",
+      "min": 3,
+      "max": 140,
+      "step": 1
+    },
+    {
+      "key": "sizePx",
+      "type": "number",
+      "default": 14,
+      "unit": "px",
+      "controlGroup": "Geometry",
+      "exportPath": "settings.sizePx",
+      "min": 3,
+      "max": 45,
+      "step": 0.1
+    },
+    {
+      "key": "speedPxPerSec",
+      "type": "number",
+      "default": 220,
+      "unit": "px/s",
+      "controlGroup": "Motion",
+      "exportPath": "settings.speedPxPerSec",
+      "min": 0,
+      "max": 850,
+      "step": 1
+    },
+    {
+      "key": "angularVelocityDegPerSec",
+      "type": "number",
+      "default": 170,
+      "unit": "deg/s",
+      "controlGroup": "Motion",
+      "exportPath": "settings.angularVelocityDegPerSec",
+      "min": 0,
+      "max": 720,
+      "step": 1
+    },
+    {
+      "key": "gravityPxPerSec2",
+      "type": "number",
+      "default": 300,
+      "unit": "px/s²",
+      "controlGroup": "Motion",
+      "exportPath": "settings.gravityPxPerSec2",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "key": "originX",
+      "type": "number",
+      "default": 256,
+      "unit": "px",
+      "controlGroup": "Geometry",
+      "exportPath": "settings.originX",
+      "min": 0,
+      "max": 512,
+      "step": 1
+    },
+    {
+      "key": "originY",
+      "type": "number",
+      "default": 256,
+      "unit": "px",
+      "controlGroup": "Geometry",
+      "exportPath": "settings.originY",
+      "min": 0,
+      "max": 512,
+      "step": 1
+    },
+    {
+      "key": "staggerFrames",
+      "type": "integer",
+      "default": 6,
+      "unit": "frames",
+      "controlGroup": "Timing",
+      "exportPath": "settings.staggerFrames",
+      "min": 0,
+      "max": 6,
+      "step": 1
+    }
+  ],
+  "controlGroups": [
+    "Geometry",
+    "Motion",
+    "Timing",
+    "Advanced"
+  ],
+  "requiredContracts": [
+    "parameters",
+    "curves",
+    "spacing",
+    "emitters",
+    "colors",
+    "timeline"
+  ],
+  "curves": [
+    {
+      "id": "expansion",
+      "key": "expansion",
+      "domain": "effectTime",
+      "contract": "curves"
+    },
+    {
+      "id": "size",
+      "key": "size",
+      "domain": "particleAge",
+      "contract": "curves"
+    },
+    {
+      "id": "alpha",
+      "key": "alpha",
+      "domain": "particleAge",
+      "contract": "curves"
+    },
+    {
+      "id": "spacingCurve",
+      "key": "spacingCurve",
+      "domain": "pathPosition",
+      "contract": "curves"
+    },
+    {
+      "id": "rateCurve",
+      "key": "rateCurve",
+      "domain": "emitterTime",
+      "contract": "curves"
+    },
+    {
+      "id": "intervalCurve",
+      "key": "intervalCurve",
+      "domain": "emitterTime",
+      "contract": "curves"
+    }
+  ],
+  "spacing": {
+    "enabledByDefault": true,
+    "contract": "spacing",
+    "modes": [
+      "even",
+      "rate",
+      "interval"
+    ],
+    "note": "Fracture gap 10px; path length and count must fit; minimum gap and seeded jitter, independently authored fine rate/interval. Additional authoring fields are in the separate versioned authoring and layerSettings sections, not settings."
+  },
+  "palettes": [
+    {
+      "id": "cracksPalette",
+      "key": "cracksPalette",
+      "domain": "effectTime",
+      "contract": "colors"
+    },
+    {
+      "id": "largePalette",
+      "key": "largePalette",
+      "domain": "particleAge",
+      "contract": "colors"
+    },
+    {
+      "id": "finePalette",
+      "key": "finePalette",
+      "domain": "particleAge",
+      "contract": "colors"
+    },
+    {
+      "id": "flashPalette",
+      "key": "flashPalette",
+      "domain": "effectTime",
+      "contract": "colors"
+    },
+    {
+      "id": "mistPalette",
+      "key": "mistPalette",
+      "domain": "particleAge",
+      "contract": "colors"
+    }
+  ],
+  "rng": {
+    "policy": "seeded-per-instance",
+    "seedParameter": "seed",
+    "streamPolicy": "Independent stable layer and primitive seeds"
+  },
+  "rendering": {
+    "approach": "composition",
+    "strategy": "Candidate native Pixi Graphics triangles and crack strokes, procedural PMA radial sprites",
+    "backends": [
+      "webgl1",
+      "webgl2",
+      "webgpu"
+    ],
+    "runtimePins": {
+      "pixi": "8.22.0",
+      "spine": "4.2.120"
+    },
+    "fallback": "WebGPU to WebGL2/WebGL1; actual backend reported; real GPU acceptance pending",
+    "shaderStatus": "No custom shader; CPU object verification only"
+  },
+  "qualityBudgets": {
+    "low": {
+      "primitives": 97
+    },
+    "balanced": {
+      "primitives": 186
+    },
+    "high": {
+      "primitives": 334
+    }
+  },
+  "tests": {
+    "verified": false,
+    "evidence": [],
+    "required": [
+      "Numeric schedule and arc spacing; independent layers and anchor semantics",
+      "Real backend GPU visual/readback, transparent/light/dark backgrounds and camera-invariant PNG",
+      "Both developer demos launch offline and reproduce authored settings"
+    ]
+  },
+  "outOfScope": [
+    "Physical fracture solver",
+    "Spine slot-object interleaving in current candidate",
+    "MP4 export"
+  ],
+  "exportMapping": {
+    "presetSchemaVersion": 1,
+    "settingsRoot": "settings",
+    "parameterMap": {
+      "seed": "settings.seed",
+      "count": "settings.count",
+      "sizePx": "settings.sizePx",
+      "speedPxPerSec": "settings.speedPxPerSec",
+      "angularVelocityDegPerSec": "settings.angularVelocityDegPerSec",
+      "gravityPxPerSec2": "settings.gravityPxPerSec2",
+      "originX": "settings.originX",
+      "originY": "settings.originY",
+      "staggerFrames": "settings.staggerFrames"
+    },
+    "preview": "not-implemented",
+    "pngBake": "not-implemented",
+    "developerZip": "not-implemented",
+    "invariant": "Machine lifecycle gate remains specification-only until GPU acceptance; candidate source and actual config shape documented above."
+  },
+  "migration": {
+    "from": [],
+    "unknownVersion": "reject",
+    "policy": "No implicit version migration"
+  },
+  "implementation": {
+    "status": "specification-only",
+    "sourceFiles": [],
+    "notes": "Uncertified implementation candidate exists; v1 machine lifecycle does not represent candidates. See build and test commands in prose; do not claim certified exports."
+  }
+}
+```

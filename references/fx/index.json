@@ -760,6 +760,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.ice.ice-shatter",
+      "category": "ice",
+      "path": "references/fx/ice/ice-shatter-reference.md",
+      "keywords": [
+        "ice shatter",
+        "shattering ice",
+        "разлёт ледяных осколков",
+        "разрушение льда",
+        "розліт крижаних уламків",
+        "руйнування льоду"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }

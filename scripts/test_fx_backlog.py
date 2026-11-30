@@ -17,7 +17,14 @@ class BacklogTests(unittest.TestCase):
         rows = B.validate(self.data, self.registry)
         self.assertEqual([r['issue'] for r in rows], list(range(11, 52)))
         self.assertEqual(len(self.data['core']), 8)
-        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 31)
+        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 32)
+
+    def test_ice_shatter_candidate_is_linked_but_unverified(self):
+        for query in ('ICE-02', '35', 'Ice Shatter'):
+            result = B.select(self.data, self.registry, query)
+            self.assertEqual(result['issue'], 35)
+            self.assertEqual(result['localBlueprint']['effectId'], 'fx.ice.ice-shatter')
+            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
 
     def test_exact_selection_never_substitutes_a_similar_effect(self):
         for key in ('GAME-02', 'game-02', '41', 'Hit Sparks'):

@@ -21,7 +21,7 @@ class BlueprintTests(unittest.TestCase):
     def test_registry_is_small_and_complete(self):
         self.assertEqual(self.catalog["blueprintSchemaVersion"], 1)
         self.assertEqual(set(self.catalog["categories"]), {"fire", "ice", "game", "water", "air", "earth"})
-        self.assertEqual(len(self.blueprints), 34)
+        self.assertEqual(len(self.blueprints), 35)
         self.assertEqual(set(self.blueprints), {
             "fx.fire.burn-transition", "fx.fire.torch-flame",
             "fx.fire.fire-explosion", "fx.fire.fireball-projectile",
@@ -29,17 +29,29 @@ class BlueprintTests(unittest.TestCase):
             "fx.fire.smoke-plume",
             "fx.fire.heat-haze",
             "fx.water.water-splash", "fx.water.rainfall", "fx.water.water-ripples", "fx.water.waterfall", "fx.water.rising-bubbles", "fx.water.steam-jet", "fx.air.wind-gust",
-            "fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal", "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves"})
-        self.assertEqual(len({row["path"] for row in self.catalog["entries"]}), 34)
-        self.assertEqual(len({row["effectId"] for row in self.catalog["entries"]}), 34)
+            "fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal", "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves", "fx.ice.ice-shatter"})
+        self.assertEqual(len({row["path"] for row in self.catalog["entries"]}), 35)
+        self.assertEqual(len({row["effectId"] for row in self.catalog["entries"]}), 35)
         expected = {"fire":[3,4,5,6,7], "ice":[3,6,7], "game":[3,7], "water":[3,4,10,5,6,7], "air":[3,4,10,5,6,7], "earth":[3,4,5,6,7]}
         for row in self.catalog["entries"]:
             if row["effectId"] in ("fx.fire.fireball-projectile", "fx.game.teleport-dash", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve"):
                 self.assertEqual(row["dependsOnCoreIssues"],[3,4,10,5,6,7])
-            elif row["effectId"] in ("fx.game.poison-cloud","fx.game.muzzle-flash","fx.game.healing-aura","fx.game.magic-shield","fx.game.magic-portal","fx.game.shockwave","fx.game.loot-sparkle","fx.water.rainfall","fx.water.water-ripples","fx.water.rising-bubbles","fx.water.steam-jet","fx.air.snowfall","fx.air.blizzard","fx.air.rolling-fog"):
+            elif row["effectId"] in ("fx.game.poison-cloud","fx.game.muzzle-flash","fx.game.healing-aura","fx.game.magic-shield","fx.game.magic-portal","fx.game.shockwave","fx.game.loot-sparkle","fx.ice.ice-shatter","fx.water.rainfall","fx.water.water-ripples","fx.water.rising-bubbles","fx.water.steam-jet","fx.air.snowfall","fx.air.blizzard","fx.air.rolling-fog"):
                 self.assertEqual(row["dependsOnCoreIssues"],[3,4,5,6,7])
             else:
                 self.assertEqual(row["dependsOnCoreIssues"],expected[row["category"]])
+
+    def test_specific_projectile_phrase_outranks_generic_word(self):
+        self.assertEqual(bp.route("Create energy projectile", ROOT)["effectId"], "fx.game.energy-projectile")
+        self.assertEqual(bp.route("energy projectile and fireball projectile", ROOT)["status"], "ambiguous")
+
+    def test_ice_shatter_candidate_routing(self):
+        for request in ("Create ice shatter", "разрушение льда", "руйнування льоду"):
+            result = bp.route(request, ROOT)
+            self.assertEqual(result["effectId"], "fx.ice.ice-shatter")
+            self.assertEqual(result["implementationStatus"], "specification-only")
+        self.assertEqual(bp.route("ice shatter and frost dissolve", ROOT)["status"], "ambiguous")
+        self.assertFalse(self.blueprints["fx.ice.ice-shatter"]["tests"]["verified"])
 
     def test_routing_and_exact_contracts(self):
         cases = [

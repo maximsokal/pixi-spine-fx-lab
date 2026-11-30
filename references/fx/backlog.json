@@ -440,7 +440,7 @@
       "issue": 35,
       "title": "Ice Shatter",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.ice.ice-shatter",
       "coreIssues": [
         3,
         4,

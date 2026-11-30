@@ -36,5 +36,13 @@ async function run(read,A,test,platform=globalThis){
   for(const target of ['webgl','webgpu']){const original=source(),r=await X.developer({env,target,config,seconds:.2,source:original,options:pose,assets}),e=unzip(r.zip),p=parse(e.get('public/preset.json'));A.equal(p.target,target);A.deepEqual(p.config,S.normalize(config,env));A.equal(p.seconds,.2);A.ok(e.has('public/shatter-runtime.js')&&e.has('public/example.js')&&e.has('public/vendor/pixi-8.22.0.min.js'));const html=platform.decode(e.get('public/index.html'));const embedded=JSON.parse(html.split('<script type="application/json" id="preset">')[1].split('</script>')[0]);A.deepEqual(embedded,p);const recovered=S.sourceFromData(p.asset,env);A.deepEqual([...new Uint8Array(await recovered.skeleton.arrayBuffer())],[0,1,255]);A.deepEqual([...new Uint8Array(await recovered.images.get('page.png').arrayBuffer())],[4,5,6]);}
   await A.rejects(()=>X.developer({env,target:'webgl',config,seconds:.2,options:pose,assets:{...assets,sources:{}}}));
  });
+ await test('isolated bake adapter never enumerates browser globals and forwards the Spine namespace',()=>{
+  const isolated=Object.create(env),settings=S.normalize(S.defaults(env),env),calls=[];
+  Object.defineProperty(isolated,'unrelatedGlobal',{enumerable:true,get(){throw Error('unrelated browser getter accessed');}});
+  isolated.FxIceShatterRuntime={createRenderer(input){calls.push(input);return {seek(){},destroy(){}};}};
+  isolated.FxGroundImpactBake={sceneFactory({env:adapted}){A.equal(adapted.spine,Sp);return ({settings})=>adapted.FxGroundImpactRuntime.createRenderer({settings,Spine:Sp,PIXI:P});}};
+  const scene=X.sceneFactory({source:null,options:pose,env:isolated})({settings});A.equal(scene.settings,settings);A.equal(calls.length,1);A.equal(calls[0].Spine,Sp);A.equal(calls[0].PIXI,P);A.equal(calls[0].bindings,settings.bindings);
+ });
+
 }
 if(typeof module==='object'&&module.exports){module.exports=run;if(require.main===module){const fs=require('node:fs'),path=require('node:path');run(p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8'),require('node:assert/strict'),require('node:test').test,{TextEncoder,Blob,btoa,atob,decode:b=>new TextDecoder().decode(b)});}}
