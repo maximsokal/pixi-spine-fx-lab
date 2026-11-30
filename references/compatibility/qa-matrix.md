@@ -48,3 +48,11 @@
 Record upstream repository, exact artifact patch, SHA256 and Spine Runtime licensing/redistribution terms. Avoid shipping copies of third-party runtimes without proper licenses/notices; do not remove or weaken the current editor's spine licensing requirements.
 
 Sources: https://esotericsoftware.com/spine-pixi · https://esotericsoftware.com/spine-versioning · https://pixijs.com/8.x/guides/migrations/v8 · https://github.com/pixijs-userland/spine
+
+## Version-scoped receipt association (COMPAT-EDG-01–06, #54)
+
+`require('./scripts/compatibility-proof.cjs')` exposes `proofKey(identity)` and `associate(identity, receipt, checkId)`. The v1 identity shape is illustrated by `scripts/test_compatibility_proof.cjs`. It binds the exact baseline runtime pins, adapter and runtime byte digests, Spine export version/format, skeleton and atlas byte digests, unique original atlas-page names and image digests, requested and actual renderer, browser/GPU, fixture ID/digest, settings/transform digests, source commit and proof revision. Page mapping order does not change identity; exact name-to-image assignment does. Unknown profiles, unsupported versions, absent/malformed fields and mismatched actual renderers are rejected. Generic `webgl` may match actual WebGL 1 or 2, but a WebGPU request never matches a WebGL fallback.
+
+A receipt is `{proofKey, checkId, status}` with a specific VC-01–16 ID and PASS/FAIL/NOT_RUN. Association returns `{matches, priorStatus, currentStatus: 'NOT_RUN'}`. A matching receipt is only a pointer to previous evidence, never evidence that the current check ran. This helper is not a signature, certificate, runtime probe, asset loader or verifier of actual bytes. The trusted test runner must hash the actual artifacts and canonical settings/transforms, verify complete atlas bindings and independently establish all backend/environment facts; a claimed digest or caller-supplied status is not proof. Integration with actual versioned runners remains pending. Only the current baseline profile is accepted, not alternative runtime adapters.
+
+Run `node --test scripts/test_compatibility_proof.cjs` for focused identity and stale-receipt guards. The fixtures are synthetic metadata with real SHA256 calculations, not actual Spine imports or GPU acceptance.
