@@ -17,7 +17,14 @@ class BacklogTests(unittest.TestCase):
         rows = B.validate(self.data, self.registry)
         self.assertEqual([r['issue'] for r in rows], list(range(11, 52)))
         self.assertEqual(len(self.data['core']), 8)
-        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 29)
+        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 32)
+
+    def test_ice_shatter_candidate_is_linked_but_unverified(self):
+        for query in ('ICE-02', '35', 'Ice Shatter'):
+            result = B.select(self.data, self.registry, query)
+            self.assertEqual(result['issue'], 35)
+            self.assertEqual(result['localBlueprint']['effectId'], 'fx.ice.ice-shatter')
+            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
 
     def test_exact_selection_never_substitutes_a_similar_effect(self):
         for key in ('GAME-02', 'game-02', '41', 'Hit Sparks'):
@@ -29,6 +36,22 @@ class BacklogTests(unittest.TestCase):
         for key in ('hit', 'hit flash', 'frost dissolve', 'fire', '999'):
             with self.assertRaises(ValueError):
                 B.select(self.data, self.registry, key)
+
+    def test_blizzard_specification_is_linked_but_unverified(self):
+        for query in ('AIR-03', '25', 'Blizzard'):
+            result = B.select(self.data, self.registry, query)
+            self.assertEqual(result['issue'], 25)
+            self.assertEqual(result['source'], 'local-blueprint')
+            self.assertEqual(result['localBlueprint']['effectId'], 'fx.air.blizzard')
+            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+
+    def test_rolling_fog_candidate_is_linked_but_unverified(self):
+        for query in ('AIR-04', '26', 'Rolling Fog'):
+            result = B.select(self.data, self.registry, query)
+            self.assertEqual(result['issue'], 26)
+            self.assertEqual(result['source'], 'local-blueprint')
+            self.assertEqual(result['localBlueprint']['effectId'], 'fx.air.rolling-fog')
+            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
 
     def test_muzzle_candidate_is_linked_but_unverified(self):
         for query in ('GAME-01', '40', 'Muzzle Flash'):

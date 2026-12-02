@@ -1,6 +1,6 @@
 # Client feedback: local consent primitive (#67)
 
-**Implementation slice:** text-only draft preparation and single-use, in-memory approval state. No host integration, GitHub credentials, network client, background submission, persistent storage, or automatic skill update. Read this page only for the optional feedback workflow. The full requirements remain in [#67](https://github.com/maximsokal/pixi-spine-fx-lab/issues/67).
+**Implementation slice:** text-only draft preparation, single-use in-memory approval state, and a trusted-host orchestration API with injected connector and human confirmation. No concrete client-host integration, GitHub credentials, network client, background submission, persistent storage, or automatic skill update. Read this page only for the optional feedback workflow. The full requirements remain in [#67](https://github.com/maximsokal/pixi-spine-fx-lab/issues/67).
 
 ## Host responsibilities and trust boundary
 
@@ -19,3 +19,24 @@ node --test scripts/test_feedback.cjs scripts/test_feedback_validation.cjs
 ```
 
 Tests use injected synthetic transports, never live customer data or a real GitHub write. The remaining #67 work includes modular triage/evidence/privacy documentation, genuine host confirmation integration, connector discovery/permissions and dedup, verified receipts and an update-issue workflow. Do not claim the full FB-01–FB-18 acceptance matrix passed.
+
+
+## Trusted-host orchestration candidate
+
+`scripts/feedback-host.cjs` provides `createHost({connector,confirm})`. It is not a model-callable publishing tool. Only a trusted client host can supply the connector and confirmation implementation; do not expose these callbacks or the approval gate to model-generated code. Use the fixed repository and normalized data from actual GitHub read responses, not guessed metadata.
+
+Connector contract:
+
+- repository(destination) returns {destination,connected,canWriteIssues,visibility}. Require independently established issue-write capability; generic repository push permission alone is not proof of that capability.
+- listIssues({destination,state:'all',page,perPage}) returns {items,hasMore}. Every row has number,title,state,url,isPullRequest; normalize actual canonical browser URLs, including /pull/ for PRs. Supply real pagination information, not a guessed complete result. Inconsistent pagination, read errors or more than 2,000 rows fail closed.
+- createIssue(payload) returns {number,url}; commentIssue(payload) returns {number,id,url}. Implement only the requested operation. Do not automatically retry.
+- readIssue({destination,number}) returns {number,url,title,body,isPullRequest}; readComment({destination,number,id}) returns {number,id,url,body}. Read the actual server resource independently; never echo the requested payload as verification.
+- confirm(review) displays the exact raw payload, contextual title and warning as text; returns {decision:'approve',digest:review.digest} only after actual explicit affirmative human confirmation. Other results decline. This digest is not authentication. A real trusted consent UI is still required.
+
+The host copies the request and reproduction steps before asynchronous reads; does not accept caller assertions about visibility, dedup or destination. Before review it scans both open and closed issues, ignores PRs, blocks a create if a normalized exact title matches, and requires exact existing issue number/title for a comment. Normalization is NFKC, case and whitespace; this is **not** semantic duplicate detection. The trusted host must additionally check related titles/descriptions and let the user choose the action before review. No automatic create-to-comment switch. After approval, re-read permission, visibility, matching issues and target; changed context requires a new review. This does not eliminate concurrent remote races.
+
+The gate compares exact title/body or comment body against an independent readback and validates the canonical URL/identifier. Results: published with receipt; duplicate with matching rows; declined; changed; uncertain after an attempted write. Preflight failures reject without a write. A session rejects parallel reviews and previously attempted identical payloads. After any ambiguous publication it rejects all subsequent attempts for that host instance. Reconcile independently before any fresh session/approval. No durable cross-session exactly-once guarantee. A model must never automatically recreate the host to bypass a hold. Update-issue actions, concrete client connector adapter/UI, semantic dedup, durable receipts/reconciliation, privacy rights and full FB-01–FB-18/ANDON/DREAM acceptance remain outside this slice. In offline/preflight failure, the host may show local copyable text marked unverified; never falsely mark dedup checked.
+
+### Verification
+
+Native isolated Linux Node 22.16.0: `node --test scripts/test_feedback.cjs scripts/test_feedback_validation.cjs scripts/test_feedback_host.cjs` — 23/23 PASS (15 existing + 8 new). Exact original module and both previous test Git hashes matched; exact new source/test Git hashes matched. Tests simulate connector operations in memory; no client data or test feedback was sent to GitHub. Covers closed duplicate on second page, PR exclusion, permission/visibility recheck, target rename, exact approval, independent readback, ambiguous timeout/body/URL, concurrent review rejection, immutable payload and sensitive text. Actual maintainer GitHub read-only repository metadata confirmed main/public; generic push capability observed, not a proof of client-host issue-write permission. No real human consent UI or actual client publication was tested. Full checkout/architecture tests unavailable due to DNS. Manual read-only review of issue #67, existing gate/tests, AGENTS/workflow and GitHub connector API contracts; executable grill-with-docs unavailable. No new runtime dependency or editor change.

@@ -48,13 +48,18 @@ function resolveProfile(request,manifest){
   integrity:{algorithm:'sha256',status:'declared-not-rehashed',files},
   validation:{status:'baseline-only',currentRun:'NOT_RUN',backendActual:null,evidence:null}};
 }
-module.exports=Object.freeze({route,inspectExport,assertExport,resolveProfile});
+function verifyProfile(request,project,trusted){
+ const selected=resolveProfile(request,trusted);
+ const {integrity}=require('./compatibility-integrity.cjs').verifyProjectRuntime(project,trusted);
+ return {...selected,integrity};
+}
+module.exports=Object.freeze({route,inspectExport,assertExport,resolveProfile,verifyProfile});
 if(require.main===module){
  try{
-  const [action,pixi,spine,renderer,pixiVersion,spineVersion]=process.argv.slice(2);
+  const [action,pixi,spine,renderer,pixiVersion,spineVersion,project,...extra]=process.argv.slice(2);
   const request={pixi:Number(pixi),spine,renderer,pixiVersion,spineVersion};
-  if(action!=='route'&&action!=='resolve')fail('usage: route <pixi-major> <spine-major.minor> [renderer] OR resolve <major> <family> <renderer> <pixi-exact> <spine-exact>');
-  const result=action==='route'?route(request):resolveProfile(request,require('../assets/template/template.json'));
+  if(extra.length||!['route','resolve','verify'].includes(action)||(action==='verify'?!project:project!==undefined)||(action==='route'&&(pixiVersion!==undefined||spineVersion!==undefined)))fail('usage: route <major> <family> [renderer] OR resolve <major> <family> <renderer> <pixi-exact> <spine-exact> OR verify <major> <family> <renderer> <pixi-exact> <spine-exact> <project>');
+  const result=action==='route'?route(request):action==='verify'?verifyProfile(request,project,require('../assets/template/template.json')):resolveProfile(request,require('../assets/template/template.json'));
   process.stdout.write(JSON.stringify(result,null,2)+'\n');
  }catch(error){process.stderr.write(error.message+'\n');process.exitCode=1;}
 }

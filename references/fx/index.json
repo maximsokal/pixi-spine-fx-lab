@@ -412,6 +412,52 @@
       ]
     },
     {
+      "effectId": "fx.air.blizzard",
+      "category": "air",
+      "path": "references/fx/air/blizzard.md",
+      "keywords": [
+        "blizzard",
+        "snowstorm",
+        "snow storm",
+        "снежная буря",
+        "метель",
+        "снігова буря",
+        "хуртовина",
+        "Schneesturm",
+        "tempête de neige"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "effectId": "fx.air.rolling-fog",
+      "category": "air",
+      "path": "references/fx/air/rolling-fog.md",
+      "keywords": [
+        "rolling fog",
+        "drifting fog",
+        "ground fog",
+        "стелющийся туман",
+        "ползущий туман",
+        "низький туман",
+        "повзучий туман"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
       "effectId": "fx.game.loot-sparkle",
       "category": "game",
       "path": "references/fx/game/loot-sparkle.md",
@@ -710,6 +756,27 @@
         3,
         4,
         10,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "effectId": "fx.ice.ice-shatter",
+      "category": "ice",
+      "path": "references/fx/ice/ice-shatter-reference.md",
+      "keywords": [
+        "ice shatter",
+        "shattering ice",
+        "разлёт ледяных осколков",
+        "разрушение льда",
+        "розліт крижаних уламків",
+        "руйнування льоду"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
         5,
         6,
         7

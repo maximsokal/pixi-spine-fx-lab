@@ -46,3 +46,7 @@ Every profile needs: exactly pinned package, package origin + legal notice, inte
 Before source changes: grill-me if unresolved; grill-with-docs or clearly disclosed manual read-only review; show required corrections, edge cases and test matrix; obtain explicit approval. Stop on unverified patch/API, licensing ambiguity, no re-export source, unsupported renderer, or mismatch.
 
 Sources: https://esotericsoftware.com/spine-versioning · https://esotericsoftware.com/spine-pixi · https://pixijs.com/8.x/guides/migrations/v8
+
+## Executable preflight status
+
+The selector in `scripts/compatibility-profile.cjs` exposes `route`, `inspectExport`, `assertExport`, `resolveProfile` and `verifyProfile(request, project, trustedManifest)`. The last operation calls `compatibility-integrity.cjs`, performs bounded read-only filesystem validation against the installed baseline manifest, and records verified runtime/notice hashes. See [Runtime byte preflight](README.md#runtime-byte-preflight-53). It is not an adapter lifecycle implementation and does not activate alternate profiles or change the meaning of the #54 runtime proof receipts. The remaining universal engine/asset/render interfaces above are design goals, not implemented by this selector.

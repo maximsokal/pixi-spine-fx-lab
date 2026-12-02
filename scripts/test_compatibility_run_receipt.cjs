@@ -1,0 +1,20 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {test}=require('node:test'),{createHash}=require('node:crypto');
+const {proofKey,associate}=require('./compatibility-proof.cjs');
+const R=()=>require('./compatibility-run-receipt.cjs');
+const sha=v=>createHash('sha256').update(v).digest('hex');
+function setup(t){
+ const template=fs.mkdtempSync(path.join(os.tmpdir(),'compat-receipt-'));t.after(()=>fs.rmSync(template,{recursive:true,force:true}));
+ const manifest={runtime:{pixi:'8.22.0',spinePixiV8:'4.2.120',spineExport:'4.2.x'},protectedFiles:{}};
+ for(const n of ['vendor/pixi-8.22.0.min.js','vendor/spine-pixi-v8-4.2.120.min.js','licenses/pixi.txt','licenses/spine.txt']){const file=path.join(template,n);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,n);manifest.protectedFiles[n]=sha(n);}
+ fs.writeFileSync(path.join(template,'template.json'),JSON.stringify(manifest));
+ const raw={'spineboy-pro.json':Buffer.from('{"skeleton":{"spine":"4.2.22"}}'),'spineboy-pro.skel':Buffer.from([1,2,3]),'spineboy-pma.atlas':Buffer.from('spineboy-pma.png\nsize: 32,32\nregion\n  bounds: 0,0,32,32\n'),'spineboy-pma.png':Buffer.from([4,5,6])};
+ return {template,raw,html:Buffer.from('built editor'),runner:Buffer.from('runner'),revision:'a'.repeat(40)};
+}
+function scenario(format='json'){return {format,version:'4.2.22',backend:{requested:'webgl',actual:'webgl2',browser:'Chromium fixture',gpu:'GPU fixture'},settings:{upload:'json-skel'},transform:{width:1280,height:900}};}
+test('reads vendor bytes and binds exact assets, runner and HTML',t=>{const o=setup(t),r=R().prepare(o),id=r.identity(scenario());A.equal(id.runtime.pixiSha256,sha('vendor/pixi-8.22.0.min.js'));A.equal(id.runtime.adapterSha256,sha(o.html));A.equal(id.asset.skeletonSha256,sha(o.raw['spineboy-pro.json']));A.equal(id.asset.atlasSha256,sha(o.raw['spineboy-pma.atlas']));A.equal(id.asset.pages[0].sha256,sha(o.raw['spineboy-pma.png']));A.equal(id.sourceCommit,o.revision);const b=r.identity(scenario('skel'));A.notEqual(proofKey(id),proofKey(b));A.equal(b.asset.skeletonSha256,sha(o.raw['spineboy-pro.skel']));});
+test('modified actual vendor or notice is rejected even with valid manifest digest syntax',t=>{const o=setup(t);for(const n of ['vendor/pixi-8.22.0.min.js','licenses/spine.txt']){const p=path.join(o.template,n);fs.writeFileSync(p,'tampered');A.throws(()=>R().prepare(o),/integrity mismatch/);fs.writeFileSync(p,n);}});
+test('changed asset, HTML, runner and checkout revision invalidate previous receipt',t=>{const o=setup(t),key=proofKey(R().prepare(o).identity(scenario()));for(const changed of [{...o,html:Buffer.from('new editor')},{...o,runner:Buffer.from('new runner')},{...o,revision:'b'.repeat(40)},{...o,raw:{...o.raw,'spineboy-pma.png':Buffer.from([7,8,9])}}])A.notEqual(proofKey(R().prepare(changed).identity(scenario())),key);});
+test('missing fixture data and ambiguous atlas bindings are rejected',t=>{const o=setup(t);for(const atlas of ['', 'other.png\n', 'spineboy-pma.png\n\nother.png\n'])A.throws(()=>R().prepare({...o,raw:{...o.raw,'spineboy-pma.atlas':Buffer.from(atlas)}}));A.throws(()=>R().prepare({...o,raw:{...o.raw,'spineboy-pma.png':null}}),/missing bytes/);A.throws(()=>R().prepare({...o,revision:'HEAD'}),/revision/);});
+test('receipt is limited to the loader check and cannot promote current status',t=>{const r=R().prepare(setup(t));for(const format of ['json','skel']){const id=r.identity(scenario(format)),record=R().passedLoaderReceipt(id),check=format==='json'?'VC-02':'VC-03';A.equal(record.receipt.checkId,check);A.deepEqual(associate(id,record.receipt,check),{matches:true,priorStatus:'PASS',currentStatus:'NOT_RUN'});A.equal(associate(id,record.receipt,'VC-08').matches,false);}A.throws(()=>r.identity({...scenario(),backend:{requested:'webgpu',actual:'webgl2',browser:'X',gpu:'Y'}}),/backend mismatch/);A.throws(()=>r.identity({...scenario(),backend:{requested:'webgl',actual:'webgl2',browser:'X',gpu:''}}),/invalid GPU/);});

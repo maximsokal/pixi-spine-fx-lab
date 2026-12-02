@@ -37,6 +37,20 @@ node --test scripts/test_compatibility_profile.cjs
 
 `route` returns exactly one Pixi guide and one Spine guide, the shared contract and QA matrix, and the legacy policy only for research pairs. All 24 catalog cells are classified: 1 baseline, 3 official unverified, 12 research, 8 unsupported. `resolve` accepts only the exact shipped baseline and explicit renderer, reads declared vendor/license SHA256 metadata from the baseline manifest, and rejects other pairs rather than substituting versions. Declared hashes are not a fresh binary integrity check. `inspectExport` and `assertExport` validate JSON `skeleton.spine` metadata; binary files require a matching parser and are deliberately rejected by this selector. No current-run backend certification is inferred (`NOT_RUN`, actual backend null). Use the existing profile-specific QA matrix before any activation. Child issues #53–#64 retain runtime integration and evidence scope.
 
+
+### Runtime byte preflight (#53)
+
+Run the new read-only command on a copied project before creating a runtime adapter or loading the editor:
+
+```sh
+node scripts/compatibility-profile.cjs verify 8 4.2 webgl2 8.22.0 4.2.120 /absolute/path/to/my-fx-lab
+node --test scripts/test_compatibility_integrity.cjs
+```
+
+`verify` resolves only the exact baseline before accessing project files, compares the copied project's manifest with the installed skill's trusted baseline manifest, requires the exact ordered pair of browser distributions, and hashes the actual two vendor bundles and two legal notices with Node crypto. A forged matching digest in the copied project cannot authorize modified bytes. Files outside the project, empty/oversized/nonregular files, invalid UTF-8 manifests, mismatching schema/pins and unexpected script order/inventory are rejected. The CLI emits a profile only on success; exit 1 and stderr on failure. The existing `resolve` remains a metadata-only planning command with `declared-not-rehashed` status. `verify` returns `integrity.status: verified-runtime-bytes`; it still reports `validation.currentRun: NOT_RUN`, no actual backend or fresh runtime certificate. This is a preflight snapshot of a stable project, not a sandbox against concurrent malicious filesystem writes, a signature of the installed skill, a full offline HTML verification, or an automatic runtime activation. For all eight protected baseline files, preserved controls and offline assembly markers, continue to use `scripts/verify_project.py`.
+
+Evidence: native isolated Node 22.16.0, 8/8 tests on synthetic filesystem fixtures, including actual CLI subprocesses, mismatching bytes and forged project manifest, incompatible pair rejected before file access, and no inferred GPU evidence. All three tested source/test Git blobs matched the native files. Independent SHA-256 recomputation over the eight exact protected files fetched from main at 272ab04c2373844a95d14681a3fcb2b0b0f55823: 8/8 matched the existing manifest, including both pinned distributions, both notices, Doctor head JSON/atlas/two PNG pages. This second check used isolated V8 over decoded repository bytes (SHA-256 empty/abc known-vector checks), not the native CLI on a full checkout. No baseline/editor/vendor changes. Full checkout, architecture and fresh browser/adapter suite NOT RUN. Existing version-specific integration and certification tasks remain separate.
+
 ## File inventory
 - `contract.md`: selector, manifest schema, integration seams, version guards, no-fallback policy.
 - `qa-matrix.md`: RED→GREEN, pairs, features, bundles, release gates.

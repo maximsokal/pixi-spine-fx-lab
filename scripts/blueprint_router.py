@@ -271,7 +271,7 @@ def route(request, root):
     if len(matches) > 1:
         # A specific effect phrase outranks *only* weak generic category words
         # in another blueprint. Explicit requests for two effects stay ambiguous.
-        weak = {"fire", "sparks", "flame", "огонь", "ignite"}
+        weak = {"fire", "sparks", "flame", "огонь", "ignite", "ice", "projectile"}
         specific = [(entry, words) for entry, words in matches
                     if any(len(w.split()) > 1 for w in words)]
         if len(specific) == 1 and all(

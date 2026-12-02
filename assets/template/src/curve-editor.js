@@ -104,15 +104,19 @@
       }
       return data;
     }
-    function commit(data) {
-      if(isLocked?.())return false;
+    function reject(message){draw();status.textContent=message;return false;}
+    function commit(data,nextSelected=selected,nextPreset=presetName) {
+      if(isLocked?.())return reject('Finish baking/loading first.');
+      let next;
       try {
-        const next=C.normalize(sanitize(data));
-        current=next;onChange(next);status.textContent='Curve updated · '+current.keys.length+' keys';draw();return true;
-      } catch(e){status.textContent=e.message;return false;}
+        next=C.normalize(sanitize(data));
+        if(onChange(C.normalize(next))===false)throw Error('Curve change rejected.');
+      } catch(e){return reject(e.message);}
+      current=next;selected=next.keys.some(k=>k.id===nextSelected)?nextSelected:next.keys[0].id;
+      presetName=nextPreset;draw();status.textContent='Curve updated · '+current.keys.length+' keys';return true;
     }
     function draw() {
-      svg.replaceChildren();
+      presets.value=presetName;svg.replaceChildren();
       for(let i=0;i<=4;i++){
         svg.append(svgNode('line',{x1:18,y1:Y(yRange()[0]+i/4*(yRange()[1]-yRange()[0])),x2:302,y2:Y(yRange()[0]+i/4*(yRange()[1]-yRange()[0])),stroke:'#40505b','stroke-width':.8}));
         svg.append(svgNode('line',{x1:X(fromFraction(i/4)),y1:16,x2:X(fromFraction(i/4)),y2:184,stroke:'#40505b','stroke-width':.8}));
@@ -185,12 +189,14 @@
       inputUnit:current.inputUnit,valueUnit:current.valueUnit,monotonic:current.monotonic,
       inputRange:current.inputRange,valueRange:current.valueRange,
       defaultValue:current.defaultValue,clamp:current.clamp});
-    presets.onchange=()=>{
-      presetName=presets.value;
-      const data=C.createPreset(presetName,presetConfig());
-      selected='start';commit(data);
-    };
-    buttons.reset.onclick=()=>{selected='start';commit(C.createPreset(presetName,presetConfig()));};
+    function applyPreset(name){
+      if(isLocked?.())return reject('Finish baking/loading first.');
+      let data;
+      try{data=C.createPreset(name,presetConfig());}catch(e){return reject(e.message);}
+      return commit(data,'start',name);
+    }
+    presets.onchange=()=>applyPreset(presets.value);
+    buttons.reset.onclick=()=>applyPreset(presetName);
     buttons.add.onclick=()=>{
       if(current.keys.length>=64)return;
       let at=current.keys.findIndex(k=>k.id===selected);
@@ -209,26 +215,26 @@
         const r0=lerp(q0,q1),r1=lerp(q1,q2);
         a.out=q0;newKey.in=r0;newKey.out=r1;b.in=q2;
       }
-      data.keys.splice(at+1,0,newKey);selected=newKey.id;commit(data);
+      data.keys.splice(at+1,0,newKey);commit(data,newKey.id);
     };
     buttons.copy.onclick=()=>{
       const at=index(),a=current.keys[at],b=current.keys[at+1];
       if(!b)return void(status.textContent='Select a key before the final key to copy.');
       const x=snapX(a.x+gridStep());if(x<=a.x||x>=b.x)return void(status.textContent='No free frame after selected key.');
       const data=clone(),copy={id:unique(),x,y:a.y,mode:'linear'};
-      data.keys.splice(at+1,0,copy);selected=copy.id;commit(data);
+      data.keys.splice(at+1,0,copy);commit(data,copy.id);
     };
     buttons.delete.onclick=()=>{
       const at=index();if(at<=0||at>=current.keys.length-1)return;
-      const data=clone();data.keys.splice(at,1);selected=data.keys[at-1].id;
+      const data=clone();data.keys.splice(at,1);
       // Adjacent Bezier segments receive safe, distinct handles.
-      data.keys[at-1].mode='linear';commit(data);
+      data.keys[at-1].mode='linear';commit(data,data.keys[at-1].id);
     };
     function inputValue(){
       const at=index(),data=clone(),k=data.keys[at];
       const frame=Number(controls.Frame.value),y=Number(controls.Value.value);
       if(!controls.Frame.value.trim()||!controls.Value.value.trim()||!Number.isFinite(frame)||!Number.isFinite(y)||!Number.isInteger(frame)){
-        status.textContent='Frame and value must be finite numbers.';return;
+        return reject('Frame and value must be finite numbers.');
       }
       move(k.id,'key',fromFrames(frame),y);
     }
@@ -241,7 +247,7 @@
     for(const [name,kind,axis] of [['InX','in',0],['InY','in',1],['OutX','out',0],['OutY','out',1]]){
       controls[name].addEventListener('change',()=>{
         const value=Number(controls[name].value);
-        if(!controls[name].value.trim()||!Number.isFinite(value)){status.textContent='Handle must be finite.';return;}
+        if(!controls[name].value.trim()||!Number.isFinite(value))return reject('Handle must be finite.');
         const data=clone(),k=data.keys[index()];
         if(!k[kind])return;
         k[kind][axis]=axis===0?clamp(value,xRange()[0],xRange()[1]):clamp(value,yRange()[0],yRange()[1]);commit(data);

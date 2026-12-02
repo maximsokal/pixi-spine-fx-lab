@@ -276,7 +276,7 @@
       "issue": 25,
       "title": "Blizzard",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.air.blizzard",
       "coreIssues": [
         3,
         4,
@@ -292,7 +292,7 @@
       "issue": 26,
       "title": "Rolling Fog",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.air.rolling-fog",
       "coreIssues": [
         3,
         4,
@@ -440,7 +440,7 @@
       "issue": 35,
       "title": "Ice Shatter",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.ice.ice-shatter",
       "coreIssues": [
         3,
         4,

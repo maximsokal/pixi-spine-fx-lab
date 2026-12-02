@@ -3,6 +3,7 @@
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {createHash}=require('node:crypto'),{execFileSync}=require('node:child_process'),{pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const Receipt=require('./compatibility-run-receipt.cjs');
 const root=path.resolve(__dirname,'..'),fixture=process.argv[2];
 if(!fixture)throw Error('Usage: node scripts/test_real_spine_binary.cjs /path/to/official-spineboy-export');
 const hashes={
@@ -24,11 +25,39 @@ function entries(bytes){
  }
  return out;
 }
+function cleanRevision(){
+ const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8'}).trim();
+ if(git(['status','--porcelain=v1','--untracked-files=all']))throw Error('Receipt output requires a clean checkout');
+ return git(['rev-parse','--verify','HEAD']);
+}
+async function rendererFacts(page,requested,browser){
+ const facts=await page.evaluate(()=>{
+  const renderer=window.__burnLab.app.renderer,gl=renderer.gl;
+  if(gl){
+   const ext=gl.getExtension('WEBGL_debug_renderer_info');
+   return {actual:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext?'webgl2':'webgl1',gpu:ext?[gl.getParameter(ext.UNMASKED_VENDOR_WEBGL),gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)].filter(Boolean).join(' / '):''};
+  }
+  const info=renderer.gpu?.adapter?.info;
+  return {actual:renderer.gpu?.device?'webgpu':null,gpu:info?['vendor','architecture','device','description'].filter(k=>info[k]).map(k=>k+'='+info[k]).join('; '):''};
+ });
+ return {requested,actual:facts.actual,browser:browser.version(),gpu:facts.gpu};
+}
+async function transformFacts(page){
+ return page.evaluate(()=>{
+  const l=window.__burnLab,m=l.model,s=l.subject;
+  const pose=o=>o?{x:o.x,y:o.y,scaleX:o.scale.x,scaleY:o.scale.y,rotation:o.rotation}:null;
+  return {viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},model:pose(m),subject:pose(s)};
+ });
+}
 async function main(){
+ const output=process.env.FX_BINARY_QA_RECEIPTS?path.resolve(process.env.FX_BINARY_QA_RECEIPTS):null;
+ const revision=output?cleanRevision():null,records=[];
+ if(output){const relative=path.relative(root,output);if(!relative||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative)))throw Error('Receipt output must be outside checkout');if(fs.existsSync(output))throw Error('Receipt output already exists');}
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'spine-binary-qa-'));let browser;
  try{
   const html=path.join(temp,'Burn.html');
   execFileSync('python',[path.join(root,'scripts/build_editor.py'),path.join(root,'assets/template'),'--output',html],{stdio:'inherit'});
+  const capture=output?Receipt.prepare({template:path.join(root,'assets/template'),html:fs.readFileSync(html),raw,runner:fs.readFileSync(__filename),revision}):null;
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});
   for(const backend of ['webgl','webgpu']){
    const page=await browser.newPage({viewport:{width:1280,height:900},offline:true,acceptDownloads:true});
@@ -37,6 +66,7 @@ async function main(){
    await page.waitForFunction(()=>window.__burnLab?.model&&document.getElementById('loading').style.display==='none');
    A.equal(await page.evaluate(()=>window.__burnLab.backend),backend,'actual backend');
    await page.locator('#animPlay').uncheck();
+   const facts=capture?await rendererFacts(page,backend,browser):null;
    const skeletonName='spineboy #1 % pro.skel',atlasName='spineboy #1 %.atlas';
    const upload=async(bytes,name=skeletonName)=>page.evaluate(async data=>{
     const make=([n,b])=>new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n);
@@ -51,10 +81,17 @@ async function main(){
    });
    A.equal(await upload(raw['spineboy-pro.json'],'spineboy-pro.json'),true);
    const json=await get();A.match(json.version,/^4\.2\./);A.ok(json.bones.length>1&&json.animations.length>1);
+   const jsonTransform=capture?await transformFacts(page):null;
+   await page.evaluate(()=>{window.__qaPriorModel=window.__burnLab.model;window.__qaPriorAsset=window.__burnLab.loadedAsset;});
+   const wrongJson=JSON.parse(raw['spineboy-pro.json'].toString('utf8'));wrongJson.skeleton.spine='4.3.1';
+   A.equal(await upload(Buffer.from(JSON.stringify(wrongJson)),'wrong-version.json'),false,'wrong JSON export version');
+   A.deepEqual(await get(),json);
+   A.equal(await page.evaluate(()=>window.__qaPriorModel===window.__burnLab.model&&window.__qaPriorAsset===window.__burnLab.loadedAsset),true,'wrong JSON retained ownership');
    A.equal(await upload(raw['spineboy-pro.skel']),true);
    const binary=await get();
    for(const key of ['version','bones','slots','animations','skins'])A.deepEqual(binary[key],json[key],key+' JSON/SKEL parity');
    A.equal(binary.bytes,raw['spineboy-pro.skel'].length);A.equal(binary.name,skeletonName);
+   const binaryTransform=capture?await transformFacts(page):null;
    await page.evaluate(()=>{window.__qaPriorModel=window.__burnLab.model;window.__qaPriorAsset=window.__burnLab.loadedAsset;});
    const corrupt=raw['spineboy-pro.skel'].subarray(0,24);
    A.equal(await upload(corrupt),false,'truncated genuine SKEL');
@@ -83,9 +120,14 @@ async function main(){
     }
    }
    A.deepEqual(errors,[]);A.deepEqual(external,[]);
+   if(capture){
+    const settings={offline:true,animationPlaying:false,atlasName,skeletonName};
+    for(const [format,version,transform] of [['json',json.version,jsonTransform],['skel',binary.version,binaryTransform]])records.push(Receipt.passedLoaderReceipt(capture.identity({format,version,backend:facts,settings,transform})));
+   }
    console.log('PASS real Spine JSON/SKEL, corrupt/mismatch/missing page rollback, exact ZIP asset bytes and URL identity',JSON.stringify({backend,version:binary.version,bones:binary.bones.length,slots:binary.slots.length,animations:binary.animations.length,skins:binary.skins.length,mesh:binary.mesh,bytes:binary.bytes}));
    await page.close();
   }
+  if(output){A.equal(cleanRevision(),revision,'checkout changed during run');fs.writeFileSync(output,JSON.stringify({schemaVersion:1,records},null,2)+'\n',{flag:'wx'});console.log('Loader receipts written:',output);}
  }finally{if(browser)await browser.close();fs.rmSync(temp,{recursive:true,force:true});}
 }
 main().catch(e=>{console.error(e.stack||e);process.exitCode=1});
