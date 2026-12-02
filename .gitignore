@@ -3,6 +3,7 @@ __pycache__/
 node_modules/
 fx-qa-results/
 qa-results/
+.dev-cache/math-research/
 .statik/index.db
 .DS_Store
 Thumbs.db

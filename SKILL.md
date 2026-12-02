@@ -27,6 +27,8 @@ Follow [the review and task workflow](references/workflow.md). Ask at most three
 
 For this user's software work, separate planning and implementation. Invoke `grill-me` for unresolved requirements and `grill-with-docs` before implementing a completed plan when those skills actually exist. If unavailable, explicitly report that fact, perform the documented manual review and obtain approval of the reviewed implementation plan. Never claim a missing skill ran. Packaging an existing editor as a skill does not approve a future unspecified effect design.
 
+For a mathematical engineering problem, read the optional [development-only math research workflow](references/math-research/README.md) after the local code and tests. Use it for relevant research only. It does not add runtime code, dependencies, or release files.
+
 Choose an existing compatible filter, a custom filter, or a bounded composition of filters and extra layers. Verify the exact APIs, dependency versions and backend support against official sources. Do not assume every filter supports WebGPU or WebGL 1. Add an exactly pinned `pixi-filters` 6.x dependency only when needed; the seed does not include that package. Bundle required code locally rather than fetching a CDN at runtime.
 
 ## Select one FX Blueprint before loading contracts

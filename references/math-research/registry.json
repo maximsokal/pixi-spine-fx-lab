@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-02",
+  "upstream": {
+    "name": "openai/math",
+    "revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "readme": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/README.md",
+    "contents": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/CONTENTS.md",
+    "preprints": "https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints",
+    "lean": "https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean",
+    "formalizationYaml": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/formalization.yaml",
+    "lakeManifest": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/lake-manifest.json",
+    "comparatorChallenges": "https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges",
+    "reasoningTraces": "https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/reasoning_traces",
+    "mathlib4": "https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "mathlib4Revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "provenance": "OpenAI Math revision resolved from main on 2026-12-02. Mathlib4 revision read from that commit's lean/lake-manifest.json. Only pinned GitHub references were reviewed. No corpus checkout, local research package, or source cache was added."
+  },
+  "projectFamilies": [
+    {
+      "projectFamilyId": "FX-CORE-01",
+      "reviewStatus": "REVIEWED",
+      "problem": "Evaluate authored curves and interpolate values between keys without changing preview, bake, and export behavior.",
+      "mainAlgorithm": "FxCurves.normalize, evaluate, and sample support linear, stepped, and cubic Bezier segments with bounded key data and ordered Bezier x handles.",
+      "assumptionsAndLimitations": [
+        "Curve data follows the versioned FX-CORE-01 schema and normalized time domain.",
+        "The implementation uses JavaScript Number arithmetic; exact rational proofs do not establish binary64 behavior.",
+        "Sampling and export parity are governed by the project curve and timeline contracts."
+      ],
+      "formalVerificationStatus": "No matching OpenAI Math formalization was found in the pinned catalogue. The project code has regression tests but is not Lean-verified.",
+      "sourceFiles": [
+        "assets/template/src/curve-core.js",
+        "references/contracts/curves.md"
+      ],
+      "functions": [
+        "FxCurves.normalize",
+        "FxCurves.evaluate",
+        "FxCurves.sample"
+      ],
+      "testFiles": [
+        "scripts/test_curves.cjs",
+        "scripts/test_curve_editor.cjs"
+      ],
+      "issues": [
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/71",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/91"
+      ],
+      "potentialEngineeringApplications": "A future source may help only if it concerns the same interpolation definition, bounded inputs, and error criterion. No matching source is currently applicable.",
+      "knownNumericalStabilityRisks": [
+        "Steep or vertical endpoint handles and values near key boundaries can expose rounding differences.",
+        "Preview, 60 FPS bake, and developer exports must continue to use the same evaluator."
+      ],
+      "requiredCounterexamplesAndValidationTests": [
+        "Steep and vertical Bezier handles, monotonic enforcement, duplicate frame positions, invalid keys, and exact endpoints.",
+        "30, 60, and 120 FPS sampling plus preview-to-bake parity."
+      ],
+      "openAIResultMatch": null,
+      "applicabilityStatus": "NOT_APPLICABLE",
+      "statusReason": "The screened OpenAI Math catalogue contains no result that directly specifies or validates this curve evaluator."
+    },
+    {
+      "projectFamilyId": "FX-CORE-02/08",
+      "reviewStatus": "REVIEWED",
+      "problem": "Map cubic Bezier paths to physical arc distance for even placement, branching, and ribbon geometry under a global error bound.",
+      "mainAlgorithm": "FxSpacing recursively subdivides cubic Bezier segments with De Casteljau, bounds control-polygon excess over the chord, builds a cumulative arc table, and uses a bounded solve to invert distance to curve parameter. FxPath builds bounded ribbon and branch geometry from those samples.",
+      "assumptionsAndLimitations": [
+        "Coordinates are logical authoring pixels and paths have at most 256 cubic segments before quality caps.",
+        "The sum of remaining polygon-minus-chord bounds is at most 0.25 logical pixels; depth and point caps fail explicitly.",
+        "This is a finite-precision JavaScript implementation, so the mathematical error bound still requires implementation-level tests."
+      ],
+      "formalVerificationStatus": "No matching OpenAI Math formalization was found in the pinned catalogue. The geometric and spacing implementations are not Lean-verified.",
+      "sourceFiles": [
+        "assets/template/src/spacing-core.js",
+        "assets/template/src/path-core.js",
+        "references/contracts/spacing.md",
+        "references/contracts/path-geometry.md"
+      ],
+      "functions": [
+        "FxSpacing.buildArcTable",
+        "FxSpacing.pointAtDistance",
+        "FxPath.buildRibbon",
+        "FxPath.buildGraph",
+        "FxPath.placeElements"
+      ],
+      "testFiles": [
+        "scripts/test_spacing.cjs",
+        "scripts/test_spacing_editor.cjs",
+        "scripts/test_path_geometry.cjs",
+        "scripts/test_path_export.cjs",
+        "scripts/test_path_browser.cjs"
+      ],
+      "issues": [
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/42",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/46",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/71",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/91"
+      ],
+      "potentialEngineeringApplications": "A future computational-geometry result must match cubic path length or mesh construction and the project's explicit error and resource bounds. No matching source is currently applicable.",
+      "knownNumericalStabilityRisks": [
+        "Zero-length segments, collinear but nonuniform cubic parameterization, cusps, sharp corners, self-crossing paths, and near-degenerate joins.",
+        "The global arc-length tolerance must not be interpreted as a per-subdivision allowance."
+      ],
+      "requiredCounterexamplesAndValidationTests": [
+        "Zero-length and collinear nonuniform cubics, degenerate joins, sharp and self-crossing paths, and exact endpoints.",
+        "Compare distance placement with an independent high-precision or dense reference; check global error and bounded failure behavior.",
+        "Verify seeded placement, branch order, vertex and triangle budgets, and renderer/export parity."
+      ],
+      "openAIResultMatch": null,
+      "applicabilityStatus": "NOT_APPLICABLE",
+      "statusReason": "No matching Bezier, spline, interpolation, or numerical arc-length result was found in the pinned OpenAI Math catalogue."
+    },
+    {
+      "projectFamilyId": "FX-CORE-05",
+      "reviewStatus": "REVIEWED",
+      "problem": "Keep effect time, deterministic replay, seeded randomness, frame sampling, and fractional seeking stable across preview and bake.",
+      "mainAlgorithm": "FxTimeline provides seconds-based transport, 60 FPS timestamp canonicalization, an owned deterministic PRNG, fixed-step replay with fractional remainders, bounded CPU checkpoints, and transactional restore on failure.",
+      "assumptionsAndLimitations": [
+        "Authored bake samples use i/60 seconds with an exclusive endpoint; supported export length is bounded by project contracts.",
+        "Custom FPS replay must preserve real fractional time and must not step beyond the requested timestamp.",
+        "Deterministic CPU replay does not guarantee pixel-identical output across different GPUs."
+      ],
+      "formalVerificationStatus": "No matching OpenAI Math formalization was found in the pinned catalogue. The project replay code is not Lean-verified.",
+      "sourceFiles": [
+        "assets/template/src/timeline-core.js",
+        "references/contracts/timeline.md"
+      ],
+      "functions": [
+        "FxTimeline.createPrng",
+        "FxTimeline.createTransport",
+        "FxTimeline.createReplay",
+        "FxTimeline.canonicalSeconds"
+      ],
+      "testFiles": [
+        "scripts/test_timeline.cjs",
+        "scripts/test_timeline_limits.cjs",
+        "scripts/test_timeline_editor.cjs",
+        "scripts/test_timeline_browser.py"
+      ],
+      "issues": [
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/54",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/71",
+        "https://github.com/maximsokal/pixi-spine-fx-lab/issues/91"
+      ],
+      "potentialEngineeringApplications": "A future result must address discrete-time replay, boundary rounding, or reproducibility under the same clock and arithmetic model. No matching source is currently applicable.",
+      "knownNumericalStabilityRisks": [
+        "Binary floating-point multiplication can round timestamps across a frame boundary.",
+        "Loop seams, fractional seeks, and checkpoint rollback can create drift or replay divergence if state is mutated inconsistently."
+      ],
+      "requiredCounterexamplesAndValidationTests": [
+        "Seek immediately before, on, and after frame boundaries at 30, 60, and 120 FPS.",
+        "Compare repeated forward/backward/fractional seeks, exact fractional endpoints, PRNG state, and rollback after injected failures."
+      ],
+      "openAIResultMatch": null,
+      "applicabilityStatus": "NOT_APPLICABLE",
+      "statusReason": "No matching deterministic simulation, frame-boundary, or finite-precision timing result was found in the pinned OpenAI Math catalogue."
+    }
+  ],
+  "screenedResults": [
+    {
+      "openAIFamilyId": "379",
+      "researchFamilyIdentifier": "OAI-MATH-379",
+      "researchStatus": "REVIEWED",
+      "title": "Euclidean tensor geometry and its applications to complexity and combinatorics",
+      "sourceUrl": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf",
+      "sourceRevision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "mathematicalProblem": "Asymptotic arithmetic-circuit complexity of matrix multiplication.",
+      "mainTheoremOrAlgorithm": "The pinned catalogue reports a 9/4 exponent result over every field for formal arithmetic circuits.",
+      "assumptionsAndLimitations": [
+        "The statement concerns asymptotic arithmetic operation counts for formal circuits over fields.",
+        "It does not describe JavaScript binary64 error, GPU matrix pipelines, or fixed-size 2D affine transforms.",
+        "The catalogue identifies Lean material, but the exact theorem-to-proof match and proof acceptance were not independently checked in this task."
+      ],
+      "formalVerificationStatus": "The pinned formalization catalogue and Comparator material contain matrix-exponent entries. Exact mapping to this manuscript and proof execution remain unverified.",
+      "formalizationReferences": [
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/formalization.yaml",
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.json"
+      ],
+      "relevantProjectFilesFunctionsAndIssues": {
+        "files": [
+          "assets/template/src/spacing-core.js",
+          "assets/template/src/path-core.js"
+        ],
+        "functions": [],
+        "issues": [
+          "https://github.com/maximsokal/pixi-spine-fx-lab/issues/71",
+          "https://github.com/maximsokal/pixi-spine-fx-lab/issues/91"
+        ]
+      },
+      "potentialEngineeringApplications": "None identified for the current FX algorithms. The project does not implement general matrix multiplication or arithmetic circuits.",
+      "knownNumericalStabilityRisks": [
+        "An asymptotic operation-count theorem gives no finite-precision error bound.",
+        "Using a field-operation result to replace small renderer transforms would ignore the GPU and binary64 execution model."
+      ],
+      "requiredCounterexamplesAndValidationTests": [
+        "No project prototype or implementation test is justified while the result is NOT_APPLICABLE.",
+        "If a future matrix workload appears, compare exact small-domain products and floating-point error against an independent reference before performance claims."
+      ],
+      "practicalApplicabilityStatus": "NOT_APPLICABLE"
+    },
+    {
+      "openAIFamilyId": "380",
+      "researchFamilyIdentifier": "OAI-MATH-380",
+      "researchStatus": "REVIEWED",
+      "title": "Strongly polynomial-time linear programming",
+      "sourceUrl": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf",
+      "sourceRevision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "mathematicalProblem": "Solve a linear program with arbitrary real coefficients using a number of steps polynomial in the number of variables and constraints.",
+      "mainTheoremOrAlgorithm": "The paper gives a strongly polynomial feasibility and optimization algorithm; its README states that Lean formalizes rational-data feasibility and optimization on fixed rational RAM programs with polynomial dimension and bit-length bounds.",
+      "assumptionsAndLimitations": [
+        "The Lean statement described in the paper README uses rational input with at least one variable and constraint.",
+        "The proof concerns fixed rational RAM programs and exact rational bit lengths, not JavaScript floating-point curve or path operations.",
+        "The result does not supply numerical conditioning bounds for a GPU or artist-authored path."
+      ],
+      "formalVerificationStatus": "The pinned paper README documents Lean feasibility and optimization theorems. The Comparator configuration permits propext, Quot.sound, and Classical.choice; this task did not compile the proof or independently check used axioms, sorry declarations, or every manuscript assumption.",
+      "formalizationReferences": [
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/README.md",
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Optimization/LinearProgramming/Feasibility.lean",
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Optimization/LinearProgramming/Optimization.lean",
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LinearProgramming.json"
+      ],
+      "relevantProjectFilesFunctionsAndIssues": {
+        "files": [
+          "assets/template/src/curve-core.js",
+          "assets/template/src/spacing-core.js",
+          "assets/template/src/path-core.js",
+          "assets/template/src/timeline-core.js"
+        ],
+        "functions": [],
+        "issues": [
+          "https://github.com/maximsokal/pixi-spine-fx-lab/issues/71",
+          "https://github.com/maximsokal/pixi-spine-fx-lab/issues/91"
+        ]
+      },
+      "potentialEngineeringApplications": "None identified. This repository has no linear-programming solver or optimization problem with LP constraints.",
+      "knownNumericalStabilityRisks": [
+        "Exact rational RAM bounds do not establish behavior under IEEE-754 arithmetic.",
+        "The formalized algorithm is not a direct replacement for curve sampling, arc-length inversion, seeded replay, or renderer geometry."
+      ],
+      "requiredCounterexamplesAndValidationTests": [
+        "No project test is applicable while the result is NOT_APPLICABLE.",
+        "If an LP feature is added later, verify feasible, infeasible, unbounded, and finite-optimum certificates with exact rational cases and an independent LP oracle."
+      ],
+      "practicalApplicabilityStatus": "NOT_APPLICABLE"
+    }
+  ],
+  "researchStatePolicy": [
+    "DISCOVERED",
+    "REVIEWED",
+    "APPLICABLE",
+    "NOT_APPLICABLE",
+    "PROTOTYPED",
+    "BENCHMARKED",
+    "VALIDATED",
+    "REJECTED"
+  ]
+}
