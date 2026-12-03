@@ -117,6 +117,10 @@ def run(output, backend, headed=False):
         flags=['--disable-dev-shm-usage']
         if backend.startswith('webgl'):
             flags+=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-webgl']
+        elif backend=='webgpu':
+            # Headless Chromium exposes no WebGPU adapter (navigator.gpu.requestAdapter() -> null)
+            # unless the software adapter is allowed; Pixi would then silently fall back to WebGL.
+            flags+=['--enable-unsafe-webgpu']
         browser=p.chromium.launch(headless=not headed,executable_path=os.getenv('BROWSER_EXECUTABLE'),args=flags)
         try:
             page=browser.new_page(viewport={'width':1440,'height':1000},service_workers='block')
