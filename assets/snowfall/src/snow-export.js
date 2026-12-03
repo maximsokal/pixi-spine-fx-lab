@@ -115,8 +115,12 @@
     if(scene.actual.actual!==preview.actual)throw Error('Bake renderer mismatch');
     scene.host.renderable=false;
     const m=manifest(settings,scene.actual,frames??settings.exportFrames),entries=[];let bytes=0;
-    for(const f of m.frames){check();if(scene.model)root.FxSnowPose.seek(scene.model,settings,f.timeSeconds,asset);
-     scene.fx.seek(f.timeSeconds);if(scene.fx.diagnostics.length)throw Error('Unresolved Snowfall anchor');
+    for(const f of m.frames){check();
+     // A periodic effect at t=period is the same phase as t=0; wrap with the
+     // canonical pose time policy so the seam frame is bit-identical to frame 0.
+     const t=root.FxSnowPose.time(settings,f.timeSeconds);
+     if(scene.model)root.FxSnowPose.seek(scene.model,settings,t,asset);
+     scene.fx.seek(t);if(scene.fx.diagnostics.length)throw Error('Unresolved Snowfall anchor');
      scene.app.render();const data=await extract(scene);check();bytes+=data.length;
      if(bytes>250*1024*1024)throw Error('PNG sequence exceeds ZIP budget');
      entries.push({name:f.file,data});editor.status('Baking '+(f.frame+1)+' / '+m.frameCount);

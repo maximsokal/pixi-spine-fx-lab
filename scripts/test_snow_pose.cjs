@@ -39,7 +39,7 @@ function run(read,A,test){
  });
  test('all production consumers and standalone module use the same pose implementation',()=>{
   const ed=read('assets/snowfall/src/snow-editor.js'),ex=read('assets/snowfall/src/snow-export.js'),build=read('scripts/build_snow_editor.py');
-  A.ok(ed.includes('FxSnowPose.seek(s.model,session.settings,t'));A.ok(ed.includes('FxSnowPose.seek(sp.model,settings,0'));A.ok(ex.includes('root.FxSnowPose.seek(scene.model,settings,f.timeSeconds,asset)'));A.ok(ex.includes("source('fxSnowPose')"));A.ok(ex.includes('FxSnowPose.seek(model,settings,t,p.asset)'));A.ok(build.includes('"snow-pose.js", "fxSnowPose"'));A.ok(!ed.includes('FxTimeline.seekSpine')&&!ex.includes('FxTimeline.seekSpine'));
+  A.ok(ed.includes('FxSnowPose.seek(s.model,session.settings,t'));A.ok(ed.includes('FxSnowPose.seek(sp.model,settings,0'));A.ok(ex.includes('root.FxSnowPose.seek(scene.model,settings,t,asset)'));A.ok(ex.includes('root.FxSnowPose.time(settings,f.timeSeconds)'));A.ok(ex.includes("source('fxSnowPose')"));A.ok(ex.includes('FxSnowPose.seek(model,settings,t,p.asset)'));A.ok(build.includes('"snow-pose.js", "fxSnowPose"'));A.ok(!ed.includes('FxTimeline.seekSpine')&&!ex.includes('FxTimeline.seekSpine'));
  });
 }
 module.exports={run};
