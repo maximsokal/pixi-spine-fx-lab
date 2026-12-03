@@ -1,6 +1,8 @@
 # AIR-04 — Rolling Fog
 
-Issue [#26](https://github.com/maximsokal/pixi-spine-fx-lab/issues/26). Implementation candidate; acceptance pending.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (parameter witnesses, phase pixel audit, Vite developer builds, architecture gate). [Issue #26](https://github.com/maximsokal/pixi-spine-fx-lab/issues/26).
+
+Build the independent editor from the full repository with `python scripts/build_rolling_fog_editor.py --output Rolling_Fog_Lab.html`. Numerical field, wisp, scene, runtime, editor, PNG bake and developer ZIP sources live under `assets/rolling-fog/src/`. Accepted with `python scripts/test_fog_browser.py --html Rolling_Fog_Lab.html --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` followed by `python scripts/test_fog_release.py --report <evidence dir>/candidate-report.json --output <evidence dir>/release-report.json`. The phase PNGs are reviewed by the release script's pixel audit, not by a human visual pass.
 
 The existing CPU modules `assets/rolling-fog/src/fog-field.js` and `fog-scene.js` provide deterministic periodic noise, independent banks and straight RGBA sampling. The default preset has four layer slots (three enabled). The layer count is the length of `settings.layers` (1–8), not a second scalar setting. The maximum alpha applies per layer before source-over composition; combined alpha can be higher. The non-world anchor resolver must return the final world pose; missing anchors hide only their layer. The loop defaults to 120 frames at 60 FPS; one-shot requires 40 frames and is transparent at 39/60 s.
 
@@ -322,8 +324,25 @@ The following Blueprint declares the intended remaining editor contract. Bank de
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/fog_witnesses.cjs",
+      "scripts/test_fog_appearance.cjs",
+      "scripts/test_fog_blueprint.cjs",
+      "scripts/test_fog_controls.cjs",
+      "scripts/test_fog_developer.cjs",
+      "scripts/test_fog_editor.cjs",
+      "scripts/test_fog_export.cjs",
+      "scripts/test_fog_field.cjs",
+      "scripts/test_fog_layers.cjs",
+      "scripts/test_fog_pose.cjs",
+      "scripts/test_fog_runtime.cjs",
+      "scripts/test_fog_scene.cjs",
+      "scripts/test_fog_wisps.cjs",
+      "scripts/test_fog_builder.py",
+      "scripts/test_fog_browser.py",
+      "scripts/test_fog_release.py"
+    ],
     "required": [
       "Independent layer transforms, seeds, toggles, and missing anchor behavior",
       "Actual rate and arc-length spacing witnesses",
@@ -351,18 +370,31 @@ The following Blueprint declares the intended remaining editor contract. Bank de
       "durationFrames": "settings.durationFrames",
       "mode": "settings.mode"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Rolling_Fog_Lab.html standalone offline artist editor built by scripts/build_rolling_fog_editor.py",
+    "pngBake": "FxFogExport.bake() isolated 512x512 straight-rgba8 120f loop or 40f one-shot",
+    "developerZip": "FxFogDeveloper.packageEntries(webgl/webgpu), pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12"
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "CPU fog-field.js, fog-scene.js and fog-wisps.js exist, including shared curves, palettes and independent temporal/spatial wisp schedules. fog-runtime.js adds a CPU-generated Pixi texture fallback; adapter test doubles are not GPU or Spine acceptance. No editor, GPU, PNG or ZIP certification."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/rolling-fog/src/fog-field.js",
+      "assets/rolling-fog/src/fog-wisps.js",
+      "assets/rolling-fog/src/fog-scene.js",
+      "assets/rolling-fog/src/fog-runtime.js",
+      "assets/rolling-fog/src/fog-export.js",
+      "assets/rolling-fog/src/fog-developer.js",
+      "assets/rolling-fog/src/fog-pose.js",
+      "assets/rolling-fog/src/fog-controls.js",
+      "assets/rolling-fog/src/fog-layer-ui.js",
+      "assets/rolling-fog/src/ui.html",
+      "scripts/build_rolling_fog_editor.py",
+      "scripts/fog_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: exact loop seam, fringe-free straight-alpha frames, short PNG sequence, 17 numerical witnesses (8 parameters, 4 independent layers, XY offset, wisp rate/spacing, spatial modes, seam, flow extremes) and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass and physical-device performance are not claimed."
   }
 }
 ```

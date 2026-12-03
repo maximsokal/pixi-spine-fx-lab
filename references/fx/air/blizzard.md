@@ -564,9 +564,9 @@ Acceptance ran on this host in real Chrome 158 (headless) against the physical N
       "quality": "settings.quality",
       "style": "settings.style"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Blizzard_Lab.html standalone offline authoring editor built by scripts/build_blizzard_editor.py",
+    "pngBake": "FX bakeSequence() isolated 512x512 straight-rgba8 60f loop or 40f one-shot",
+    "developerZip": "Blizzard developer ZIPs (webgl/webgpu), pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "One shared numerical and rendering implementation for preview, isolated bake and both ZIPs"
   },
   "migration": {

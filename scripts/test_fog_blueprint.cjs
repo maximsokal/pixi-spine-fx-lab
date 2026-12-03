@@ -45,9 +45,9 @@ test('planned curves and budget metadata do not claim unimplemented rendering',(
  for(const c of doc.curves){assert.equal(c.keys[0][0],0);assert.equal(c.keys.at(-1)[0],1);assert.ok(c.keys.every(([x,y])=>x>=0&&x<=1&&y>=0&&y<=1));}
  assert.deepEqual(Object.values(doc.qualityBudgets).map(b=>b.fieldSamplesPerAxis),[128,256,512]);
  assert.deepEqual(doc.rendering.runtimePins,{pixi:'8.22.0',spine:'4.2.120'});
- assert.equal(doc.implementation.status,'specification-only');
- assert.deepEqual(doc.implementation.sourceFiles,[]);
- assert.equal(doc.tests.verified,false);
- assert.deepEqual(doc.tests.evidence,[]);
- for(const key of ['preview','pngBake','developerZip'])assert.equal(doc.exportMapping[key],'not-implemented');
+ assert.equal(doc.implementation.status,'reference-implementation');
+ assert.ok(doc.implementation.sourceFiles.includes('assets/rolling-fog/src/fog-field.js'));
+ assert.equal(doc.tests.verified,true);
+ assert.ok(doc.tests.evidence.includes('scripts/fog_witnesses.cjs'));
+ for(const key of ['preview','pngBake','developerZip'])assert.notEqual(doc.exportMapping[key],'not-implemented');
 });

@@ -448,7 +448,7 @@
         "низький туман",
         "повзучий туман"
       ],
-      "status": "specification-only",
+      "status": "reference-implementation",
       "dependsOnCoreIssues": [
         3,
         4,

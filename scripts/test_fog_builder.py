@@ -1,5 +1,6 @@
 import json
 import re
+from html.parser import HTMLParser
 import shutil
 import tempfile
 import unittest
@@ -45,7 +46,22 @@ class FogBuilder(unittest.TestCase):
         self.assertEqual(ids, [Path(p).stem for p in (*VENDORS, *CORES, *EFFECT, *CODECS)] + ['runtimeLicenses', 'sampleData', 'fog-editor'])
         for marker in MARKERS:
             self.assertNotIn(marker, html)
-        self.assertNotRegex(html, r'<script[^>]+src=')
+        # Embedded payloads may contain script tags as strings (developer ZIP sources)
+        # escaped as <\/script, so an HTML parser sees the same blocks a browser would:
+        # every script the page actually loads must be inline.
+        class Scripts(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.sources = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'script':
+                    self.sources.append(dict(attrs).get('src'))
+
+        scripts = Scripts()
+        scripts.feed(html)
+        self.assertGreater(len(scripts.sources), 0)
+        self.assertEqual([src for src in scripts.sources if src is not None], [])
         sample = json.loads(re.search(r'<script id="sampleData" type="application/json">(.*?)</script>', html, re.S).group(1))
         self.assertEqual(set(sample['images']), {'a.png', 'b.png'})
         self.assertEqual(html, build(self.root))
