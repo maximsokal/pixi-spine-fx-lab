@@ -110,15 +110,18 @@
    const settings=editor.getSettings(),asset=editor.asset,preview=editor.getActualBackend(),wasPlaying=editor.session.playing;
    let scene=null;cancelled=false;editor.stop();editor.setBusy(true);$('cancel').disabled=false;
    const check=()=>{if(cancelled)throw Error('Snowfall bake cancelled');};
+   const make=async()=>{const s=await editor.makeScene(preview.actual,asset,settings,asset?.skin,asset?.animation);
+    if(s.actual.actual!==preview.actual){s.dispose();throw Error('Bake renderer mismatch');}s.host.renderable=false;return s;};
    try{
-    scene=await editor.makeScene(preview.actual,asset,settings,asset?.skin,asset?.animation);
-    if(scene.actual.actual!==preview.actual)throw Error('Bake renderer mismatch');
-    scene.host.renderable=false;
+    scene=await make();
     const m=manifest(settings,scene.actual,frames??settings.exportFrames),entries=[];let bytes=0;
     for(const f of m.frames){check();
      // A periodic effect at t=period is the same phase as t=0; wrap with the
-     // canonical pose time policy so the seam frame is bit-identical to frame 0.
+     // canonical pose time policy. The seam frame is phase 0 by definition, so
+     // render it in a fresh scene: recycled particles blend in another order and
+     // would shift a few texels by 1 LSB, breaking the exact loop match.
      const t=root.FxSnowPose.time(settings,f.timeSeconds);
+     if(f.frame>0&&t===0){scene.dispose();scene=await make();}
      if(scene.model)root.FxSnowPose.seek(scene.model,settings,t,asset);
      scene.fx.seek(t);if(scene.fx.diagnostics.length)throw Error('Unresolved Snowfall anchor');
      scene.app.render();const data=await extract(scene);check();bytes+=data.length;
