@@ -145,7 +145,7 @@ class BlueprintTests(unittest.TestCase):
                     self.assertTrue((ROOT / file).is_file(), file)
 
     def test_no_fake_implementation(self):
-        for effect in ["fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves"]:
+        for effect in ["fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.rolling-fog", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves"]:
             data = self.blueprints[effect]
             self.assertEqual(data["implementation"]["status"], "specification-only")
             self.assertFalse(data["tests"]["verified"])
@@ -153,6 +153,11 @@ class BlueprintTests(unittest.TestCase):
             self.assertNotIn("BurnTransition.mjs", json.dumps(data))
             self.assertNotIn("settings.desaturation", json.dumps(data))
             self.assertNotIn("settings.fireColor", json.dumps(data))
+        for effect in ("fx.air.snowfall", "fx.air.blizzard"):
+            data = self.blueprints[effect]
+            self.assertEqual(data["implementation"]["status"], "reference-implementation")
+            self.assertTrue(data["tests"]["verified"])
+            self.assertTrue(data["implementation"]["sourceFiles"])
         explosion = self.blueprints["fx.fire.fire-explosion"]
         self.assertEqual(explosion["implementation"]["status"], "reference-implementation")
         self.assertTrue(explosion["tests"]["verified"])

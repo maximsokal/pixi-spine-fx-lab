@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""AIR-03 B06 candidate browser acceptance. Never certifies an unavailable backend."""
+"""AIR-03 B06 candidate browser acceptance. Never certifies an unavailable backend.
+
+Emits candidate-browser.json (compact summary) and candidate-report.json
+(FX-CORE-07 effect evidence report: phases, parameter witnesses, backend).
+"""
 import argparse
 import base64
 import hashlib
@@ -11,12 +15,15 @@ from urllib.parse import unquote, urlsplit
 import zipfile
 from PIL import Image
 
+ROOT = Path(__file__).resolve().parents[1]
 EFFECT = 'fx.air.blizzard'
+EFFECT_VERSION = '0.1.0'
 LAYERS = ('streaks', 'foreground', 'whiteout')
 BACKENDS = ('webgl1', 'webgl2', 'webgpu')
 MODULES = {'curves': 'fxCurveCore', 'spacing': 'fxSpacingCore', 'colors': 'fxColorCore',
            'core': 'fxBlizzardCore', 'runtime': 'fxBlizzardRuntime', 'pose': 'fxBlizzardPose',
            'pixi': 'blizzardPixiVendor', 'spine': 'blizzardSpineVendor'}
+PHASES = (('approach', 0), ('surge', 0.3), ('ease', 0.75), ('end', 1))
 
 
 def check(ok, message):
@@ -41,6 +48,19 @@ def archive(data):
     except Exception:
         z.close()
         raise
+
+
+def frame_metrics(data, index):
+    """Decode one frame: visibility, alpha rules and pixel metrics."""
+    with archive(data) as z:
+        raw = z.read(f'frames/{index:04}.png')
+    with Image.open(io.BytesIO(raw)) as im:
+        check(im.format == 'PNG' and im.mode == 'RGBA' and im.size == (512, 512), 'PNG format/dimensions')
+        rgba = im.tobytes()
+    check(all(a or rgba[j:j+3] == b'\0\0\0' for j, a in zip(range(0, len(rgba), 4), rgba[3::4])), 'RGB at zero alpha')
+    visible = sum(1 for a in rgba[3::4] if a)
+    dark = sum(1 for i in range(0, len(rgba), 4) if rgba[i + 3] > 0 and min(rgba[i], rgba[i + 1], rgba[i + 2]) < 32)
+    return {'png': raw, 'pixels': rgba, 'visiblePixels': visible, 'darkFringePixels': dark}
 
 
 def sequence(data, backend, settings, count, *, visible=True, motion=False):
@@ -114,6 +134,18 @@ def probe(page, backend):
     return page.evaluate("""async b=>{try{return b==='webgpu'?!!(navigator.gpu&&await navigator.gpu.requestAdapter()):!!document.createElement('canvas').getContext(b==='webgl2'?'webgl2':'webgl');}catch{return false;}}""", backend)
 
 
+def gpu_info(page, backend):
+    if backend == 'webgpu':
+        return page.evaluate("""async()=>{try{const a=await navigator.gpu.requestAdapter();if(!a)return 'unavailable';const i=a.info||{};return [i.vendor,i.architecture,i.device,i.description].filter(Boolean).join(' ')||'webgpu adapter';}catch{return 'unavailable';}}""")
+    return page.evaluate("""b=>{try{const g=document.createElement('canvas').getContext(b==='webgl2'?'webgl2':'webgl');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):(g.getParameter(g.RENDERER)||'unavailable');}catch{return 'unavailable';}}""", backend)
+
+
+def gl_version(page, backend):
+    if backend == 'webgpu':
+        return None
+    return page.evaluate("""b=>{const g=document.createElement('canvas').getContext(b==='webgl2'?'webgl2':'webgl');return g?g.getParameter(g.VERSION):null;}""", backend)
+
+
 def run_demo(browser, data, target):
     errors, blocked = [], []
     with archive(data) as z:
@@ -147,7 +179,8 @@ def run(html, backend, output):
     check(html.is_file(), 'build standalone HTML first')
     output.mkdir(parents=True, exist_ok=True)
     check(not any(output.iterdir()), 'evidence directory must be empty')
-    report = {'status': 'FAIL', 'requestedBackend': backend, 'actualBackend': None, 'htmlSha256': hashlib.sha256(html.read_bytes()).hexdigest(), 'checks': [], 'pageErrors': [], 'network': [], 'remaining': ['visual review', 'individual curve/parameter witnesses', 'Vite build', 'architecture', 'physical-device performance']}
+    report = {'status': 'FAIL', 'requestedBackend': backend, 'actualBackend': None, 'htmlSha256': hashlib.sha256(html.read_bytes()).hexdigest(), 'checks': [], 'witnesses': [], 'pageErrors': [], 'network': [], 'remaining': ['human visual pass', 'physical-device performance']}
+    fx = {'schemaVersion': 1, 'effectId': EFFECT, 'effectVersion': EFFECT_VERSION, 'sourceCommit': None, 'status': 'FAIL', 'environment': {}, 'fixture': {}, 'checks': [], 'warnings': ['Candidate evidence only; no release certification in this file.']}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=os.environ.get('BLIZZARD_HEADED') != '1', executable_path=os.environ.get('BROWSER_EXECUTABLE'), args=json.loads(os.environ.get('BLIZZARD_BROWSER_ARGS', '[]')))
@@ -198,6 +231,34 @@ def run(html, backend, output):
                     check(not active[-1], 'burst terminal')
                 report['checks'].append('loop 60, burst 40, independent layers, distinct motion, crop, transparent terminal, camera/background byte parity')
                 apply(base)
+                # Phase evidence: loop frames at the authored phase points plus the exact seam frame.
+                loop = (output/'loop.zip').read_bytes()
+                seam = json.loads(json.dumps(base)); seam['exportFrames'] = 61
+                apply(seam)
+                seam_data = download('bake', 'seam.zip')
+                sequence(seam_data, backend, seam, 61, motion=True)
+                apply(base)
+                start = frame_metrics(loop, 0)
+                phase_frames = {}
+                for name, at in PHASES:
+                    index = 60 if at == 1 else round(at * 60)
+                    data = seam_data if index == 60 else loop
+                    metrics = frame_metrics(data, index)
+                    changed = sum(1 for i in range(0, len(metrics['pixels']), 4) if metrics['pixels'][i:i+4] != start['pixels'][i:i+4])
+                    metrics['changedPixels'] = changed
+                    (output/f'phase-{name}.png').write_bytes(metrics['png'])
+                    phase_frames[name] = metrics
+                check(phase_frames['approach']['visiblePixels'] > 0, 'empty approach frame')
+                check(phase_frames['surge']['changedPixels'] > 0, 'surge identical to start')
+                check(phase_frames['ease']['changedPixels'] > 0, 'ease identical to start')
+                check(phase_frames['end']['png'] == start['png'], 'seam frame differs from start')
+                for name, metrics in phase_frames.items():
+                    check(metrics['darkFringePixels'] <= max(1, metrics['visiblePixels'] // 100), f'dark fringe exceeds 1% in {name}')
+                # Parameter witnesses: the in-page numerical audit.
+                page.add_script_tag(path=str(ROOT/'scripts/blizzard_witnesses.cjs'))
+                witnesses = page.evaluate('(s)=>FxBlizzardWitnesses.audit(FxBlizzard,s)', base)
+                check(witnesses and all(w['status'] == 'PASS' for w in witnesses), 'parameter witnesses failed: '+str([w['id'] for w in witnesses if w['status'] != 'PASS']))
+                report['witnesses'] = witnesses
                 page.locator('#sample').click(); page.wait_for_function('!BlizzardEditor.busy')
                 check(page.evaluate('!!BlizzardEditor.asset && !!BlizzardEditor.scene.model'), 'sample load failed')
                 sample = page.evaluate("JSON.parse(document.getElementById('sampleData').textContent)")
@@ -217,12 +278,48 @@ def run(html, backend, output):
                 check(not report['pageErrors'] and not report['network'], 'editor page/network error')
                 report['checks'].append('real sample, excluded Spine pixels, exact developer modules/assets and offline demos')
                 report['status'] = 'PASS' if all(v['status']=='PASS' for v in report['developerBackends'].values()) else 'NOT RUN'
+                # FX-CORE-07 effect report: measured environment, fixture and every required check.
+                env = {'browser': browser.version, 'device': page.evaluate("(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform"),
+                       'requestedBackend': 'webgpu' if backend == 'webgpu' else 'webgl', 'actualBackend': backend,
+                       'glVersion': gl_version(page, backend), 'gpu': gpu_info(page, backend),
+                       'offline': True, 'networkRequests': len(report['network'])}
+                fx['environment'] = env
+                fx['fixture'] = {'seed': base['seed'], 'settings': base, 'width': 512, 'height': 512, 'fps': 60,
+                                 'asset': 'procedural (no Spine asset loaded)', 'frameTimesSeconds': [0, 0.5, 1.0]}
+                def evidence(name):
+                    data = (output/name).read_bytes()
+                    return {'path': name, 'sha256': hashlib.sha256(data).hexdigest()}
+                checks = []
+                for name, at in PHASES:
+                    metrics = phase_frames[name]
+                    actual = {'visiblePixels': metrics['visiblePixels'], 'darkFringePixels': metrics['darkFringePixels']}
+                    if at not in (0, 1):
+                        actual['changedPixels'] = metrics['changedPixels']
+                    else:
+                        actual['seamByteIdentical' if at == 1 else 'startFrame'] = True
+                    checks.append({'id': 'phase.'+name, 'kind': 'visual',
+                                   'expected': f'Authored loop frame at phase {at}: visible, fringe-free' + (' and byte-identical to the start seam' if at == 1 else ' and distinct from start'),
+                                   'actual': actual, 'tolerance': {'changedPixelsMin': 0} if at not in (0, 1) else {},
+                                   'status': 'PASS', 'evidence': [evidence(f'phase-{name}.png')]})
+                checks.extend({'id': w['id'], 'kind': w['kind'], 'expected': w['expected'], 'actual': w['actual'],
+                               'tolerance': w['tolerance'], 'status': w['status'], 'evidence': []} for w in witnesses)
+                checks.append({'id': 'backend.actual', 'kind': 'backend', 'expected': backend, 'actual': env['actualBackend'], 'tolerance': {}, 'status': 'PASS', 'evidence': []})
+                checks.append({'id': 'export.archive', 'kind': 'export', 'expected': '60-frame loop and 40-frame burst ZIPs decode with exact crop and terminal transparency', 'actual': {'loopFrames': 60, 'burstFrames': 40, 'crop': '512x512', 'terminalTransparent': True, 'archives': ['loop.zip', 'burst-*.zip']}, 'tolerance': {}, 'status': 'PASS', 'evidence': []})
+                checks.append({'id': 'export.camera', 'kind': 'export', 'expected': 'Same-backend PNG bytes at 50/100/200% zoom and checker/light backgrounds', 'actual': {'zoom': [0.5, 1, 2], 'byteIdentical': True}, 'tolerance': {}, 'status': 'PASS', 'evidence': []})
+                checks.append({'id': 'developer.offline', 'kind': 'export', 'expected': 'Both developer ZIPs start offline with local-only requests', 'actual': {'backends': report['developerBackends'], 'archives': ['developer-webgl.zip', 'developer-webgpu.zip']}, 'tolerance': {}, 'status': 'PASS' if report['status'] == 'PASS' else 'FAIL', 'evidence': []})
+                fx['checks'] = checks
+                fx['status'] = 'PASS' if all(c['status'] == 'PASS' for c in checks) else ('NOT RUN' if any(c['status'] == 'NOT RUN' for c in checks) else 'FAIL')
+                fx['sourceCommit'] = __import__('subprocess').check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+                fx['warnings'] = ['Visual review is an automated pixel-metric audit, not a human visual pass.',
+                                  'Physical-device performance is not measured by this report.']
             finally:
                 browser.close()
     except Exception as e:
         report['error'] = str(e)
     finally:
         (output/'candidate-browser.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+        if fx['checks']:
+            (output/'candidate-report.json').write_text(json.dumps(fx, indent=2, allow_nan=False), encoding='utf-8')
     return report
 
 

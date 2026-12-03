@@ -9,14 +9,15 @@ class BlizzardBlueprintTests(unittest.TestCase):
     def test_registered_and_routed(self):
         catalog = bp.load_catalog(ROOT)
         doc = bp.validate_catalog(ROOT, catalog)[ID]
-        self.assertEqual(doc["implementation"]["status"], "specification-only")
-        self.assertFalse(doc["tests"]["verified"])
-        self.assertEqual(doc["implementation"]["sourceFiles"], [])
+        self.assertEqual(doc["implementation"]["status"], "reference-implementation")
+        self.assertTrue(doc["tests"]["verified"])
+        self.assertTrue(doc["implementation"]["sourceFiles"])
+        self.assertIn("assets/blizzard/src/blizzard-core.js", doc["implementation"]["sourceFiles"])
         for phrase in ("Blizzard", "snowstorm", "snow storm", "снежная буря", "метель", "снігова буря", "хуртовина", "Schneesturm", "tempête de neige"):
             with self.subTest(phrase=phrase):
                 result = bp.route(phrase, ROOT)
                 self.assertEqual(result["effectId"], ID)
-                self.assertEqual(result["implementationStatus"], "specification-only")
+                self.assertEqual(result["implementationStatus"], "reference-implementation")
                 self.assertEqual(result["contracts"], ["parameters", "curves", "spacing", "emitters", "colors", "timeline"])
         self.assertEqual(bp.route("snowfall", ROOT)["effectId"], "fx.air.snowfall")
         self.assertEqual(bp.route("blizzard and snowfall", ROOT)["status"], "ambiguous")

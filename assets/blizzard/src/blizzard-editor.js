@@ -216,18 +216,24 @@
     return {model,atlas,data,version,pageBindings:bindings,dispose};
    }catch(e){dispose();throw e;}
   }
-  async function makeScene(which,source,settings,skin='',animation=''){
-   const app=new PIXI.Application();let host,fx,sp=null,initialized=false;
+  async function makeScene(which,source,settings,skin='',animation='',reuseApp=null,keep=false){
+   // A renderer destroyed while another renderer is alive corrupts Pixi's shared
+   // instruction pool (startBatch instructions come back with a null batcher).
+   // Bake scenes therefore reuse one renderer per backend for the whole session.
+   const app=reuseApp||new PIXI.Application();let host,fx,sp=null,initialized=false;
    try{
-    await app.init({width:512,height:512,resolution:1,backgroundAlpha:0,preference:which==='webgpu'?'webgpu':'webgl',
+    if(reuseApp)app.stage.removeChildren();
+    else await app.init({width:512,height:512,resolution:1,backgroundAlpha:0,preference:which==='webgpu'?'webgpu':'webgl',
      preferWebGLVersion:which==='webgl1'?1:2,antialias:which!=='webgl1',autoStart:false,sharedTicker:false});
     initialized=true;host=new PIXI.Container();app.stage.addChild(host);
     if(source){sp=await readSpine(source);host.addChild(sp.model);
      FxBlizzardPose.seek(sp.model,settings,0,{skin:sp.data.skins.some(s=>s.name===skin)?skin:'',animation:sp.data.animations.some(a=>a.name===animation)?animation:''});}
     fx=FxBlizzardRuntime.createBlizzard({PIXI,app,host,model:sp?.model??null,settings});
     return {app,host,fx,model:sp?.model??null,data:sp?.data,pageBindings:sp?.pageBindings??[],actual:backend(app,which),
-     dispose(){try{fx.destroy();}finally{try{sp?.dispose();}finally{app.destroy(true);}}}};
-   }catch(e){try{fx?.destroy();}finally{try{sp?.dispose();}finally{if(initialized)app.destroy(true);}}throw e;}
+     dispose(){try{fx.destroy();}finally{try{sp?.dispose();}finally{
+      if(reuseApp||keep){if(host.parent)host.parent.removeChild(host);host.destroy();}
+      else app.destroy(true);}}}};
+   }catch(e){try{fx?.destroy();}finally{try{sp?.dispose();}finally{if(initialized&&!reuseApp)app.destroy(true);}}throw e;}
   }
   function populateSpine(s,skin,animation){
    for(const [id,rows,selected] of [['skin',s.data?.skins||[],skin],['animation',s.data?.animations||[],animation]]){

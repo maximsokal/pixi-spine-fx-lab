@@ -103,6 +103,7 @@
   try{
    scene=await createScene(m.settings,m.backend.actual,asset);check();
    if(!scene||scene.backend!==m.backend.actual||JSON.stringify(scene.settings)!==JSON.stringify(m.settings))throw Error('Bake renderer/settings mismatch');
+   await scene.readFrame(m.frames[0].timeSeconds);check(); // warm-up: the first extract after a scene is created is not byte-stable on WebGPU
    for(const f of m.frames){check();const frame=await scene.readFrame(f.timeSeconds);check();
     if(frame.width!==512||frame.height!==512||frame.alpha!==(m.backend.actual==='webgpu'?'straight':'premultiplied'))throw Error('Bake readback contract mismatch');
     const data=await codec.encodePng(frame,deflate);check();total+=data.length;if(total>pngLimit)throw Error('PNG sequence exceeds budget');
@@ -115,6 +116,9 @@
  function bind(editor){
   const $=id=>document.getElementById(id),zip=root.FxBlizzardZip,codec=root.FxBlizzardPng;
   let cancelled=false;
+  // Reused bake renderers: destroying a renderer while the preview renderer lives
+  // corrupts Pixi's shared instruction pool, so each backend keeps one warm app.
+  const bakeApps=new Map();
   async function bake({download=true,frames=null}={}){
    if(editor.busy||!editor.scene)throw Error('Blizzard renderer unavailable or busy');
    const settings=editor.getSettings(),asset=editor.asset,preview=editor.getActualBackend(),wasPlaying=editor.session.playing;
@@ -123,7 +127,9 @@
    try{
     const result=await bakeSequence({settings,backend:preview,asset,frames,codec,zip,signal,
      createScene:async(c,backend,source)=>{
-      const scene=await editor.makeScene(backend,source,c,source?.skin,source?.animation);
+      const reuse=bakeApps.get(backend)||null;
+      const scene=await editor.makeScene(backend,source,c,source?.skin,source?.animation,reuse,true);
+      if(!reuse)bakeApps.set(backend,scene.app);
       try{scene.host.renderable=false;
        return {backend:scene.actual.actual,settings:scene.fx.settings,dispose:()=>scene.dispose(),async readFrame(t){
         if(scene.model)root.FxBlizzardPose.seek(scene.model,c,t,source);

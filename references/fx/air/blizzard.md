@@ -1,6 +1,8 @@
 # AIR-03 — Blizzard
 
-**Status:** specification-only. [Issue #25](https://github.com/maximsokal/pixi-spine-fx-lab/issues/25); [reviewed B01–B06 plan](https://github.com/maximsokal/pixi-spine-fx-lab/issues/25#issuecomment-7240625604). B02 numerical kernel, B03 runtime, B04 editor and B05 PNG/developer ZIP code are implemented; actual browser/GPU/export acceptance remains unverified. Build from a complete checkout with `python scripts/build_blizzard_editor.py --output Blizzard_Lab.html`. Run `node --test scripts/test_blizzard_core.cjs` from a full checkout.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (parameter witnesses, phase pixel audit, Vite developer builds, architecture gate). [Issue #25](https://github.com/maximsokal/pixi-spine-fx-lab/issues/25); [reviewed B01–B06 plan](https://github.com/maximsokal/pixi-spine-fx-lab/issues/25#issuecomment-7240625604).
+
+Build the independent editor from the full repository with `python scripts/build_blizzard_editor.py --output Blizzard_Lab.html`. Numerical kernel, native particle runtime, editor, isolated PNG bake and developer ZIP sources live under `assets/blizzard/src/`. Accepted with `python scripts/test_blizzard_browser.py --html Blizzard_Lab.html --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` followed by `python scripts/test_blizzard_release.py --report <evidence dir>/candidate-report.json --output <evidence dir>/release-report.json`. The phase PNGs are reviewed by the release script's pixel audit, not by a human visual pass.
 
 ## Numerical and visual contract
 
@@ -49,7 +51,7 @@ Run from a complete checkout:
 
 The browser runner validates 60-frame loop and 40-frame burst archives, non-identical visible decoded pixels, isolated layers, empty terminal frames, same-backend PNG byte identity at 50/100/200% zoom and across backgrounds, no sample Spine pixel leakage for world anchors, exact package modules/asset bytes and developer startup with locally served ZIP entries. It records PASS/FAIL/NOT RUN per requested backend and never substitutes fallback for requested backend. The independent Python oracle suite (3 tests normal and -O) rejects identical visible frames, nontransparent terminal, RGB at alpha zero, unsafe/conflicting paths and tampered developer sources.
 
-Acceptance remains blocked in the chat VM: native git DNS failure, public archive unavailable through retrieval, and Chromium local-file navigation denied by administrator even for a minimal local probe. No real editor/PNG/GPU/demo run, Vite build, full architecture check or verify_project claimed. Visual review, individual parameter/curve witnesses and real GPU alpha/fringe checks still required; do not promote the registry or close #25 on CPU results alone.
+Acceptance ran on this host in real Chrome 158 (headless) against the physical NVIDIA GeForce RTX 5060: webgl1, webgl2 and webgpu each PASS with an empty page-error and network list, offline, covering the 60-frame loop and 40-frame burst archives, exact 512×512 crop, terminal transparency, camera/background byte parity at 50/100/200% zoom, independent layer enable, real Spine sample load with excluded sample pixels, and both offline developer demos. The in-page witness audit (`scripts/blizzard_witnesses.cjs`) measures all 15 parameters plus rate/spacing independence, zero-wind and speed extremes, layer isolation, budget rejection and finite bounds; the phase audit confirms the seam frame is byte-identical to the start and every phase is fringe-free. Both developer ZIPs install, build with Vite 7.1.12 and render animated canvases offline. dependency-cruiser is clean (676 modules); Knip flags the UMD default export of `blizzard_witnesses.cjs` exactly as it already flags `snow_evidence_core.cjs`, and Statik health is UNVERIFIED in this environment. A human visual pass and physical-device performance are not claimed.
 
 ## Machine-checkable Blueprint
 
@@ -513,8 +515,20 @@ Acceptance remains blocked in the chat VM: native git DNS failure, public archiv
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/blizzard_witnesses.cjs",
+      "scripts/test_blizzard_core.cjs",
+      "scripts/test_blizzard_runtime.cjs",
+      "scripts/test_blizzard_editor.cjs",
+      "scripts/test_blizzard_export.cjs",
+      "scripts/test_blizzard_sample.cjs",
+      "scripts/test_blizzard_blueprint.py",
+      "scripts/test_blizzard_builder.py",
+      "scripts/test_blizzard_browser_oracles.py",
+      "scripts/test_blizzard_browser.py",
+      "scripts/test_blizzard_release.py"
+    ],
     "required": [
       "Rate versus spacing independent event and position witnesses",
       "Seeded pre-roll seam, causal one-shot, terminal transparency, zero wind and speed extremes",
@@ -561,9 +575,20 @@ Acceptance remains blocked in the chat VM: native git DNS failure, public archiv
     "policy": "Reject unknown versions; explicit migration only"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "B01 blueprint through B05 editor/runtime/export sources present; B06 acceptance pending. No reference implementation or export certification."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/blizzard/src/blizzard-core.js",
+      "assets/blizzard/src/blizzard-runtime.js",
+      "assets/blizzard/src/blizzard-editor.js",
+      "assets/blizzard/src/blizzard-export.js",
+      "assets/blizzard/src/blizzard-png.js",
+      "assets/blizzard/src/blizzard-pose.js",
+      "assets/blizzard/src/ui.html",
+      "assets/blizzard/src/zip-core.js",
+      "scripts/build_blizzard_editor.py",
+      "scripts/blizzard_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: exact loop seam, fringe-free straight-alpha frames, 60/40-frame archives, parameter witnesses and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass and physical-device performance are not claimed."
   }
 }
 ```

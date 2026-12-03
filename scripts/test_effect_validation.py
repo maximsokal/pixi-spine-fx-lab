@@ -245,7 +245,7 @@ class ReportContractTests(unittest.TestCase):
             "fx.fire.embers-sparks", "fx.fire.smoke-plume", "fx.fire.heat-haze", "fx.water.water-splash",
             "fx.water.rainfall", "fx.water.water-ripples", "fx.water.waterfall", "fx.water.rising-bubbles",
             "fx.water.steam-jet", "fx.air.wind-gust", "fx.ice.frost-dissolve", "fx.game.hit-flash",
-            "fx.air.snowfall", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal",
+            "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.ice.ice-shatter", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal",
             "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash",
             "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile",
             "fx.game.dissolve", "fx.earth.falling-leaves", "fx.ice.chain-lightning", "fx.ice.electric-aura"

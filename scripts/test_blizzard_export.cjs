@@ -61,7 +61,7 @@ function run(read,A,T,env){
   for(const backend of ['webgl1','webgl2','webgpu']){
    let disposed=0,seen=[];const pixels=new Uint8Array(512*512*4);pixels.set(backend==='webgpu'?[200,100,50,128]:[100,50,25,128]);
    const result=await E.bakeSequence({settings,backend:{actual:backend},frames:2,codec:P,zip:Z,deflate,createScene:async(c,b)=>({settings:c,backend:b,dispose(){disposed++;},readFrame(t){seen.push(t);return {pixels,width:512,height:512,alpha:b==='webgpu'?'straight':'premultiplied'};}})});
-   A.equal(disposed,1);A.deepEqual(seen,[0,1/60]);A.deepEqual(result.manifest.settings,cfg);const entries=await unzip(result.blob),out=await decodePng(entries.get('frames/0000.png'));
+   A.equal(disposed,1);A.deepEqual(seen,[0,0,1/60]);/* first read warms the scene: the first extract is not byte-stable on WebGPU */A.deepEqual(result.manifest.settings,cfg);const entries=await unzip(result.blob),out=await decodePng(entries.get('frames/0000.png'));
    A.equal(out.width,512);A.equal(out.height,512);eq(out.pixels.slice(0,8),[199+(backend==='webgpu'?1:0),100,50,128,0,0,0,0]);A.equal(JSON.parse(dec.decode(entries.get('sequence.json'))).backend.actual,backend);
   }
  });
