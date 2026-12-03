@@ -35,7 +35,10 @@ class SnowBlueprintTests(unittest.TestCase):
         # Scope validation to AIR-02 without requiring other labs' binary assets.
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for rel in (self.entry["path"], "assets/template/template.json"):
+            doc = bp.load_blueprint(ROOT / self.entry["path"])
+            refs = [self.entry["path"], "assets/template/template.json",
+                    *doc["implementation"]["sourceFiles"], *doc["tests"]["evidence"]]
+            for rel in refs:
                 target = root / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / rel, target)

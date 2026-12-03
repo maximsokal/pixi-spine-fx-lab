@@ -11,6 +11,7 @@ architecture tools. The developer projects are installed from the local npm
 registry configuration; the running example itself must stay offline.
 """
 import argparse
+import hashlib
 import io
 import json
 import re
@@ -35,6 +36,11 @@ BACKENDS = {'webgl': 'webgl', 'webgpu': 'webgpu'}
 def check(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def evidence(evidence_dir, name):
+    data = (evidence_dir / name).read_bytes()
+    return {'path': name, 'sha256': hashlib.sha256(data).hexdigest()}
 
 
 def npm():
@@ -197,14 +203,14 @@ def main():
             replaced[EXTRA_ID] = {'id': EXTRA_ID, 'kind': 'export',
                                   'expected': 'Both extracted developer projects install, build with Vite 7.1.12 and render offline',
                                   'actual': results, 'tolerance': {}, 'status': 'PASS',
-                                  'evidence': [('vite-build-' + t + '.log') for t in results] +
-                                              [('vite-canvas-' + t + '.png') for t in results]}
+                                  'evidence': [evidence(evidence_dir, 'vite-canvas-' + t + '.png') for t in results]}
         if VISUAL_ID in pending:
             replaced[VISUAL_ID] = {'id': VISUAL_ID, 'kind': 'visual',
                                    'expected': 'Phase PNGs are nonempty, light, fringe-free; start equals seam; previews exist',
                                    'actual': visual_review(evidence_dir), 'tolerance': {},
-                                   'status': 'PASS', 'evidence': ['phase-start.png', 'phase-middle.png',
-                                                                 'phase-seam.png', 'visual-review.json']}
+                                   'status': 'PASS', 'evidence': [evidence(evidence_dir, f) for f in
+                                                                 ('phase-start.png', 'phase-middle.png',
+                                                                  'phase-seam.png')]}
         if ARCH_ID in pending:
             replaced[ARCH_ID] = {'id': ARCH_ID, 'kind': 'lifecycle',
                                  'expected': 'dependency-cruiser clean; no new Knip/Statik findings attributable to Snowfall',
