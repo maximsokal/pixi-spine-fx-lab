@@ -85,21 +85,22 @@
   return {preset,entries};
  }
  async function extract(scene){
-  const uri=await scene.app.renderer.extract.base64({target:scene.app.stage,frame:new root.PIXI.Rectangle(0,0,512,512),format:'png'});
-  if(!uri.startsWith('data:image/png;base64,'))throw Error('Expected PNG');
-  const raw=Uint8Array.from(atob(uri.slice(uri.indexOf(',')+1)),ch=>ch.charCodeAt(0));
-  const bitmap=await createImageBitmap(new Blob([raw],{type:'image/png'}));
-  try{
-   if(bitmap.width!==512||bitmap.height!==512)throw Error('Unexpected bake dimensions');
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
-   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
-   const image=ctx.getImageData(0,0,512,512),a=image.data;
-   // Same pinned-backend correction as the existing Wind/Rain exports.
-   if(scene.app.renderer.gl)for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i+3]!==255)
-    for(let ch=0;ch<3;ch++)a[i+ch]=Math.min(255,Math.round(a[i+ch]*255/a[i+3]));
-   ctx.putImageData(image,0,0);
-   return new Uint8Array(await (await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'))).arrayBuffer());
-  }finally{bitmap.close();}
+  // Read the raw framebuffer: WebGL returns premultiplied RGBA, WebGPU returns
+  // straight alpha. extract.base64 would push premultiplied pixels through
+  // putImageData (which premultiplies again inside the canvas) and silently
+  // zero the RGB of faint texels, producing black fringes on WebGL.
+  const raw=await scene.app.renderer.extract.pixels({target:scene.app.stage,frame:new root.PIXI.Rectangle(0,0,512,512)});
+  const px=raw.pixels||raw;
+  if(px.length!==512*512*4)throw Error('Unexpected bake dimensions');
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const image=ctx.createImageData(512,512),a=image.data;
+  a.set(px);
+  // Same pinned-backend correction as the existing Wind/Rain exports.
+  if(scene.app.renderer.gl)for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i+3]!==255)
+   for(let ch=0;ch<3;ch++)a[i+ch]=Math.min(255,Math.round(a[i+ch]*255/a[i+3]));
+  ctx.putImageData(image,0,0);
+  return new Uint8Array(await (await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'))).arrayBuffer());
  }
  function bind(editor){
   const $=id=>document.getElementById(id),zip=root.FxSnowZip;
