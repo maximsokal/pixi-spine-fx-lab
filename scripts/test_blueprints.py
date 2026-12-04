@@ -145,7 +145,7 @@ class BlueprintTests(unittest.TestCase):
                     self.assertTrue((ROOT / file).is_file(), file)
 
     def test_no_fake_implementation(self):
-        for effect in ["fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.game.muzzle-flash", "fx.earth.falling-leaves"]:
+        for effect in ["fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.earth.falling-leaves"]:
             data = self.blueprints[effect]
             self.assertEqual(data["implementation"]["status"], "specification-only")
             self.assertFalse(data["tests"]["verified"])
@@ -153,7 +153,7 @@ class BlueprintTests(unittest.TestCase):
             self.assertNotIn("BurnTransition.mjs", json.dumps(data))
             self.assertNotIn("settings.desaturation", json.dumps(data))
             self.assertNotIn("settings.fireColor", json.dumps(data))
-        for effect in ("fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.ice.chain-lightning", "fx.ice.electric-aura", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.dissolve", "fx.game.poison-cloud", "fx.game.energy-projectile", "fx.game.magic-shield", "fx.game.healing-aura"):
+        for effect in ("fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.ice.chain-lightning", "fx.ice.electric-aura", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.dissolve", "fx.game.poison-cloud", "fx.game.energy-projectile", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash"):
             data = self.blueprints[effect]
             self.assertEqual(data["implementation"]["status"], "reference-implementation")
             self.assertTrue(data["tests"]["verified"])

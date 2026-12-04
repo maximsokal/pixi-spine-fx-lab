@@ -1,6 +1,6 @@
 # Muzzle Flash
 
-GAME-01 / #40 — **implementation candidate; GPU acceptance pending**. Source already exists in `assets/muzzle-flash/src/`; do not recreate it from the issue. The v1 registry retains `specification-only` until real browser and developer-package acceptance, as for Magic Shield and Healing Aura.
+GAME-01 / #40: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (25-check candidate report, 90 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_muzzle_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_muzzle_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build outside the checkout:
 
@@ -1064,8 +1064,23 @@ The default flash lasts six authored frames, the 40-frame export has a transpare
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/muzzle_witnesses.cjs",
+      "scripts/test_muzzle_anchors.cjs",
+      "scripts/test_muzzle_authoring.cjs",
+      "scripts/test_muzzle_core.cjs",
+      "scripts/test_muzzle_developer.cjs",
+      "scripts/test_muzzle_export.cjs",
+      "scripts/test_muzzle_geometry.cjs",
+      "scripts/test_muzzle_pose.cjs",
+      "scripts/test_muzzle_real_runtime.cjs",
+      "scripts/test_muzzle_runtime.cjs",
+      "scripts/test_muzzle_smoke.cjs",
+      "scripts/test_muzzle_acceptance_checks.py",
+      "scripts/test_muzzle_browser.py",
+      "scripts/test_muzzle_release.py"
+    ],
     "required": [
       "Actual WebGL1, WebGL2 and WebGPU visual output, phase and layer checks on dark/light/checker, transparent PNG sequence and crop parity",
       "Actual editor interaction, Spine sample and physics/anchor fixtures, same-backend camera invariance",
@@ -1159,9 +1174,9 @@ The default flash lasts six authored frames, the 40-frame export has a transpare
       "smoke.radius": "settings.smoke.radius",
       "smoke.growth": "settings.smoke.growth"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Muzzle_Flash_Lab.html standalone offline artist editor built by scripts/build_muzzle_editor.py",
+    "pngBake": "muzzle bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "muzzle developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source is documented above. v1 registry status is deliberately not promoted; actual browser and developer-build evidence remains required."
   },
   "migration": {
@@ -1169,9 +1184,24 @@ The default flash lasts six authored frames, the 40-frame export has a transpare
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Candidate exists; do not recreate. v1 registry has no intermediate lifecycle. Source and runner paths are documented above, but no full acceptance claim."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/muzzle-flash/src/muzzle-anchors.js",
+      "assets/muzzle-flash/src/muzzle-authoring.js",
+      "assets/muzzle-flash/src/muzzle-bake.js",
+      "assets/muzzle-flash/src/muzzle-core.js",
+      "assets/muzzle-flash/src/muzzle-developer.js",
+      "assets/muzzle-flash/src/muzzle-editor.js",
+      "assets/muzzle-flash/src/muzzle-export.js",
+      "assets/muzzle-flash/src/muzzle-geometry.js",
+      "assets/muzzle-flash/src/muzzle-pose.js",
+      "assets/muzzle-flash/src/muzzle-runtime.js",
+      "assets/muzzle-flash/src/muzzle-smoke.js",
+      "assets/muzzle-flash/src/ui.html",
+      "scripts/build_muzzle_editor.py",
+      "scripts/muzzle_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 25 measured checks and 90 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
