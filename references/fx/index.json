@@ -906,6 +906,26 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.ice.frost-aura",
+      "category": "ice",
+      "path": "references/fx/ice/frost-aura.md",
+      "keywords": [
+        "frost aura",
+        "cold aura",
+        "chilling aura",
+        "аура холода",
+        "морозная аура"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }

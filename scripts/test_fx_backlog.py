@@ -17,7 +17,7 @@ class BacklogTests(unittest.TestCase):
         rows = B.validate(self.data, self.registry)
         self.assertEqual([r['issue'] for r in rows], list(range(11, 52)))
         self.assertEqual(len(self.data['core']), 8)
-        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 37)
+        self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 38)
 
     def test_ice_shatter_is_linked(self):
         for query in ('ICE-02', '35', 'Ice Shatter'):

@@ -456,7 +456,7 @@
       "issue": 36,
       "title": "Frost Aura",
       "priority": "P2",
-      "localEffectId": null,
+      "localEffectId": "fx.ice.frost-aura",
       "coreIssues": [
         3,
         4,
