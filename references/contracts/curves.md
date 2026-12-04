@@ -39,6 +39,35 @@ Reusable numerical curve evaluation and optional authoring UI for **specialized*
 - Cubic Bézier inversion uses 36 fixed binary-search iterations on x(t), not naïve interpolation of t. Evaluations are independent of preview/backend/frame rate. A value curve can be nonmonotonic; `monotonic: true` rejects descending key/Bezier handles. `transitionProgress` must start at y=0 and end at y=1.
 - An unknown version, unknown property, unsupported unit/domain combination, invalid handle, nonfinite number, or malformed JSON is rejected, never quietly repaired during preset import. Any future v2 must use an explicit reviewed migration; v1 serialization round-trips without UI state.
 
+## Motion primitive conversion (MOTION-M07)
+
+`assets/template/src/motion-curve.js` (`FxMotionCurve`, API version 1) keeps `convert(settings, options)` for the compiled `FxMotion` types and adds `convertPrimitive(input, options)`. Both return the same v1 curve JSON described above; no schema field is added.
+
+`input` is a plain object with `type` plus exactly the settings of the matching `FxMotion` function:
+
+| `type` | Settings (exact keys) | Conversion window |
+|---|---|---|
+| `elastic` | `durationSeconds`, `cycles`, `restitution`, `overshoot` | `[0, durationSeconds]` |
+| `followThrough` | `durationSeconds`, `frequencyHz`, `dampingRatio`, `amplitude`, `initialVelocity`, `fadeFraction` | `[0, durationSeconds]` |
+| `anticipation` | `durationSeconds`, `anticipationSeconds`, `amplitude` | `[0, durationSeconds]` |
+| `breathing` | `durationSeconds`, `periodSeconds`, `center`, `amplitude`, `phaseCycles` | `[0, durationSeconds]` |
+
+`breathing` is periodic and has no intrinsic duration, so its input additionally requires an explicit conversion window `durationSeconds` (`0 < durationSeconds <= 3600`); the remaining keys are exactly `FxMotion.breathing` settings. `options` is exactly the nine explicit fields of `convert` (`parameterKey`, `domain`, `inputUnit`, `valueUnit`, `valueRange`, `defaultValue`, `monotonic`, `tolerance`, `protectedSeconds`). `valueUnit` must be `normalized` because all four primitives are normalized value curves; a caller may re-label the unit after conversion (for example to `multiplier`) with `FxCurves.normalize`. Durations must be positive: a zero-length primitive cannot be represented as a curve and is rejected with a clear error.
+
+Safety rules:
+
+- **Protected extrema.** Every local extremum inside the window becomes an exact key with a horizontal tangent. Breathing extrema are computed analytically (`center ± amplitude` at each half period), the anticipation dip is `anticipationSeconds`, and elastic/follow-through extrema are bracketed by velocity sign changes on a grid of at least 64 samples per oscillation and refined by bisection. Extrema are never dropped to fit the budget: if extrema plus protected seconds plus the two endpoints exceed 64 keys, the conversion throws. The follow-through fade start is also a protected knot because it is C¹ but not C⁴.
+- **Value range audit.** Every knot value and every Bézier handle must lie in the declared `valueRange`. An out-of-range primitive is rejected, and a range that cannot be represented inside the key budget fails with `value range cannot be represented within 64 keys`. Values are never silently clamped; `clamp="hold"` only governs evaluation outside `[0, duration]`, as in the schema above.
+- **Monotonic rejection.** With `monotonic: true`, any segment whose Hermite control polygon descends is rejected (`motion is not representable as monotonic curve`). Elastic with `overshoot > 0`, anticipation with a dip, breathing with `amplitude > 0`, and oscillating or decaying follow-through are value curves, not time warps; only genuinely nondecreasing primitives (for example `elastic` with `overshoot = 0`) pass. `parameterKey: "transitionProgress"` is rejected for primitives for the same no-implicit-rebinding reason as `convert`.
+- **Approximation error.** Each primitive becomes the same cubic-Hermite-derived Bézier keys used by `convert`. Every segment is bounded by `h⁴ / 384 · max|f⁗|` with a per-primitive analytic fourth-derivative bound (exact for breathing's cosine and anticipation's cubic smoothstep pieces, factored for elastic's decaying polynomial cosine, and an energy bound from the spring initial conditions plus fade-envelope terms for follow-through), plus a floating-point allowance. The bound is conservative, not the exact error. `anticipation` is reproduced exactly to rounding because each smoothstep piece is cubic and the dip is a knot.
+- **Dense audit.** The finished curve is evaluated at 4097 samples against the primitive. The conversion is rejected if the measured error exceeds the analytic bound or the bound exceeds `tolerance`. `diagnostics` reports `errorBound`, `measuredMaxError`, `measuredSamples`, the protected `knots`, and `loopDurationSeconds` (`periodSeconds` for breathing only when the window is a whole number of periods, otherwise `null`).
+
+Limitations:
+
+- Extrema search for elastic and follow-through is numerical. The grid resolves at least 64 samples per oscillation, but extremely fast fade envelopes or near-tangent velocity zeros can be missed or over-protected. A missed extremum is still covered by the error audit; an excess is rejected by the key budget.
+- The 64-key budget limits high `elastic` cycle counts, long multi-period breathing windows, and small `followThrough.fadeFraction`. These inputs are rejected rather than silently flattened.
+- A breathing window that is not a whole number of periods is a valid partial curve, not a closed loop; its `loopDurationSeconds` is `null`.
+
 ## Editor behavior
 
 Use `FxCurveEditor.mount(root, {curve, onChange, onScrub, getFrameCount})`. Returned methods: `setCurve`, `getCurve`, `refresh`. UI state (selected key, pointer capture, frame-snap toggle, view transform, status text) **is not serialized**. Callbacks receive detached normalized snapshots. The editor invokes the synchronous `onChange(candidate)` acceptance boundary before publishing its local curve, selected key or preset name. A thrown error or explicit `false` rejects the edit; the graph and controls are restored from the prior accepted snapshot. An undefined return remains compatible. The host must validate/stage its own settings and report rejection rather than swallow it; the widget cannot roll back host mutations or asynchronous effects. The numerical schema and export format are unchanged.
@@ -51,6 +80,8 @@ Available pure presets: Linear, Ease In, Ease Out, Ease In/Out, Fast Attack, Slo
 
 ```sh
 node scripts/test_curves.cjs
+node scripts/test_motion_curve.cjs
+node scripts/test_motion_curve_primitives.cjs
 node scripts/test_curve_editor.cjs --html assets/Spine_Burn_Lab.html --backend webgl --output curve-webgl
 node scripts/test_curve_editor.cjs --html assets/Spine_Burn_Lab.html --backend webgpu --output curve-webgpu
 node scripts/smoke_editor.cjs --html assets/Spine_Burn_Lab.html --backend both --output curve-smoke
