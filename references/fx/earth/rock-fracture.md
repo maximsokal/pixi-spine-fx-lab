@@ -1,4 +1,8 @@
-# EARTH-02: Rock Fracture / Shatter
+# EARTH-02: Rock Fracture
+
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (24-check candidate report, 17 numerical witnesses, Vite developer builds, architecture gate). [Issue #30](https://github.com/maximsokal/pixi-spine-fx-lab/issues/30).
+
+Accept with `python scripts/test_rock_fracture_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_rock_fracture_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
 
 **Status:** specification only; no editor implementation. Issue [#30](https://github.com/maximsokal/pixi-spine-fx-lab/issues/30).
 
@@ -348,7 +352,7 @@ Break a stone-like object into faceted chunks with artist-controlled positions, 
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Procedural polygon/chunk placement or supplied chunk textures; visual overlay, not skeleton rewriting; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -365,8 +369,20 @@ Break a stone-like object into faceted chunks with artist-controlled positions, 
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/rock_fracture_witnesses.cjs",
+      "scripts/test_rock_fracture_core.cjs",
+      "scripts/test_rock_fracture_layers.cjs",
+      "scripts/test_rock_fracture_pose.cjs",
+      "scripts/test_rock_fracture_runtime.cjs",
+      "scripts/test_rock_fracture_export.cjs",
+      "scripts/test_rock_fracture_developer.cjs",
+      "scripts/test_rock_fracture_editor.cjs",
+      "scripts/test_rock_fracture_browser.py",
+      "scripts/test_rock_fracture_release.py",
+      "scripts/test_rock_fracture_builder.py"
+    ],
     "required": [
       "Numerical parameter/curve/spacing tests with actual event timestamps and placement distances; start/peak/end appearance",
       "Independent layer toggle/XY/timing; all-off removes the whole effect; coherent piece outlines with no leaking triangles",
@@ -396,18 +412,31 @@ Break a stone-like object into faceted chunks with artist-controlled positions, 
       "distribution": "settings.distribution",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Rock_Fracture_Lab.html standalone offline artist editor built by scripts/build_rock_fracture_editor.py",
+    "pngBake": "rock-fracture bake: isolated straight-rgba8 frame sequence at the actual preview backend",
+    "developerZip": "rock-fracture developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/rock-fracture/src/fracture-authoring.js",
+      "assets/rock-fracture/src/fracture-core.js",
+      "assets/rock-fracture/src/fracture-editor.js",
+      "assets/rock-fracture/src/fracture-export.js",
+      "assets/rock-fracture/src/fracture-layers.js",
+      "assets/rock-fracture/src/fracture-pose.js",
+      "assets/rock-fracture/src/fracture-runtime.js",
+      "assets/rock-fracture/src/fracture-scene.js",
+      "assets/rock-fracture/src/ui.html",
+      "scripts/build_rock_fracture_editor.py",
+      "scripts/rock_fracture_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 24 measured checks and 17 numerical witnesses per backend (13 parameters + 3 layer-isolation + terminal transparency), fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Browser acceptance caught and fixed a missing spacing-core.js in the standalone build and the developer ZIP FILES. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
