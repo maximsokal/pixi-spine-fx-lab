@@ -1,0 +1,14 @@
+{
+  "name": "pixi-spine-fx-lab-compat-profile-spine-4.0",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Isolated Spine 4.0 runtime profile for compatibility adapter #57. Never imported by the shipped baseline editor.",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@pixi-spine/base": "4.0.6",
+    "@pixi-spine/runtime-4.0": "4.0.6",
+    "pixi.js": "7.4.3"
+  }
+}

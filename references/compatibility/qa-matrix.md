@@ -125,4 +125,62 @@ Limitations: JSON only (the 3.7 package ships no `SkeletonBinary`, so binary loa
 
 Run `node --test scripts/test_compat_spine37.cjs` (from the repository root, after `npm install` in the profile).
 
+## Spine 3.8 isolated profile and adapter (#56)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/spine-3.8/` is an isolated npm profile with `@pixi-spine/runtime-3.8@4.0.6`, `@pixi-spine/base@4.0.6` and `pixi.js@7.4.3` (the `@pixi/core ^7` peer). It maps to catalog pair `pixi7-spine3.8` (experimental). Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/spine-3.8-adapter.cjs` loads the 3.8 runtime only from the profile, detects the runtime family, gates JSON exports to the 3.8 family before parsing, parses JSON with the real `SkeletonJson`, parses binary `.skel` bytes with the real `SkeletonBinary` (family-gated from the length-prefixed header, since 3.8 ships both parsers), summarizes skeleton data (bones, slots, skins, animations, events), and derives proof-registry scope/keys from the installed exact versions (`pixi7`, dependency pin `@pixi-spine/runtime-3.8@4.0.6+@pixi-spine/base@4.0.6+pixi.js@7.4.3+adapter@rev1`).
+- `scripts/fixtures/compatibility/spine-3.8-baseline.json`: synthetic 3.8-shaped JSON (declares 3.8.75; bones, slot, array-form skin with region attachment, event, rotate animation). It is a parser fixture, not an editor export.
+- `scripts/test_compat_spine38.cjs`: 8 focused Node tests (7 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 3.8 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real 3.8 profile (`SkeletonJson.readSkeletonData`) | parsed: version 3.8.75, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the 3.8 adapter | rejected before parse, `ERR_SPINE38_EXPORT_VERSION`; the raw 3.8 parser also fails structurally on the 4.2 sample |
+| Binary: 3.8 `.skel` header + truncated payload | reaches the real `SkeletonBinary` and fails closed (`RangeError`, DataView bounds); never a JSON fallback |
+| Binary: 4.2 `.skel` header through the 3.8 adapter | rejected from the header, `ERR_SPINE38_EXPORT_VERSION` |
+| Binary: truncated `.skel` header | rejected by the shared header guard, `ERR_SPINE_EXPORT_HEADER` |
+| Proof registry: 3.8 key under the 3.8 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Proof registry: 4.2 key under the 3.8 scope | `invalidated` |
+| Guard: `pixi7-spine3.8` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_SPINE38_NOT_INSTALLED`; it never falls back to the 4.2 baseline. Proven by temporarily renaming the profile's `node_modules`: 4 runtime tests NOT RUN, the header-guard/guard tests pass and the absent-profile test asserts the fail-closed errors; `node_modules` was restored afterwards. The RED header-guard, profile-status and guard tests still run without the profile.
+
+Limitations: JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN (only the family gate and fail-closed behavior are proven). Region attachments only (other attachment types are feature-gated). The 3.8 runtime logs a deprecation warning for exports declaring exactly 3.8.75. No renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
+
+Run `node --test scripts/test_compat_spine38.cjs` (from the repository root, after `npm install` in the profile).
+
+## Spine 4.0 isolated profile and adapter (#57)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/spine-4.0/` is an isolated npm profile with `@pixi-spine/runtime-4.0@4.0.6`, `@pixi-spine/base@4.0.6` and `pixi.js@7.4.3` (the `@pixi/core ^7` peer). It maps to catalog pair `pixi7-spine4.0` (experimental). Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/spine-4.0-adapter.cjs` loads the 4.0 runtime only from the profile, detects the runtime family, gates JSON exports to the 4.0 family before parsing, parses JSON with the real `SkeletonJson`, parses binary `.skel` bytes with the real `SkeletonBinary` (family-gated from the length-prefixed header), summarizes skeleton data (bones, slots, skins, animations, events), and derives proof-registry scope/keys from the installed exact versions (`pixi7`, dependency pin `@pixi-spine/runtime-4.0@4.0.6+@pixi-spine/base@4.0.6+pixi.js@7.4.3+adapter@rev1`).
+- `scripts/fixtures/compatibility/spine-4.0-baseline.json`: synthetic 4.0-shaped JSON (declares 4.0.31; bones, slot, array-form skin with region attachment, event, rotate animation). It is a parser fixture, not an editor export.
+- `scripts/test_compat_spine40.cjs`: 8 focused Node tests (7 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 4.0 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real 4.0 profile (`SkeletonJson.readSkeletonData`) | parsed: version 4.0.31, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the 4.0 adapter | rejected before parse, `ERR_SPINE40_EXPORT_VERSION`; the raw 4.0 parser also fails structurally on the 4.2 sample |
+| Binary: 4.0 `.skel` header + truncated payload | reaches the real `SkeletonBinary` and fails closed (`RangeError`, DataView bounds); never a JSON fallback |
+| Binary: 4.2 `.skel` header through the 4.0 adapter | rejected from the header, `ERR_SPINE40_EXPORT_VERSION` |
+| Binary: truncated `.skel` header | rejected by the shared header guard, `ERR_SPINE_EXPORT_HEADER` |
+| Proof registry: 4.0 key under the 4.0 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Proof registry: 4.2 key under the 4.0 scope | `invalidated` |
+| Guard: `pixi7-spine4.0` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_SPINE40_NOT_INSTALLED`; it never falls back to the 4.2 baseline. Proven by temporarily renaming the profile's `node_modules`: 4 runtime tests NOT RUN, the header-guard/guard tests pass and the absent-profile test asserts the fail-closed errors; `node_modules` was restored afterwards. The RED header-guard, profile-status and guard tests still run without the profile.
+
+Limitations: JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN (only the family gate and fail-closed behavior are proven). Region attachments only (other attachment types are feature-gated). No renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
+
+Run `node --test scripts/test_compat_spine40.cjs` (from the repository root, after `npm install` in the profile).
+
 
