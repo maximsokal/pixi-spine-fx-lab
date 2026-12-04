@@ -1,6 +1,6 @@
 # Hit Sparks
 
-GAME-02 / #41 — **implementation candidate; GPU acceptance pending**. Source exists in `assets/hit-sparks/src/`; do not recreate. V1 registry status remains `specification-only` until real browser/developer acceptance.
+GAME-02 / #41: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (83-check candidate report, 71 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_hit_sparks_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_hit_sparks_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build outside checkout:
 
@@ -904,8 +904,20 @@ Repeat with webgl1 and webgpu and empty evidence directories. Browser runner che
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/hit_sparks_witnesses.cjs",
+      "scripts/test_hit_sparks_authoring.cjs",
+      "scripts/test_hit_sparks_core.cjs",
+      "scripts/test_hit_sparks_developer.cjs",
+      "scripts/test_hit_sparks_export.cjs",
+      "scripts/test_hit_sparks_pose_recovery.cjs",
+      "scripts/test_hit_sparks_real_runtime.cjs",
+      "scripts/test_hit_sparks_builder.py",
+      "scripts/test_hit_sparks_acceptance_checks.py",
+      "scripts/test_hit_sparks_browser.py",
+      "scripts/test_hit_sparks_release.py"
+    ],
     "required": [
       "Actual WebGL1, WebGL2 and WebGPU phase/layer pixels on dark/light/checker, 40-frame PNG and crop parity",
       "Actual editor controls, drag and Spine animation/skin/attachment fixtures",
@@ -984,9 +996,9 @@ Repeat with webgl1 and webgpu and empty evidence directories. Browser runner che
       "anchors.dust.y": "settings.anchors.dust.y",
       "anchors.dust.rotation": "settings.anchors.dust.rotation"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Hit_Sparks_Lab.html standalone offline artist editor built by scripts/build_hit_sparks_editor.py",
+    "pngBake": "hit-sparks bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "hit-sparks developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate implementation exists but v1 registry cannot claim verified exports until actual acceptance."
   },
   "migration": {
@@ -994,9 +1006,22 @@ Repeat with webgl1 and webgpu and empty evidence directories. Browser runner che
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "H01–H04 candidate exists. Do not recreate. See source/build/test paths above. No full acceptance claim."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/hit-sparks/src/hit-sparks-core.js",
+      "assets/hit-sparks/src/hit-sparks-anchors.js",
+      "assets/hit-sparks/src/hit-sparks-authoring.js",
+      "assets/hit-sparks/src/hit-sparks-bake.js",
+      "assets/hit-sparks/src/hit-sparks-developer.js",
+      "assets/hit-sparks/src/hit-sparks-editor.js",
+      "assets/hit-sparks/src/hit-sparks-export.js",
+      "assets/hit-sparks/src/hit-sparks-pose.js",
+      "assets/hit-sparks/src/hit-sparks-runtime.js",
+      "assets/hit-sparks/src/ui.html",
+      "scripts/build_hit_sparks_editor.py",
+      "scripts/hit_sparks_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 83 measured checks and 71 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
