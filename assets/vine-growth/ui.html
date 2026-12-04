@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vine Growth Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#12160f;--panel:#1c2218;--ink:#e7ecd9;--dim:#9aa68b;--line:#3a4632;--accent:#8fbf5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;letter-spacing:.06em;color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(360px,1fr) 380px;gap:12px;padding:12px}
+#stage{position:relative;background:#0a0d08;border:1px solid var(--line);border-radius:6px;display:flex;justify-content:center;padding:8px}
+#surface{position:relative;width:512px;height:512px;max-width:100%;overflow:hidden;background:#20261c;touch-action:none}
+#surface canvas{display:block;width:100%;height:100%}
+#surface.grid{background-image:linear-gradient(#2a3324 1px,transparent 1px),linear-gradient(90deg,#2a3324 1px,transparent 1px);background-size:32px 32px}
+#surface.checker{background-image:conic-gradient(#252b20 25%,#1a2016 0 50%,#252b20 0 75%,#1a2016 0);background-size:32px 32px}
+#surface.white{background:#f4f6ef}
+#handle{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);border:2px solid #0a0d08;cursor:grab;touch-action:none}
+#handle:focus{outline:2px solid #fff;outline-offset:2px}
+aside{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 80px);overflow:auto;padding-right:4px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 10px 10px;background:var(--panel);margin:0}
+legend{padding:0 4px;color:var(--accent);font-size:12px;letter-spacing:.04em}
+label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;color:var(--dim)}
+label input,label select{width:150px;background:#0f130c;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
+label input[type=checkbox]{width:auto}
+button{background:#2a3524;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 9px;font:inherit;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+#status{min-height:18px;color:var(--dim)}
+#status[data-error=true]{color:#e2896f}
+#missing{color:#e2b06f}
+textarea{width:100%;min-height:120px;background:#0f130c;color:var(--ink);border:1px solid var(--line);border-radius:4px;font:11px/1.4 ui-monospace,monospace;padding:6px}
+progress{width:100%;height:12px}
+#frameLabel,#timingInfo,#motionInfo{color:var(--dim);font-size:11px}
+.section-title{color:var(--ink);font-size:12px;margin:6px 0 2px}
+</style>
+</head>
+<body>
+<header><h1>VINE GROWTH LAB</h1><span>EARTH-05 · fx.earth.vine-growth · issue #33</span></header>
+<main>
+<section id="stage">
+  <div id="surface" class="grid">
+    <div id="handle" tabindex="0" role="slider" aria-label="Move anchor or layer" hidden></div>
+  </div>
+</section>
+<aside>
+  <fieldset id="transport"><legend>Transport</legend>
+    <div class="row"><button id="play" class="primary">Play</button><button id="reset">Reset</button></div>
+    <label>Frame <input id="frame" type="range" min="0" max="39" step="1" value="0"></label>
+    <div id="frameLabel">0 / 39 · 0.000 s</div>
+    <div id="timingInfo"></div>
+  </fieldset>
+  <fieldset id="controls"><legend>Controls</legend>
+    <div class="row"><label>Render <select id="backend"><option>webgl2</option><option>webgl1</option><option>webgpu</option></select></label><output id="actual">webgl2</output></div>
+    <div class="row"><label>Layer <select id="layer"><option>vine</option><option>branches</option><option>leaves</option></select></label>
+    <label>Drag <select id="dragScope"><option>layer</option><option>anchor</option></select></label></div>
+    <div class="row"><label>Background <select id="background"><option>grid</option><option>checker</option><option>white</option></select></label>
+    <label>Zoom <input id="zoom" type="range" min="50" max="200" step="10" value="100"></label></div>
+    <div id="general"></div>
+    <div class="section-title">Layer</div><div id="layerFields"></div>
+    <div class="section-title">Root anchor</div><div id="anchorFields"></div>
+    <div class="section-title">Curve <select id="curveKey"><option>growth</option><option>widthTaper</option><option>leafDensity</option></select></div>
+    <div id="curve"></div>
+    <div class="section-title">Palette</div><div id="palette"></div>
+    <div id="motionInfo"></div>
+    <div id="missing"></div>
+  </fieldset>
+  <fieldset id="assets"><legend>Spine asset</legend>
+    <div class="row"><input id="files" type="file" multiple accept=".json,.skel,.atlas,.png,.jpg,.jpeg,.webp"><button id="load">Load</button><button id="sample">Sample</button><button id="remove">Remove</button></div>
+    <div id="assetName">No Spine asset</div>
+    <div class="row"><label>Animation <select id="animation"></select></label><label>Skin <select id="skin"></select></label></div>
+    <div class="row"><label>Speed <input id="speed" type="number" min="0" max="4" step="0.1" value="1"></label><label>Show <input id="showSpine" type="checkbox" checked></label></div>
+    <script id="sampleData" type="application/json">__SAMPLE_DATA__</script>
+  </fieldset>
+  <fieldset id="exportFields"><legend>Export</legend>
+    <div class="row"><label>X <input id="export-x" type="number" value="0" step="1"></label><label>Y <input id="export-y" type="number" value="0" step="1"></label></div>
+    <div class="row"><label>W <input id="export-width" type="number" value="512" step="1"></label><label>H <input id="export-height" type="number" value="512" step="1"></label><label>Frames <input id="export-frames" type="number" value="40" step="1"></label></div>
+    <div class="row"><button id="exportPng" class="primary">PNG bake</button><button id="exportWebgl">Developer WebGL</button><button id="exportWebgpu">Developer WebGPU</button><button id="cancelExport" disabled>Cancel</button></div>
+    <progress id="exportProgress" max="40" value="0"></progress><div id="exportCount">Idle</div>
+  </fieldset>
+  <fieldset><legend>Preset</legend>
+    <textarea id="preset" spellcheck="false" aria-label="Preset JSON"></textarea>
+    <div class="row"><button id="apply">Apply preset</button><button id="defaults">Defaults</button></div>
+    <div id="status">Booting</div>
+  </fieldset>
+</aside>
+</main>
+<!-- VENDOR -->
+<!-- CORES -->
+<!-- APP -->
+</body>
+</html>

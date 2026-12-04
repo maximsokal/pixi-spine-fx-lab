@@ -153,7 +153,7 @@ class BlueprintTests(unittest.TestCase):
             self.assertNotIn("BurnTransition.mjs", json.dumps(data))
             self.assertNotIn("settings.desaturation", json.dumps(data))
             self.assertNotIn("settings.fireColor", json.dumps(data))
-        for effect in ("fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.ice.chain-lightning", "fx.ice.electric-aura", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.dissolve", "fx.game.poison-cloud", "fx.game.energy-projectile", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.earth.falling-leaves", "fx.earth.ground-impact", "fx.ice.freeze-spread", "fx.earth.ground-cracks", "fx.air.sandstorm"):
+        for effect in ("fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.ice.chain-lightning", "fx.ice.electric-aura", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.dissolve", "fx.game.poison-cloud", "fx.game.energy-projectile", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.earth.falling-leaves", "fx.earth.ground-impact", "fx.ice.freeze-spread", "fx.earth.ground-cracks", "fx.air.sandstorm", "fx.earth.vine-growth"):
             data = self.blueprints[effect]
             self.assertEqual(data["implementation"]["status"], "reference-implementation")
             self.assertTrue(data["tests"]["verified"])

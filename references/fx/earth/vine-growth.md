@@ -1,5 +1,9 @@
 # EARTH-05: Vine Growth
 
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (24-check candidate report, 17 numerical witnesses, Vite developer builds, architecture gate). [Issue #33](https://github.com/maximsokal/pixi-spine-fx-lab/issues/33).
+
+Accept with `python scripts/test_vine_growth_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_vine_growth_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
+
 **Status:** specification only; no editor implementation. Issue [#33](https://github.com/maximsokal/pixi-spine-fx-lab/issues/33).
 
 Organic vine extending along an artist-editable Bezier route with independent taper, branch and leaf variation. 40-frame growth starter at 60 FPS; reference 512x512 logical px.
@@ -361,7 +365,7 @@ Organic vine extending along an artist-editable Bezier route with independent ta
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Continuous smooth mesh ribbons generated along editable paths with true endpoint taper and branch joins; no hand-placed straight segments; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -378,8 +382,20 @@ Organic vine extending along an artist-editable Bezier route with independent ta
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/vine_growth_witnesses.cjs",
+      "scripts/test_vine_growth_core.cjs",
+      "scripts/test_vine_growth_pose.cjs",
+      "scripts/test_vine_growth_runtime.cjs",
+      "scripts/test_vine_growth_layers.cjs",
+      "scripts/test_vine_growth_editor.cjs",
+      "scripts/test_vine_growth_export.cjs",
+      "scripts/test_vine_growth_developer.cjs",
+      "scripts/test_vine_growth_browser.py",
+      "scripts/test_vine_growth_release.py",
+      "scripts/test_vine_growth_builder.py"
+    ],
     "required": [
       "Numerical parameter/curve/spacing tests with actual event timestamps and arc-length placement distances; start/peak/end appearance",
       "Independent layer toggle/XY/timing; all-off removes the whole effect; smooth ribbon joins with true endpoint taper",
@@ -409,18 +425,31 @@ Organic vine extending along an artist-editable Bezier route with independent ta
       "distribution": "settings.distribution",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Vine_Growth_Lab.html standalone offline artist editor built by scripts/build_vine_growth_editor.py",
+    "pngBake": "vine-growth bake: isolated straight-rgba8 frame sequence at the actual preview backend",
+    "developerZip": "vine-growth developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/vine-growth/src/vine-anchors.js",
+      "assets/vine-growth/src/vine-authoring.js",
+      "assets/vine-growth/src/vine-bake.js",
+      "assets/vine-growth/src/vine-core.js",
+      "assets/vine-growth/src/vine-developer.js",
+      "assets/vine-growth/src/vine-editor.js",
+      "assets/vine-growth/src/vine-export.js",
+      "assets/vine-growth/src/vine-runtime.js",
+      "assets/vine-growth/src/vine-session.js",
+      "scripts/build_vine_growth_editor.py",
+      "scripts/vine_growth_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 24 measured checks and 17 numerical witnesses per backend (13 parameters + 3 layer-isolation + terminal transparency), fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
