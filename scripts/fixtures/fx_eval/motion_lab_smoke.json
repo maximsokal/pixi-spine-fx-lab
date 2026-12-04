@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "motion-lab-smoke",
+  "assertions": [
+    {"id": "editor.mounted", "kind": "exists", "selector": "#surface canvas"},
+    {"id": "editor.ready", "kind": "text", "selector": "#status", "expected": "Ready"},
+    {"id": "canvas.painted", "kind": "pixels", "selector": "#canvas", "expected": {"mode": "nonempty", "minPixels": 100}},
+    {"id": "frame.seek", "kind": "js", "expr": "() => { const f = document.querySelector('#frame'); f.value = '47'; f.dispatchEvent(new Event('input', {bubbles: true})); return f.value; }", "expected": "47"},
+    {"id": "canvas.repainted", "kind": "pixels", "selector": "#canvas", "expected": {"mode": "changed", "minPixels": 100}}
+  ]
+}
