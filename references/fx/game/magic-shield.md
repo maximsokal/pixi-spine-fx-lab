@@ -1,6 +1,6 @@
 # Magic Shield
 
-GAME-08 / #47 — **implementation candidate, acceptance pending**. Candidate source is in `assets/magic-shield/src/`; do not reimplement it from the specification. The machine-readable v1 status remains `specification-only` until real browser/GPU and developer build acceptance, following the existing Snowfall convention.
+GAME-08 / #47: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (33-check candidate report, 33 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_shield_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_shield_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build the standalone candidate outside the checkout:
 
@@ -437,8 +437,25 @@ Repeat the browser command for `webgl1` and `webgpu` with separate empty output 
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/shield_witnesses.cjs",
+      "scripts/test_shield_authoring.cjs",
+      "scripts/test_shield_bake.cjs",
+      "scripts/test_shield_cancel.cjs",
+      "scripts/test_shield_clock.cjs",
+      "scripts/test_shield_core.cjs",
+      "scripts/test_shield_developer.cjs",
+      "scripts/test_shield_export.cjs",
+      "scripts/test_shield_export_ui.cjs",
+      "scripts/test_shield_geometry.cjs",
+      "scripts/test_shield_integration.cjs",
+      "scripts/test_shield_physics.cjs",
+      "scripts/test_shield_runtime.cjs",
+      "scripts/test_shield_acceptance_checks.py",
+      "scripts/test_shield_browser.py",
+      "scripts/test_shield_release.py"
+    ],
     "required": [
       "Actual WebGL1/2/WebGPU transparent PNG and crop parity",
       "One-shot phases, exact loop seam, independent layers and numerical parameter/curve witnesses",
@@ -477,9 +494,9 @@ Repeat the browser command for `webgl1` and `webgpu` with separate empty output 
       "frequencySource": "settings.frequencySource",
       "distribution": "settings.distribution"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Magic_Shield_Lab.html standalone offline artist editor built by scripts/build_shield_editor.py",
+    "pngBake": "shield bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "shield developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Catalog reference status withheld until actual acceptance; candidate source is documented above."
   },
   "migration": {
@@ -487,9 +504,24 @@ Repeat the browser command for `webgl1` and `webgpu` with separate empty output 
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Candidate code exists; the v1 catalog has no partial implementation state. Do not treat it as a verified reference until browser, GPU and developer build acceptance passes."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/magic-shield/src/shield-authoring.js",
+      "assets/magic-shield/src/shield-bake.js",
+      "assets/magic-shield/src/shield-clock.js",
+      "assets/magic-shield/src/shield-core.js",
+      "assets/magic-shield/src/shield-developer.js",
+      "assets/magic-shield/src/shield-editor.js",
+      "assets/magic-shield/src/shield-export-ui.js",
+      "assets/magic-shield/src/shield-export.js",
+      "assets/magic-shield/src/shield-geometry.js",
+      "assets/magic-shield/src/shield-physics.js",
+      "assets/magic-shield/src/shield-runtime.js",
+      "assets/magic-shield/src/ui.html",
+      "scripts/build_shield_editor.py",
+      "scripts/shield_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 33 measured checks and 33 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```

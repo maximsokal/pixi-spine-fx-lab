@@ -545,7 +545,7 @@
         "магический щит",
         "магічний щит"
       ],
-      "status": "specification-only",
+      "status": "reference-implementation",
       "dependsOnCoreIssues": [
         3,
         4,
