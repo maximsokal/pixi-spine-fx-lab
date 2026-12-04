@@ -44,6 +44,15 @@ if args[:2] == ["issue", "list"]:
         raise SystemExit(1)
     issues = state / "issues.json"
     print(json.dumps(json.loads(issues.read_text(encoding="utf-8")) if issues.exists() else []))
+elif args[:2] == ["issue", "view"]:
+    if (state / "fail_view").exists():
+        sys.stderr.write("gh: simulated view failure\\n")
+        raise SystemExit(1)
+    issue = state / "issue.json"
+    if not issue.exists():
+        sys.stderr.write("gh: issue not found\\n")
+        raise SystemExit(1)
+    print(issue.read_text(encoding="utf-8"))
 elif args[:2] == ["issue", "create"]:
     if (state / "fail_create").exists():
         sys.stderr.write("gh: simulated create failure\\n")
@@ -51,6 +60,13 @@ elif args[:2] == ["issue", "create"]:
     url = state / "create_url.txt"
     print(url.read_text(encoding="utf-8").strip() if url.exists()
           else "https://github.com/maximsokal/pixi-spine-fx-lab/issues/999")
+elif args[:2] == ["issue", "comment"]:
+    if (state / "fail_comment").exists():
+        sys.stderr.write("gh: simulated comment failure\\n")
+        raise SystemExit(1)
+    url = state / "comment_url.txt"
+    print(url.read_text(encoding="utf-8").strip() if url.exists()
+          else "https://github.com/maximsokal/pixi-spine-fx-lab/issues/7#issuecomment-123456")
 else:
     sys.stderr.write("gh: unsupported fake command: " + " ".join(args) + "\\n")
     raise SystemExit(2)
@@ -101,6 +117,19 @@ class FakeGhTestCase(unittest.TestCase):
     def set_issues(self, issues):
         (self.state / 'issues.json').write_text(json.dumps(issues), encoding='utf-8')
 
+    def set_issue(self, **overrides):
+        issue = {'number': 7, 'title': 'Existing feedback issue', 'state': 'OPEN',
+                 'url': 'https://example.invalid/7', 'body': '', 'comments': []}
+        issue.update(overrides)
+        (self.state / 'issue.json').write_text(json.dumps(issue), encoding='utf-8')
+        return issue
+
+    def update_calls(self):
+        return [call for call in self.calls() if call[:2] == ['issue', 'comment']]
+
+    def view_calls(self):
+        return [call for call in self.calls() if call[:2] == ['issue', 'view']]
+
     def touch(self, name):
         (self.state / name).touch()
 
@@ -115,6 +144,9 @@ class FakeGhTestCase(unittest.TestCase):
 
     def rendered(self, data=None):
         return S.render_issue(S.validate_feedback(data if data is not None else FEEDBACK))
+
+    def rendered_comment(self, data=None):
+        return S.render_comment(S.validate_feedback(data if data is not None else FEEDBACK))
 
     # -- dry run ---------------------------------------------------------
     def test_dry_run_renders_title_body_labels_and_marker(self):
@@ -201,6 +233,7 @@ class FakeGhTestCase(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('#7', err)
         self.assertIn('--force', err)
+        self.assertIn('--update 7', err)
         self.assertEqual(self.create_calls(), [])
 
     def test_dedupe_refuses_matching_body_marker(self):
@@ -281,6 +314,155 @@ class FakeGhTestCase(unittest.TestCase):
         self.assertEqual(create[create.index('--body') + 1], issue['body'])
         self.assertIn(payload, create[create.index('--title') + 1])
         self.assertFalse(pwned.exists())
+
+    # -- update existing issue -------------------------------------------
+    def test_update_preview_renders_comment_and_writes_nothing(self):
+        self.set_issue()
+        path = self.write_feedback()
+        code, out, err = self.run_cli(['--update', '7', path])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err, '')
+        comment = self.rendered_comment()
+        self.assertIn('Update: #7 Existing feedback issue (OPEN)', out)
+        self.assertIn('URL: https://example.invalid/7', out)
+        self.assertIn(comment['body'], out)
+        self.assertIn(f"<!-- skill-feedback:{comment['digest']} -->", out)
+        self.assertEqual(self.view_calls(), [
+            ['issue', 'view', '7', '--repo', S.REPO,
+             '--json', 'number,title,state,url,body,comments'],
+        ])
+        self.assertEqual(self.update_calls(), [])
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_posts_exactly_one_comment_and_never_creates(self):
+        self.set_issue()
+        path = self.write_feedback()
+        code, out, err = self.run_cli(['--update', '7', '--approve', path])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(
+            out.strip(),
+            'https://github.com/maximsokal/pixi-spine-fx-lab/issues/7#issuecomment-123456')
+        comment = self.rendered_comment()
+        self.assertEqual(self.calls(), [
+            ['issue', 'view', '7', '--repo', S.REPO,
+             '--json', 'number,title,state,url,body,comments'],
+            ['issue', 'comment', '7', '--repo', S.REPO, '--body', comment['body']],
+        ])
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_without_approve_is_only_a_preview(self):
+        self.set_issue()
+        path = self.write_feedback()
+        code, _, err = self.run_cli(['--update', '7', path])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.update_calls(), [])
+
+    def test_update_rejects_missing_issue(self):
+        path = self.write_feedback()
+        code, out, err = self.run_cli(['--update', '7', '--approve', path])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, '')
+        self.assertIn('issue not found', err)
+        self.assertEqual(self.update_calls(), [])
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_reports_view_failure_without_writing(self):
+        self.touch('fail_view')
+        path = self.write_feedback()
+        code, _, err = self.run_cli(['--update', '7', '--approve', path])
+        self.assertEqual(code, 1)
+        self.assertIn('simulated view failure', err)
+        self.assertEqual(self.update_calls(), [])
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_rejects_closed_issue(self):
+        self.set_issue(state='CLOSED')
+        path = self.write_feedback()
+        code, _, err = self.run_cli(['--update', '7', '--approve', path])
+        self.assertEqual(code, 1)
+        self.assertIn('#7 is closed', err)
+        self.assertEqual(self.update_calls(), [])
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_refuses_digest_already_recorded(self):
+        comment = self.rendered_comment()
+        cases = {
+            'issue body': {'body': f'Prior report\n\n{comment["body"].splitlines()[0]}\n'},
+            'existing comment': {'comments': [{'id': 'IC_1', 'body': comment['body']}]},
+        }
+        for name, overrides in cases.items():
+            with self.subTest(name):
+                self.set_issue(**overrides)
+                path = self.write_feedback()
+                code, _, err = self.run_cli(['--update', '7', '--approve', path])
+                self.assertEqual(code, 1)
+                self.assertIn('already recorded', err)
+                self.assertEqual(self.update_calls(), [])
+                self.assertEqual(self.create_calls(), [])
+
+    def test_update_preview_notes_already_recorded_digest(self):
+        comment = self.rendered_comment()
+        self.set_issue(comments=[{'id': 'IC_1', 'body': comment['body']}])
+        path = self.write_feedback()
+        code, out, err = self.run_cli(['--update', '7', path])
+        self.assertEqual(code, 0, err)
+        self.assertIn('already recorded', out)
+        self.assertIn('would be refused', out)
+        self.assertEqual(self.update_calls(), [])
+
+    def test_update_comment_failure_is_reported_and_not_retried(self):
+        self.set_issue()
+        self.touch('fail_comment')
+        path = self.write_feedback()
+        code, out, err = self.run_cli(['--update', '7', '--approve', path])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, '')
+        self.assertIn('simulated comment failure', err)
+        self.assertEqual(len(self.update_calls()), 1)
+        self.assertEqual(self.create_calls(), [])
+
+    def test_update_invalid_comment_url_reports_ambiguity_without_retry(self):
+        self.set_issue()
+        path = self.write_feedback()
+        cases = {
+            'not a url': 'not a comment url',
+            'wrong issue': 'https://github.com/maximsokal/pixi-spine-fx-lab/issues/77#issuecomment-1',
+        }
+        for name, url in cases.items():
+            with self.subTest(name):
+                calls = self.state / 'calls.jsonl'
+                if calls.exists():
+                    calls.unlink()
+                (self.state / 'comment_url.txt').write_text(url + '\n', encoding='utf-8')
+                code, out, err = self.run_cli(['--update', '7', '--approve', path])
+                self.assertEqual(code, 1)
+                self.assertEqual(out, '')
+                self.assertIn('verify the issue before retrying', err)
+                self.assertEqual(len(self.update_calls()), 1)
+                self.assertEqual(self.create_calls(), [])
+
+    def test_update_requires_a_positive_numeric_issue(self):
+        path = self.write_feedback()
+        for value in ('0', '-1', 'abc'):
+            with self.subTest(value), self.assertRaises(SystemExit) as caught:
+                self.run_cli(['--update', value, path])
+            self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_update_rejects_force(self):
+        self.set_issue()
+        path = self.write_feedback()
+        with self.assertRaises(SystemExit) as caught:
+            self.run_cli(['--update', '7', '--approve', '--force', path])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_update_and_file_are_mutually_exclusive(self):
+        path = self.write_feedback()
+        with self.assertRaises(SystemExit) as caught:
+            self.run_cli(['--file', '--approve', '--update', '7', path])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(self.calls(), [])
 
     # -- list ------------------------------------------------------------
     def test_list_prints_filed_issues_in_number_order(self):
