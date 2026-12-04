@@ -1,6 +1,8 @@
 # GAME-04 â€” Energy Projectile
 
-**Status:** implementation candidate; v1 machine-readable status `specification-only` until actual acceptance. Issue #43.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (127-check candidate report, 97 numerical witnesses, Vite developer builds, architecture gate). [Issue #43](https://github.com/maximsokal/pixi-spine-fx-lab/issues/43).
+
+Accept with `python scripts/test_energy_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_energy_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build `python scripts/build_energy_editor.py --output /tmp/EnergyProjectile_Lab.html` outside the repo. Source: `assets/energy-projectile/src/`. Default one-shot: 40 frames at 60 FPS; flightLoop closes the cubic path and derives actual speed/duration from integer frame count. The current Spine pose transforms the authored trajectory; no historical bone trail. Independent origin/head markers and 1â€“4 emitter rows. All controls, cubic points, curves, palettes and anchor identity persist in JSON; scalar metadata below describes the default emitter row. The preview camera is independent of signed PNG crop. Both developer archives include local pinned libraries, original assets and the same session; preview can report fallback, PNG must use the exact actual backend.
 
@@ -1153,8 +1155,20 @@ The core layer seed changes only its own periodic alpha envelope (attenuation 0â
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/energy_witnesses.cjs",
+      "scripts/test_energy_blueprint.cjs",
+      "scripts/test_energy_core.cjs",
+      "scripts/test_energy_editor.cjs",
+      "scripts/test_energy_export.cjs",
+      "scripts/test_energy_pose_recovery.cjs",
+      "scripts/test_energy_real_runtime.cjs",
+      "scripts/test_energy_builder.py",
+      "scripts/test_energy_acceptance_checks.py",
+      "scripts/test_energy_browser.py",
+      "scripts/test_energy_release.py"
+    ],
     "required": [
       "Actual backend phases, dark/light/checker backgrounds, isolated layers, rapid turn and stopped trail; independent RGBA and crop checks",
       "Parameter and marker changes, deterministic curves and events, Spine animation/skin and missing attachment; JSON roundtrip",
@@ -1254,9 +1268,9 @@ The core layer seed changes only its own periodic alpha envelope (attenuation 0â
       "emitters.0.layers.orbit.anchor.y": "settings.emitters.0.layers.orbit.anchor.y",
       "emitters.0.layers.orbit.anchor.rotation": "settings.emitters.0.layers.orbit.anchor.rotation"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Energy_Projectile_Lab.html standalone offline artist editor built by scripts/build_energy_editor.py",
+    "pngBake": "energy bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "energy developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source exists; v1 lifecycle gate forbids claiming accepted exports until evidence passes."
   },
   "migration": {
@@ -1264,9 +1278,22 @@ The core layer seed changes only its own periodic alpha envelope (attenuation 0â
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "E01â€“E04 candidate implemented; build existing source, do not recreate. E05 acceptance pending."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/energy-projectile/src/energy-anchors.js",
+      "assets/energy-projectile/src/energy-authoring.js",
+      "assets/energy-projectile/src/energy-bake.js",
+      "assets/energy-projectile/src/energy-core.js",
+      "assets/energy-projectile/src/energy-developer.js",
+      "assets/energy-projectile/src/energy-editor.js",
+      "assets/energy-projectile/src/energy-export.js",
+      "assets/energy-projectile/src/energy-pose.js",
+      "assets/energy-projectile/src/energy-runtime.js",
+      "assets/energy-projectile/src/ui.html",
+      "scripts/build_energy_editor.py",
+      "scripts/energy_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 127 measured checks and 97 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
