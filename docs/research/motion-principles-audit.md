@@ -301,9 +301,9 @@ placement, spiral paths and noise fields are one-off math and are not listed):
 | `assets/frost-aura/src/frost-core.js` (`timetable`) | `rate=base*(1+.5*Math.cos(TAU*c.pulseRate*t))` fleck/vapor emission rate | **migrated** to `FxMotion.breathing` (first M11 effect) |
 | `assets/electric-aura/src/aura-core.js:30` | `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse over normalized time | **migrated** to `FxMotion.breathing` (third M11 effect) |
 | `assets/electric-aura/src/aura-core.js:67` | `(1+.65*Math.cos(TAU*c.pulseRate*t))` emission-rate pulse | **migrated** to `FxMotion.breathing` (third M11 effect) |
-| `assets/energy-projectile/src/energy-core.js:18` | `coreSeedAlpha` cosine modulation | remaining |
-| `assets/energy-projectile/src/energy-core.js:111` | `.65+.35*Math.cos(TAU*c.orbitPulseHz*age)` orbit pulse | remaining |
-| `assets/falling-leaves/src/leaves-runtime.js:26` | `.88+.12*Math.cos(t*12*Math.PI)` leaf sway | remaining |
+| `assets/energy-projectile/src/energy-core.js:18` | `coreSeedAlpha` cosine modulation | **migrated** to `FxMotion.breathing` (fourth M11 effect) |
+| `assets/energy-projectile/src/energy-core.js:111` | `.65+.35*Math.cos(TAU*c.orbitPulseHz*age)` orbit pulse | **migrated** to `FxMotion.breathing` (fourth M11 effect) |
+| `assets/falling-leaves/src/leaves-runtime.js:26` | `.88+.12*Math.cos(t*12*Math.PI)` leaf sway | **migrated** to `FxMotion.breathing` (fifth M11 effect) |
 | `assets/loot-sparkle/src/loot-core.js:117` | `.75+.25*Math.cos(TAU*(...))` twinkle | remaining |
 | `assets/waterfall/src/waterfall-runtime.js:42` | `.88+.12*Math.cos(2*Math.PI*u*5)` shimmer | remaining |
 | `assets/magic-shield/src/shield-clock.js:37` | `(1-Math.cos(2*Math.PI*phase))/2` phase envelope | remaining (envelope, not breathing) |
@@ -314,8 +314,9 @@ Classification used here: a **pulse** repeats with a period and scales an emissi
 or alpha; **one-off math** covers rotation/transform cosines, polar placement, spiral/arc
 paths, noise fields and `(1-cos)/2` ramps that shape a single lifetime.
 
-Frost Aura, Healing Aura and Electric Aura are changed by M11 so far. Every other entry
-remains untouched and needs its own per-effect acceptance before migration.
+Frost Aura, Healing Aura, Electric Aura, Energy Projectile and Falling Leaves are changed by
+M11 so far. Every other entry remains untouched and needs its own per-effect acceptance
+before migration.
 
 ### 2.4 Gap analysis against the requested primitive set
 
@@ -412,7 +413,7 @@ anticipation are value curves, not time warps.
 | M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
 | M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
-| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura and Electric Aura migrated, see §2.3 and §6) | M09 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura, Electric Aura, Energy Projectile and Falling Leaves migrated, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
@@ -484,6 +485,52 @@ No slice may change existing effects or blueprints without its own approval and 
   uses a 1 s period over normalized time, so no cap applies.
 - Suites green: `test_electric_aura_core/loop/export/real_runtime/editor/blueprint.cjs`
   (38 tests) and `test_electric_aura_builder.py` (4 tests).
+
+### M11 acceptance: Energy Projectile (fourth effect)
+
+- `assets/energy-projectile/src/energy-core.js` loads `motion-core.js` as `FxMotion` alongside
+  its other shared cores. `coreSeedAlpha` samples
+  `FxMotion.breathing({periodSeconds:1, center:.95, amplitude:.05, phaseCycles:(rng(seed,0,73)+.5)%1})`;
+  the half-cycle offset turns the added cosine into the shipped `1-.05(1+cos)` attenuation (the
+  contract keeps `amplitude` non-negative). The reference seed `4109` still returns exactly `1`.
+  The orbit pulse samples
+  `FxMotion.breathing({periodSeconds:min(3600,1/orbitPulseHz), center:.65, amplitude:.35, phaseCycles:0})`;
+  `orbitPulseHz:0` keeps the shipped constant `1` without building a pulse object.
+- `motion-core.js` is part of the Energy Projectile developer handoff (`FILES`), the editor build
+  (`build_energy_editor.py`) and the CPU harness load order; the export suite asserts it ships in
+  the developer archive byte-for-byte.
+- Golden capture before/after (20 presets: defaults, orbitPulseHz 0/0.5/2/6/20, nine core/orbit
+  seeds including the int32 bounds and the reference seed, flightLoop with and without travel
+  speed, two emitters, 120-frame high quality, six-frame fast; every authored frame sampled plus
+  the duration endpoints): all event counts, primitive bounds, vertex bounds and plan arrays are
+  identical; the maximum numeric drift is 9.4e-16 (canonical phase folding inside `breathing`, not
+  a visible change); `orbitPulseHz:0` and the reference seed are bit-identical.
+- Documented tolerance: `periodSeconds` is capped at the primitive's 3600 s contract maximum,
+  reachable only below 1/3600 Hz; over the ≤2 s orbit lifetime that bounds the phase drift at
+  < 0.0006 cycles and the pulse error below 3e-6.
+- Suites green: `test_energy_core/export/editor/blueprint/real_runtime/pose_recovery.cjs`
+  (36 tests), `test_energy_builder.py` (4 tests) and `test_energy_acceptance_checks.py` (7 tests).
+
+### M11 acceptance: Falling Leaves (fifth effect)
+
+- `assets/falling-leaves/src/leaves-runtime.js` loads `motion-core.js` as `FxMotion` alongside
+  `leaves-core.js`. The leaf mask's wavy edge samples
+  `FxMotion.breathing({periodSeconds:1, center:.88, amplitude:.12, phaseCycles:0}).sample(6*t)`,
+  where `t` is the normalized position along the leaf. `breathing` returns
+  `center + amplitude*cos(TAU*phase)`, so sampling at `6*t` yields `.88 + .12*cos(12*PI*t)` for
+  every `t` modulo the period. The sampler is built once per module load, not per texel.
+- This entry shapes the procedural texture mask (a periodic spatial cosine), not a temporal
+  emission/glow pulse; `breathing` is a pure periodic sampler, so the same formula applies to
+  the texture coordinate.
+- `motion-core.js` is part of the Falling Leaves editor assembly (`build_leaves_editor.py`),
+  the developer handoff (`MODULES` in `leaves-export.js`) and the CPU harness load order; the
+  pixel oracle requires it in the developer archive.
+- Golden capture before/after: the four 64x64 premultiplied mask byte arrays are bit-identical
+  (SHA-256 `bd3177cf…` shape 0, `198e9146…` shape 1, `b477ba1c…` shape 2, `7ecc28e5…` shape 3).
+  The maximum per-sample width-factor drift is 6.7e-16 (period folding inside `breathing`),
+  which rounds away in the 8-bit mask.
+- Suites green: `test_leaves_asset_preflight/core/editor/export/real_runtime/spine_guard.cjs`
+  (76 tests), `test_leaves_builder.py` (4 tests) and `test_leaves_pixel_oracle.py` (4 tests).
 
 ## 7. Limits
 

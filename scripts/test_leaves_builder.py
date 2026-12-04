@@ -25,7 +25,7 @@ class LeavesBuilderTests(unittest.TestCase):
         self.write(self.template / 'sample/p.png', 'fake bytes')
         self.write(self.template / 'sample/q.png', 'second page')
         for name in self.vendors + ['src/curve-core.js', 'src/spacing-core.js', 'src/color-core.js',
-                                    'src/timeline-core.js', 'src/curve-editor.js', 'src/color-ui.js',
+                                    'src/motion-core.js', 'src/timeline-core.js', 'src/curve-editor.js', 'src/color-ui.js',
                                     'licenses/spine.txt', 'licenses/pixi.txt']:
             self.write(self.template / name, '// ' + name)
         for name in ['leaves-core.js', 'leaves-runtime.js', 'leaves-spine.js', 'leaves-export.js', 'leaves-editor.js']:
@@ -42,7 +42,7 @@ class LeavesBuilderTests(unittest.TestCase):
     def test_assembly_order_two_pages_and_single_pass(self):
         result = build(self.root)
         order = ['pixi-8.22.0.min.js', 'spine-pixi-v8-4.2.120.min.js', 'curve-core.js',
-                 'spacing-core.js', 'color-core.js', 'timeline-core.js', 'curve-editor.js',
+                 'spacing-core.js', 'color-core.js', 'motion-core.js', 'timeline-core.js', 'curve-editor.js',
                  'color-ui.js', 'leaves-core.js', 'leaves-runtime.js', 'leaves-spine.js', 'shield-export.js', 'leaves-export.js', 'leaves-editor.js']
         self.assertEqual(sorted(result.index(s) for s in order), [result.index(s) for s in order])
         self.assertIn('<\\/script> <!-- APP -->', result)

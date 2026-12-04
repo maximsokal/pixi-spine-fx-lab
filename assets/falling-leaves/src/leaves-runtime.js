@@ -1,11 +1,15 @@
 // EARTH-04 L02: native Pixi sprites, shared bounded pool and offline textures.
 (function(root,factory){
  'use strict';
- const api=Object.freeze(factory(root.FxLeaves||(typeof require==='function'?require('./leaves-core.js'):null)));
+ const api=Object.freeze(factory(root.FxLeaves||(typeof require==='function'?require('./leaves-core.js'):null),root.FxMotion||(typeof require==='function'?require('../../template/src/motion-core.js'):null)));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxLeavesRuntime=api;
-})(globalThis,function(Leaves){
+})(globalThis,function(Leaves,M){
  'use strict';
+ if(!M)throw Error('Falling Leaves motion dependency');
  const SIZE=64,DEG=Math.PI/180,ORDER=['background','foreground','gusts'];
+ // Shared breathing primitive instead of a local cosine: one cycle per unit of
+ // normalized leaf length, sampled at 6 cycles so the wavy edge keeps its shape.
+ const LEAF_SWAY=M.breathing({periodSeconds:1,center:.88,amplitude:.12,phaseCycles:0});
  const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  // Premultiplied RGBA: zero RGB outside the mask. Grayscale veins are
@@ -23,7 +27,7 @@
    const t=(y+.86)/1.72;if(t<=0||t>=1)return 0;
    const s=Math.sin(Math.PI*t);
    let half=[.68*s**.72,.77*s**.55,.53*s**.98][shape];
-   if(shape===1)half*=.88+.12*Math.cos(t*12*Math.PI);
+   if(shape===1)half*=LEAF_SWAY.sample(6*t).value;
    const mid=(shape-1)*.11*Math.sin(Math.PI*t);
    if(Math.abs(x-mid)>half)return 0;
    if(Math.abs(x-mid)<.024)return 133;

@@ -67,7 +67,7 @@
    return {backend,readFrame,destroy};
   }catch(e){try{destroy();}catch(cleanup){throw new AggregateError([e,cleanup],'EARTH-04 init and cleanup failed');}throw e;}
  }
- const MODULES=['curve-core.js','spacing-core.js','color-core.js','timeline-core.js','leaves-core.js','leaves-runtime.js','leaves-spine.js'];
+ const MODULES=['curve-core.js','spacing-core.js','color-core.js','motion-core.js','timeline-core.js','leaves-core.js','leaves-runtime.js','leaves-spine.js'];
  const VENDORS=['pixi-8.22.0.min.js','spine-pixi-v8-4.2.120.min.js'];
  function safePath(v){if(typeof v!=='string'||!v||v.length>240||v.includes('\\')||!v.split('/').every(p=>/^[A-Za-z0-9_.-]+$/.test(p)&&p!=='.'&&p!=='..'))fail('unsafe asset path '+v);return v;}
  async function bytes(v){if(v instanceof Uint8Array)return new Uint8Array(v);if(typeof v==='string')return enc(v);if(v&&typeof v.arrayBuffer==='function')return new Uint8Array(await v.arrayBuffer());fail('asset bytes');}

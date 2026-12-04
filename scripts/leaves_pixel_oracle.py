@@ -65,7 +65,7 @@ def developer(data, target, sources=None):
               (EFFECT, target, {'pixi': '8.22.0', 'spine': '4.2.120'}), 'developer identity/pins')
         required = {'index.html', 'example.js', 'Leaves.mjs', 'README.md', 'LICENSES.txt',
                     'vendor/pixi-8.22.0.min.js', 'vendor/spine-pixi-v8-4.2.120.min.js',
-                    *('src/' + n for n in ('curve-core.js', 'spacing-core.js', 'color-core.js', 'timeline-core.js',
+                    *('src/' + n for n in ('curve-core.js', 'spacing-core.js', 'color-core.js', 'motion-core.js', 'timeline-core.js',
                                            'leaves-core.js', 'leaves-runtime.js', 'leaves-spine.js'))}
         check(required <= names and all(z.read(n) for n in required), 'missing developer files')
         html = z.read('index.html').decode('utf-8')
