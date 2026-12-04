@@ -1,5 +1,9 @@
 # ELEC-01: Lightning Strike
 
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (25-check candidate report, 18 numerical witnesses, Vite developer builds, architecture gate). [Issue #37](https://github.com/maximsokal/pixi-spine-fx-lab/issues/37).
+
+Accept with `python scripts/test_lightning_strike_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_lightning_strike_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
+
 **Status:** specification only; no editor implementation. Issue [#37](https://github.com/maximsokal/pixi-spine-fx-lab/issues/37).
 
 Single branched high-energy bolt connecting editable start/end anchors with irregular main path, thinner branches, flicker and optional impact flash. 12-40 frame strike one-shot at 60 FPS; reference 512x512 logical px.
@@ -355,7 +359,7 @@ Single branched high-energy bolt connecting editable start/end anchors with irre
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Seeded polyline/ribbon tessellation with branch graph and controlled glow; flashes must not appear in an unrelated screen corner; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -372,8 +376,20 @@ Single branched high-energy bolt connecting editable start/end anchors with irre
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/lightning_strike_witnesses.cjs",
+      "scripts/test_lightning_strike_core.cjs",
+      "scripts/test_lightning_strike_layers.cjs",
+      "scripts/test_lightning_strike_pose.cjs",
+      "scripts/test_lightning_strike_runtime.cjs",
+      "scripts/test_lightning_strike_editor.cjs",
+      "scripts/test_lightning_strike_export.cjs",
+      "scripts/test_lightning_strike_developer.cjs",
+      "scripts/test_lightning_strike_browser.py",
+      "scripts/test_lightning_strike_release.py",
+      "scripts/test_lightning_strike_builder.py"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU visual phases, terminal transparency and all-off transparent PNG",
       "Every artist control and curve, independent layers, real Spine JSON/SKEL and missing anchors",
@@ -402,18 +418,32 @@ Single branched high-energy bolt connecting editable start/end anchors with irre
       "distribution": "settings.distribution",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Lightning_Strike_Lab.html standalone offline artist editor built by scripts/build_lightning_strike_editor.py",
+    "pngBake": "lightning-strike bake: isolated straight-rgba8 frame sequence at the actual preview backend",
+    "developerZip": "lightning-strike developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/lightning-strike/src/strike-anchors.js",
+      "assets/lightning-strike/src/strike-authoring.js",
+      "assets/lightning-strike/src/strike-bake.js",
+      "assets/lightning-strike/src/strike-core.js",
+      "assets/lightning-strike/src/strike-developer.js",
+      "assets/lightning-strike/src/strike-editor.js",
+      "assets/lightning-strike/src/strike-export.js",
+      "assets/lightning-strike/src/strike-runtime.js",
+      "assets/lightning-strike/src/strike-session.js",
+      "assets/lightning-strike/src/ui.html",
+      "scripts/build_lightning_strike_editor.py",
+      "scripts/lightning_strike_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 25 measured checks and 18 numerical witnesses per backend (12 parameters + 3 layer-isolation + terminal), fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Browser acceptance caught and fixed a placement bug (minSpacing==maxSpacing with jitter 0 made the distribution mode inert). Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
