@@ -325,7 +325,7 @@
       "issue": 28,
       "title": "Sandstorm",
       "priority": "P2",
-      "localEffectId": null,
+      "localEffectId": "fx.air.sandstorm",
       "coreIssues": [
         3,
         4,

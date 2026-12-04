@@ -803,6 +803,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.air.sandstorm",
+      "category": "air",
+      "path": "references/fx/air/sandstorm.md",
+      "keywords": [
+        "sandstorm",
+        "sand",
+        "dust storm",
+        "desert wind",
+        "песчаная буря"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        10,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }
