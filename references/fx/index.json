@@ -926,6 +926,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.ice.lightning-strike",
+      "category": "ice",
+      "path": "references/fx/ice/lightning-strike.md",
+      "keywords": [
+        "lightning strike",
+        "lightning bolt",
+        "thunder",
+        "удар молнии",
+        "гроза"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        10,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }

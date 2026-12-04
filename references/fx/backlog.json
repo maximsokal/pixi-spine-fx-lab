@@ -472,7 +472,7 @@
       "issue": 37,
       "title": "Lightning Strike",
       "priority": "P0",
-      "localEffectId": null,
+      "localEffectId": "fx.ice.lightning-strike",
       "coreIssues": [
         3,
         4,
