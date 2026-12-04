@@ -21,7 +21,7 @@ def build(root):
     notices = text(local(template, "licenses/pixi.txt")) + "\n" + text(local(template, "licenses/spine.txt"))
     vendor = "<script type=\"text/plain\" id=\"runtimeLicenses\">" + notices + "</script>\n" + "\n".join(tag(template, name) for name in manifest["browserScripts"])
     cores = [tag(template, "src/" + name) for name in (
-        "curve-core.js", "spacing-core.js", "color-core.js", "timeline-core.js", "curve-editor.js", "color-ui.js")]
+        "curve-core.js", "spacing-core.js", "color-core.js", "motion-core.js", "timeline-core.js", "curve-editor.js", "color-ui.js")]
     cores += [tag(source, name) for name in ("loot-core.js", "loot-runtime.js", "loot-spine.js", "loot-export.js", "loot-bake.js", "loot-export-browser.js")]
     sample = json.dumps(sample_data(template, manifest), separators=(",", ":")).replace("</", "<\\/")
     for marker, value in (("__SAMPLE_DATA__", sample), ("<!-- VENDOR -->", vendor), ("<!-- CORES -->", "\n".join(cores)),

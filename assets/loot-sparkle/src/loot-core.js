@@ -3,11 +3,12 @@
  'use strict';
  const api=Object.freeze(make(root.FxCurves||(typeof require==='function'?require('../../template/src/curve-core.js'):null),
   root.FxSpacing||(typeof require==='function'?require('../../template/src/spacing-core.js'):null),
-  root.FxColors||(typeof require==='function'?require('../../template/src/color-core.js'):null)));
+  root.FxColors||(typeof require==='function'?require('../../template/src/color-core.js'):null),
+  root.FxMotion||(typeof require==='function'?require('../../template/src/motion-core.js'):null)));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxLoot=api;
-})(globalThis,function(C,S,COL){
+})(globalThis,function(C,S,COL,M){
  'use strict';
- if(!C||!S||!COL)throw Error('GAME-12 requires curves/spacing/colors');
+ if(!C||!S||!COL||!M)throw Error('GAME-12 requires curves/spacing/colors/motion');
  const LAYERS=Object.freeze(['stars','sweep','halo']),TAU=2*Math.PI,DEG=Math.PI/180;
  const BUDGETS=Object.freeze(Object.fromEntries([['low',40,128],['balanced',160,512],['high',320,1024]].map(([k,stars,primitives])=>[k,Object.freeze({stars,primitives})])));
  const fail=m=>{throw RangeError('GAME-12 '+m);};
@@ -19,6 +20,13 @@
  function one(v,values,k){if(!values.includes(v))fail('invalid '+k);return v;}
  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h|0;}
  function rand(seed,i,salt){let x=seed^Math.imul(i+1,0x9e3779b1)^hash(salt);x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296;}
+ // Shared breathing primitive instead of a local cosine: twinkleHz sets the
+ // period and the seeded phase is the per-star offset. At 0 Hz the pulse is a
+ // constant, sampled once from a unit-period breath at the seeded phase.
+ function twinkleAt(age,hz,phase){
+  const breath=M.breathing({periodSeconds:hz?Math.min(3600,1/hz):1,center:.75,amplitude:.25,phaseCycles:phase});
+  return breath.sample(hz?age/60:0).value;
+ }
  function curve(key,domain,points,range=[0,1],unit='multiplier'){return C.normalize({schemaVersion:1,parameterKey:key,domain,inputUnit:domain==='particleAge'?'normalized-lifetime':domain==='pathPosition'?'normalized-path':'normalized-duration',valueUnit:unit,inputRange:[0,1],valueRange:range,defaultValue:points[0][1],clamp:'hold',monotonic:false,keys:points.map(([x,y],i)=>({id:'k'+i,x,y,mode:'linear'}))});}
  const anchor=type=>({type,name:''});
  function newEmitter(i=0){num(i,'index',0,100000,true);const layer=(enabled,k)=>({enabled,visible:true,x:0,y:0,rotation:0,scale:1,timeOffset:0,seed:31+k*97,alpha:1,blend:'normal',anchor:anchor('inherit')});return {id:'emitter'+(i+1),enabled:true,visible:true,x:256,y:256,rotation:0,scale:1,timeOffset:0,seed:(1033+i*137)|0,anchor:anchor('world'),layers:{stars:layer(true,0),sweep:layer(false,1),halo:layer(false,2)}};}
@@ -114,7 +122,7 @@
       const available=row.accepted.map(b=>({b,age:loop?mod(local-b.frame,period):local-b.frame})).filter(v=>v.age>=0&&v.age<c.lifetimeFrames).sort((a,b)=>a.age-b.age||a.b.index-b.b.index);
       for(const {b,age} of available){
        const u=age/c.lifetimeFrames,a=row.anchors[b.anchorIndex];
-       const twinkle=.75+.25*Math.cos(TAU*(c.twinkleHz*age/60+rand(seed,b.index,'phase')));
+       const twinkle=twinkleAt(age,c.twinkleHz,rand(seed,b.index,'phase'));
        const radius=c.sparkleSize*C.evaluate(c.sizeCurve,u)*twinkle*pose.scale,rgba=COL.sample(c.palette,u);rgba[3]*=l.alpha*C.evaluate(c.alphaCurve,u)*fade;
        if(radius<=0||rgba[3]<=0)continue;
        const pos=compose(pose,{x:a.x,y:a.y,rotation:0,scale:1}),angle=pose.rotation*DEG+TAU*rand(seed,b.index,'rotation'),points=[];

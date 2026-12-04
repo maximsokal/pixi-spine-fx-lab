@@ -10,7 +10,7 @@ const repo=path.resolve(__dirname,'..'),backend=process.argv[2]||'webgl2';
  try{
   const page=await browser.newPage({offline:true}),errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   await page.goto(pathToFileURL(path.join(repo,'scripts/fixtures/splash-runtime.html')).href);
-  for(const f of ['assets/template/vendor/pixi-8.22.0.min.js','assets/template/src/curve-core.js','assets/template/src/spacing-core.js','assets/template/src/color-core.js','assets/loot-sparkle/src/loot-core.js','assets/loot-sparkle/src/loot-runtime.js'])await page.addScriptTag({path:path.join(repo,f)});
+  for(const f of ['assets/template/vendor/pixi-8.22.0.min.js','assets/template/src/curve-core.js','assets/template/src/spacing-core.js','assets/template/src/color-core.js','assets/template/src/motion-core.js','assets/loot-sparkle/src/loot-core.js','assets/loot-sparkle/src/loot-runtime.js'])await page.addScriptTag({path:path.join(repo,f)});
   const r=await page.evaluate(async backend=>{
    const app=new PIXI.Application();await app.init({width:512,height:512,resolution:1,backgroundAlpha:0,autoStart:false,preference:backend==='webgpu'?'webgpu':'webgl',preferWebGLVersion:backend==='webgl1'?1:2});
    const actual=app.renderer.gl?(app.renderer.gl instanceof WebGL2RenderingContext?'webgl2':'webgl1'):'webgpu';

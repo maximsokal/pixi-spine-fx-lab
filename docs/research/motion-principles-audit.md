@@ -304,19 +304,21 @@ placement, spiral paths and noise fields are one-off math and are not listed):
 | `assets/energy-projectile/src/energy-core.js:18` | `coreSeedAlpha` cosine modulation | **migrated** to `FxMotion.breathing` (fourth M11 effect) |
 | `assets/energy-projectile/src/energy-core.js:111` | `.65+.35*Math.cos(TAU*c.orbitPulseHz*age)` orbit pulse | **migrated** to `FxMotion.breathing` (fourth M11 effect) |
 | `assets/falling-leaves/src/leaves-runtime.js:26` | `.88+.12*Math.cos(t*12*Math.PI)` leaf sway | **migrated** to `FxMotion.breathing` (fifth M11 effect) |
-| `assets/loot-sparkle/src/loot-core.js:117` | `.75+.25*Math.cos(TAU*(...))` twinkle | remaining |
-| `assets/waterfall/src/waterfall-runtime.js:42` | `.88+.12*Math.cos(2*Math.PI*u*5)` shimmer | remaining |
-| `assets/magic-shield/src/shield-clock.js:37` | `(1-Math.cos(2*Math.PI*phase))/2` phase envelope | remaining (envelope, not breathing) |
+| `assets/loot-sparkle/src/loot-core.js:117` | `.75+.25*Math.cos(TAU*(...))` twinkle | **migrated** to `FxMotion.breathing` (sixth M11 effect) |
+| `assets/waterfall/src/waterfall-runtime.js:42` | `.88+.12*Math.cos(2*Math.PI*u*5)` shimmer | **migrated** to `FxMotion.breathing` (seventh M11 effect) |
+| `assets/magic-shield/src/shield-clock.js:37` | `(1-Math.cos(2*Math.PI*phase))/2` phase envelope | intentionally not migrated: a single-phase `(1-cos)/2` envelope, not a periodic breathing pulse |
 | `assets/healing-aura/src/healing-core.js:61` | `(1-Math.cos(TAU*turns))/2` pulse layer | **migrated** to `FxMotion.breathing` (second M11 effect) |
-| `assets/poison-cloud/src/poison-core.js:114` | `(1-Math.cos(TAU*u))/2` diffusion ramp | one-off envelope; not a breathing pulse |
+| `assets/poison-cloud/src/poison-core.js:114` | `(1-Math.cos(TAU*u))/2` diffusion ramp | intentionally not migrated: a one-off lifetime ramp, not a breathing pulse |
 
 Classification used here: a **pulse** repeats with a period and scales an emission rate, glow
 or alpha; **one-off math** covers rotation/transform cosines, polar placement, spiral/arc
 paths, noise fields and `(1-cos)/2` ramps that shape a single lifetime.
 
-Frost Aura, Healing Aura, Electric Aura, Energy Projectile and Falling Leaves are changed by
-M11 so far. Every other entry remains untouched and needs its own per-effect acceptance
-before migration.
+Frost Aura, Healing Aura, Electric Aura, Energy Projectile, Falling Leaves, Loot Sparkle and
+Waterfall are migrated by M11. Magic Shield and Poison Cloud are intentionally not migrated:
+both use a one-off `(1-cos)/2` envelope that shapes a single phase or lifetime rather than a
+repeating pulse, so expressing them as `breathing` would change their meaning rather than share
+a primitive. Every other cosine entry is one-off math as classified above.
 
 ### 2.4 Gap analysis against the requested primitive set
 
@@ -413,7 +415,7 @@ anticipation are value curves, not time warps.
 | M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
 | M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
-| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura, Electric Aura, Energy Projectile and Falling Leaves migrated, see §2.3 and §6) | M09 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura, Electric Aura, Energy Projectile, Falling Leaves, Loot Sparkle and Waterfall migrated; Magic Shield and Poison Cloud intentionally not migrated, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
@@ -531,6 +533,57 @@ No slice may change existing effects or blueprints without its own approval and 
   which rounds away in the 8-bit mask.
 - Suites green: `test_leaves_asset_preflight/core/editor/export/real_runtime/spine_guard.cjs`
   (76 tests), `test_leaves_builder.py` (4 tests) and `test_leaves_pixel_oracle.py` (4 tests).
+
+### M11 acceptance: Loot Sparkle (sixth effect)
+
+- `assets/loot-sparkle/src/loot-core.js` loads `motion-core.js` as `FxMotion` alongside its
+  curves/spacing/colors cores. `twinkleAt(age, twinkleHz, phase)` samples
+  `FxMotion.breathing({periodSeconds: twinkleHz ? min(3600, 1/twinkleHz) : 1, center:.75,
+  amplitude:.25, phaseCycles: phase})` at `age/60` (or at `0` when `twinkleHz` is `0`, where the
+  shipped pulse is a constant). `breathing` returns `center + amplitude*cos(TAU*phase)`, so this
+  is exactly the shipped `.75 + .25*cos(TAU*(twinkleHz*age/60 + phase))`.
+- `motion-core.js` is part of the Loot developer handoff (`files` in `loot-export-browser.js`
+  and the editor export names), the editor build (`build_loot_editor.py`) and the CPU/browser
+  harness load orders.
+- Golden capture before/after (8 presets: defaults, idle 60, twinkleHz 0/1.2/7/15, a 120-frame
+  dense high-quality preset and a two-emitter preset; 8 times each, 3582 numeric fields): all
+  event counts, primitives, vertices, ids and colors are identical; the maximum numeric drift
+  is 5.7e-14 (period folding inside `breathing`, not a visible change).
+- Documented tolerance: `periodSeconds` is capped at the primitive's 3600 s contract maximum,
+  reachable only below 1/3600 Hz; over the ≤60 s effect that bounds the phase drift at
+  < 0.0167 cycles and the twinkle error below 0.018.
+- Suites green: `test_loot_core/bake_contract/bake_editor_contract/developer_contract/export_contract/parameter_matrix/runtime_contract/spine_contract.cjs`
+  (107 tests). Loot has no dedicated builder test; the builder was run to an external output
+  and the archive contains `motion-core.js` in its core load order.
+
+### M11 acceptance: Waterfall (seventh effect)
+
+- `assets/waterfall/src/waterfall-runtime.js` reads `FxMotion` from the shared globals and
+  fails fast when it is missing. The ribbon texture samples
+  `SHIMMER = FxMotion.breathing({periodSeconds:1, center:.88, amplitude:.12, phaseCycles:0})` at
+  `5*u`, where `u` is the normalized ribbon width; `breathing` returns
+  `.88 + .12*cos(TAU*wrap(5u))`, identical to the shipped `.88 + .12*cos(2*PI*u*5)` for every
+  `u`. The sampler is built once per module load, not per texel.
+- `motion-core.js` is part of the Waterfall editor build (`build_waterfall_editor.py`), the
+  developer export (`FxMotion.mjs`, imported by `Waterfall.mjs`) and the mesh harness load
+  order.
+- Golden capture before/after: the 256x32 ribbon texture RGBA bytes are bit-identical
+  (SHA-256 `b7e88fca…`); 0 of 32768 bytes changed.
+- Suites green: `test_waterfall_core.cjs` and `test_waterfall_alpha.cjs`.
+  `test_waterfall_export.cjs`/`test_waterfall_png_zip.cjs` require an extracted developer ZIP
+  produced by a browser run and were not run in this CPU-only slice. The checked-in
+  `assets/Waterfall_Lab.html` is a browser artifact and was not regenerated; it is already
+  stale relative to its sources independently of this change.
+
+### Intentionally not migrated
+
+- `assets/magic-shield/src/shield-clock.js:37` computes `(1-cos(2*PI*phase))/2`: a single
+  phase envelope, not a periodic pulse. `breathing` would need a half-cycle phase and a
+  center/amplitude split that obscures the envelope's meaning, and the envelope's endpoints
+  are the point (0 at phase 0, 1 at phase 0.5), not a repeating breath.
+- `assets/poison-cloud/src/poison-core.js:114` computes `(1-cos(TAU*u))/2` over a one-off
+  normalized lifetime. It is a diffusion ramp with no period, so there is no breathing
+  frequency to factor out.
 
 ## 7. Limits
 

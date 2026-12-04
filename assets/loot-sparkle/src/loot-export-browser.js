@@ -2,12 +2,13 @@
 (function(root){
  'use strict';
  const X=root.FxLootExport,enc=s=>new TextEncoder().encode(s);
- const files=['curve-core.js','spacing-core.js','color-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
+ const files=['curve-core.js','spacing-core.js','color-core.js','motion-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
  const demo=`import * as PIXI from 'pixi.js';
 import * as spine from '@esotericsoftware/spine-pixi-v8';
 import './curve-core.js';
 import './spacing-core.js';
 import './color-core.js';
+import './motion-core.js';
 import './timeline-core.js';
 import './loot-core.js';
 import './loot-runtime.js';

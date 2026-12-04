@@ -3,7 +3,7 @@ const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('no
 const L=require('../assets/loot-sparkle/src/loot-core.js'),X=require('../assets/loot-sparkle/src/loot-export.js');
 const src=fs.readFileSync(path.join(__dirname,'../assets/loot-sparkle/src/loot-export-browser.js'),'utf8');
 const scope={FxLootExport:X};new Function('globalThis','FxLoot','TextEncoder',src)(scope,L,TextEncoder);const D=scope.FxLootExportBrowser;
-const names=['curve-core.js','spacing-core.js','color-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
+const names=['curve-core.js','spacing-core.js','color-core.js','motion-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
 const bytes=(data,name)=>({name,size:data.length,arrayBuffer:async()=>Uint8Array.from(data).buffer});
 const fixture=()=>({target:'webgpu',settings:L.defaults(),source:{name:'skeleton.skel',skeleton:bytes([1,2,3]),atlas:bytes([4,5],'skeleton.atlas'),images:new Map([['skeleton.skel',bytes([6,7])],['../page.png',bytes([8,9])]])},options:{animation:'walk',skin:'default',speed:1,visible:true},assetInfo:{version:'4.2.22'},previewSeconds:.25,crop:{x:0,y:0,width:512,height:512},frameCount:40,sources:Object.fromEntries(names.map(n=>[n,'// '+n])),licenses:'runtime notices'});
 function zip(b){const v=new DataView(b.buffer,b.byteOffset,b.length),out=new Map();let at=0;

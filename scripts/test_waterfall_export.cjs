@@ -24,6 +24,7 @@ async function run(){
   ['FxPath.mjs','assets/template/src/path-core.js'],
   ['FxCurves.mjs','assets/template/src/curve-core.js'],
   ['FxColors.mjs','assets/template/src/color-core.js'],
+  ['FxMotion.mjs','assets/template/src/motion-core.js'],
   ['FxTimeline.mjs','assets/template/src/timeline-core.js']
  ]){
   const code=fs.readFileSync(path.join(base,file),'utf8');

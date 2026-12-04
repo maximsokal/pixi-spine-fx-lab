@@ -2,7 +2,11 @@
 // and pooled ParticleContainer detached drops / sparse soft foam.
 (function(root){
  'use strict';
- const DEG=Math.PI/180;
+ const DEG=Math.PI/180,M=root.FxMotion;
+ if(!M)throw TypeError('WATER-04 requires shared FxMotion');
+ // Shared breathing primitive instead of a local cosine: five shimmer cycles
+ // across the normalized ribbon width, one cycle per unit of sampled coordinate.
+ const SHIMMER=M.breathing({periodSeconds:1,center:.88,amplitude:.12,phaseCycles:0});
  function createWaterfall({PIXI,app,host,model=null,settings}){
   if(!PIXI||!app?.stage||!host||host.parent!==app.stage||
     host.x!==0||host.y!==0||host.rotation!==0||
@@ -39,7 +43,7 @@
    return createTexture(256,32,(u,v)=>{
     const color=root.FxColors.sample(c.palette,u);
     const feather=Math.min(1,Math.max(0,Math.min(v/.18,(1-v)/.18)));
-    const shimmer=.88+.12*Math.cos(2*Math.PI*u*5);
+    const shimmer=SHIMMER.sample(5*u).value;
     return color.slice(0,3).map((x,i)=>x*style[i]*shimmer)
       .concat([255*feather*color[3]]);
    });

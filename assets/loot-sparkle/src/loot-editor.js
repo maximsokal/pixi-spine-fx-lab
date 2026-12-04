@@ -218,7 +218,7 @@
   const snapshot=clone(cfg),retained=source?{...source,images:new Map(source.images)}:null,options=spineOptions(),info=assetInfo(),state=transport.state;
   pause();lock(true);
   try{
-   const names=['curve-core.js','spacing-core.js','color-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
+   const names=['curve-core.js','spacing-core.js','color-core.js','motion-core.js','timeline-core.js','loot-core.js','loot-runtime.js','loot-spine.js'];
    const r=await FxLootExportBrowser.developer({settings:snapshot,target,source:retained,options,assetInfo:info,previewSeconds:state.time,crop:c,frameCount:count,sources:Object.fromEntries(names.map(n=>[n,$(n).textContent])),licenses:$('runtimeLicenses').textContent});
    const u=URL.createObjectURL(new Blob([r.zip],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download='Loot_Sparkle_'+target+'.zip';try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(u),30000)}
    status('Exported '+target+' developer ZIP');

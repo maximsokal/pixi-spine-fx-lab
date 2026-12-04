@@ -112,7 +112,7 @@ const WaterfallExports=(()=>{
  'npm install && npm run dev; npm run build (Vite7.1.12).',
  'PixiJS8.22.0 and Spine Pixi 4.2.120 exact pins.',
  'FxWaterfall.mjs + Waterfall.mjs embed BYTE-IDENTICAL source modules.',
- 'FxCurves/FxSpacing/FxPath/FxColors/FxTimeline exact-core dependencies.',
+ 'FxCurves/FxSpacing/FxPath/FxColors/FxMotion/FxTimeline exact-core dependencies.',
  'Continuous 60-frame loop carries prior-cycle detached drops and base',
  'impact events. Optional separate 40-frame transparent-ending shutdown.',
  'Main translucent path ribbons, detached particles, sparse foam.',
@@ -152,11 +152,13 @@ const WaterfallExports=(()=>{
     text('fxPathCore')+'\nexport const FxPath=globalThis.FxPath;\n'},
    {name:'FxColors.mjs',data:"import './FxCurves.mjs';\n"+
     text('fxColorCore')+'\nexport const FxColors=globalThis.FxColors;\n'},
+   {name:'FxMotion.mjs',data:text('fxMotionCore')+
+    '\nexport const FxMotion=globalThis.FxMotion;\n'},
    {name:'FxTimeline.mjs',data:text('fxTimelineCore')+
     '\nexport const FxTimeline=globalThis.FxTimeline;\n'},
    {name:'FxWaterfall.mjs',data:"import './FxSpacing.mjs';\nimport './FxPath.mjs';\nimport './FxColors.mjs';\n"+
     text('fxWaterfallCore')+'\nexport const FxWaterfall=globalThis.FxWaterfall;\n'},
-   {name:'Waterfall.mjs',data:"import './FxWaterfall.mjs';\n"+
+   {name:'Waterfall.mjs',data:"import './FxWaterfall.mjs';\nimport './FxMotion.mjs';\n"+
     text('fxWaterfallRuntime')+
     '\nexport const FxWaterfall=globalThis.FxWaterfall;\n'+
     'export const createWaterfall=globalThis.FxWaterfallRuntime.createWaterfall;\n'},

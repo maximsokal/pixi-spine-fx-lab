@@ -17,6 +17,7 @@ const repo=path.resolve(__dirname,'..');
   for(const name of ['assets/template/vendor/pixi-8.22.0.min.js',
    'assets/template/src/curve-core.js','assets/template/src/spacing-core.js',
    'assets/template/src/path-core.js','assets/template/src/color-core.js',
+   'assets/template/src/motion-core.js',
    'assets/waterfall/src/waterfall-core.js',
    'assets/waterfall/src/waterfall-runtime.js'])
    await page.addScriptTag({path:path.join(repo,name)});
