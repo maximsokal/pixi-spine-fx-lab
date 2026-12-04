@@ -1,8 +1,8 @@
 # ICE-01: Freeze Spread
 
-**Status:** specification only; CPU static reference exists, no interactive editor. Issue [#34](https://github.com/maximsokal/pixi-spine-fx-lab/issues/34).
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (24-check candidate report, 16 numerical witnesses, Vite developer builds, architecture gate). [Issue #34](https://github.com/maximsokal/pixi-spine-fx-lab/issues/34).
 
-Frost crystallizes and crawls outward from a draggable origin across a bounded region or Spine silhouette. 40-frame one-shot at 60 FPS; reference 512x512 logical px.
+Accept with `python scripts/test_freeze_spread_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_freeze_spread_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
 
 ## Layers
 
@@ -359,7 +359,7 @@ The static silhouette CPU slice is documented in [freeze-spread-reference.md](fr
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Static silhouette CPU reference exists (freeze-mask/freeze-static); dynamic Spine alpha, GPU upload and branching/mist layers pending raster acceptance."
+    "strategy": "Static silhouette plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -376,8 +376,22 @@ The static silhouette CPU slice is documented in [freeze-spread-reference.md](fr
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/freeze_spread_witnesses.cjs",
+      "scripts/test_freeze_spread_core.cjs",
+      "scripts/test_freeze_spread_export.cjs",
+      "scripts/test_freeze_spread_developer.cjs",
+      "scripts/test_freeze_spread_editor.cjs",
+      "scripts/test_freeze_spread_browser.py",
+      "scripts/test_freeze_spread_release.py",
+      "scripts/test_freeze_spread_builder.py",
+      "scripts/test_freeze_mask.cjs",
+      "scripts/test_freeze_static.cjs",
+      "scripts/test_weighted_freeze.cjs",
+      "scripts/test_freeze_grid.cjs",
+      "scripts/bake_freeze_png.cjs"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU visual phases, terminal transparency and all-off transparent PNG",
       "Every artist control and curve, independent layers, real Spine JSON/SKEL alpha silhouette and missing anchors",
@@ -385,7 +399,7 @@ The static silhouette CPU slice is documented in [freeze-spread-reference.md](fr
     ]
   },
   "outOfScope": [
-    "No interactive editor yet; CPU static reference only (references/fx/ice/freeze-spread-reference.md)",
+    "No melt branch: the terminal frame is a held covered state (documented, not faked)",
     "No random fractal nuclei claim; roughness is a deterministic discrete delay field",
     "No measured physical GPU performance"
   ],
@@ -406,18 +420,32 @@ The static silhouette CPU slice is documented in [freeze-spread-reference.md](fr
       "neighborhood": "settings.neighborhood",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Freeze_Spread_Lab.html standalone offline artist editor built by scripts/build_freeze_spread_editor.py",
+    "pngBake": "freeze-spread bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "freeze-spread developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "CPU static reference exists in assets/freeze-spread/src (freeze-mask.js, freeze-static.js) documented in references/fx/ice/freeze-spread-reference.md; no interactive editor. Full implementation requires its own reviewed slice."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/freeze-spread/src/freeze-mask.js",
+      "assets/freeze-spread/src/freeze-spread-authoring.js",
+      "assets/freeze-spread/src/freeze-spread-core.js",
+      "assets/freeze-spread/src/freeze-spread-developer.js",
+      "assets/freeze-spread/src/freeze-spread-editor.js",
+      "assets/freeze-spread/src/freeze-spread-export-ui.js",
+      "assets/freeze-spread/src/freeze-spread-export.js",
+      "assets/freeze-spread/src/freeze-spread-runtime.js",
+      "assets/freeze-spread/src/freeze-static.js",
+      "assets/freeze-spread/src/ui.html",
+      "scripts/build_freeze_spread_editor.py",
+      "scripts/freeze_spread_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 24 measured checks and 16 numerical witnesses per backend, GPU readback vs CPU reference 0 mismatched pixels, fringe-free straight-alpha 40-frame export, both offline Vite developer builds. The terminal frame is a held covered state (the melt branch is unreachable as specified). Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
