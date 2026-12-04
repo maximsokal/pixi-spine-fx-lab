@@ -773,7 +773,7 @@
         "розліт крижаних уламків",
         "руйнування льоду"
       ],
-      "status": "specification-only",
+      "status": "reference-implementation",
       "dependsOnCoreIssues": [
         3,
         4,

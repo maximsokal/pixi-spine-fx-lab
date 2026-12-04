@@ -49,9 +49,9 @@ class BlueprintTests(unittest.TestCase):
         for request in ("Create ice shatter", "разрушение льда", "руйнування льоду"):
             result = bp.route(request, ROOT)
             self.assertEqual(result["effectId"], "fx.ice.ice-shatter")
-            self.assertEqual(result["implementationStatus"], "specification-only")
+            self.assertEqual(result["implementationStatus"], "reference-implementation")
         self.assertEqual(bp.route("ice shatter and frost dissolve", ROOT)["status"], "ambiguous")
-        self.assertFalse(self.blueprints["fx.ice.ice-shatter"]["tests"]["verified"])
+        self.assertTrue(self.blueprints["fx.ice.ice-shatter"]["tests"]["verified"])
 
     def test_routing_and_exact_contracts(self):
         cases = [

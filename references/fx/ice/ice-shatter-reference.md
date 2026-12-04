@@ -1,6 +1,6 @@
-# ICE-02 Ice Shatter — standalone implementation candidate
+# ICE-02 Ice Shatter — reference implementation
 
-Issue [#35](https://github.com/maximsokal/pixi-spine-fx-lab/issues/35). The offline editor and export candidate now exist. Real GPU/browser acceptance is pending. The sections below preserve the historical incremental evidence; the newest section supersedes earlier limitations.
+Issue [#35](https://github.com/maximsokal/pixi-spine-fx-lab/issues/35). Reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (38-check candidate report, 20 numerical witnesses, Vite developer builds, architecture gate). Build with `python scripts/build_ice_shatter_editor.py --output Ice_Shatter_Lab.html`; accept with `python scripts/test_ice_shatter_browser.py --html Ice_Shatter_Lab.html --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_ice_shatter_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass. The sections below preserve the historical incremental evidence; the newest section supersedes earlier limitations.
 
 `FxIceShatter.defaults()` returns the editable starter configuration. `compile(settings)` accepts exactly seed (signed int32), count (3–140), sizePx (3–45), speedPxPerSec (0–850), angularVelocityDegPerSec (0–720), gravityPxPerSec2 (0–1000), originX/Y (0–512), and staggerFrames (0–6). Count and stagger are integers. Each shard has a stable ID, a birth frame in [3,3+staggerFrames], velocity, initial rotation, signed angular velocity and three counterclockwise vertices centered on their centroid. The maximum vertex radius is sizePx/2. Indexed seed streams follow the existing Ground Impact pattern; motion and geometry controls do not consume a shared mutable random stream.
 
@@ -408,8 +408,21 @@ The registry and ICE-02 backlog link now route to this document. Schema v1 only 
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/ice_shatter_witnesses.cjs",
+      "scripts/test_ice_shatter_authoring.cjs",
+      "scripts/test_ice_shatter_core.cjs",
+      "scripts/test_ice_shatter_editor.cjs",
+      "scripts/test_ice_shatter_layers.cjs",
+      "scripts/test_ice_shatter_path_edit.cjs",
+      "scripts/test_ice_shatter_real_runtime.cjs",
+      "scripts/test_ice_shatter_runtime.cjs",
+      "scripts/test_ice_shatter_scene.cjs",
+      "scripts/test_ice_shatter_builder.py",
+      "scripts/test_ice_shatter_browser.py",
+      "scripts/test_ice_shatter_release.py"
+    ],
     "required": [
       "Numeric schedule and arc spacing; independent layers and anchor semantics",
       "Real backend GPU visual/readback, transparent/light/dark backgrounds and camera-invariant PNG",
@@ -435,9 +448,9 @@ The registry and ICE-02 backlog link now route to this document. Schema v1 only 
       "originY": "settings.originY",
       "staggerFrames": "settings.staggerFrames"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Ice_Shatter_Lab.html standalone offline artist editor built by scripts/build_ice_shatter_editor.py",
+    "pngBake": "FxIceShatterExport bake: isolated 512x512 straight-rgba8 40-frame sequence",
+    "developerZip": "FxIceShatterExport.developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Machine lifecycle gate remains specification-only until GPU acceptance; candidate source and actual config shape documented above."
   },
   "migration": {
@@ -446,9 +459,21 @@ The registry and ICE-02 backlog link now route to this document. Schema v1 only 
     "policy": "No implicit version migration"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Uncertified implementation candidate exists; v1 machine lifecycle does not represent candidates. See build and test commands in prose; do not claim certified exports."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/ice-shatter/src/shatter-core.js",
+      "assets/ice-shatter/src/shatter-scene.js",
+      "assets/ice-shatter/src/shatter-runtime.js",
+      "assets/ice-shatter/src/shatter-layers.js",
+      "assets/ice-shatter/src/shatter-authoring.js",
+      "assets/ice-shatter/src/shatter-path-edit.js",
+      "assets/ice-shatter/src/shatter-editor.js",
+      "assets/ice-shatter/src/shatter-export.js",
+      "assets/ice-shatter/src/ui.html",
+      "scripts/build_ice_shatter_editor.py",
+      "scripts/ice_shatter_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: all five blueprint phases measured, exact loop seam, fringe-free straight-alpha 40-frame export, 20 numerical witnesses (9 parameters, 5 layers, XY offset, fine-frequency mode, seam, extremes) and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass and physical-device performance are not claimed."
   }
 }
 ```
