@@ -183,4 +183,61 @@ Limitations: JSON and binary parsing are wired to the real parsers, but no real 
 
 Run `node --test scripts/test_compat_spine40.cjs` (from the repository root, after `npm install` in the profile).
 
+## Spine 4.1 isolated profile and adapter (#58)
 
+Implemented in this checkout:
+
+- `compatibility/profiles/spine-4.1/` is an isolated npm profile with `@pixi-spine/runtime-4.1@4.0.6`, `@pixi-spine/base@4.0.6` and `pixi.js@7.4.3` (the `@pixi/core ^7` peer). It maps to catalog pair `pixi7-spine4.1` (experimental). Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/spine-4.1-adapter.cjs` loads the 4.1 runtime only from the profile, detects the runtime family, gates JSON exports to the 4.1 family before parsing, parses JSON with the real `SkeletonJson`, parses binary `.skel` bytes with the real `SkeletonBinary` (family-gated from the length-prefixed header), summarizes skeleton data (bones, slots, skins, animations, events), and derives proof-registry scope/keys from the installed exact versions (`pixi7`, dependency pin `@pixi-spine/runtime-4.1@4.0.6+@pixi-spine/base@4.0.6+pixi.js@7.4.3+adapter@rev1`).
+- `scripts/fixtures/compatibility/spine-4.1-baseline.json`: synthetic 4.1-shaped JSON (declares 4.1.56; bones, slot, array-form skin with region attachment, event, rotate animation). It is a parser fixture, not an editor export. The runtime package exposes no exact version constant and accepts any 4.1.x header, so the patch is a family marker.
+- `scripts/test_compat_spine41.cjs`: 8 focused Node tests (7 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 4.1 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real 4.1 profile (`SkeletonJson.readSkeletonData`) | parsed: version 4.1.56, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the 4.1 adapter | rejected before parse, `ERR_SPINE41_EXPORT_VERSION`; the raw 4.1 parser only logs a version error and still parses the 4.2 sample with real attachment classes, so the adapter family gate - not the runtime - is the version protection |
+| Binary: 4.1 `.skel` header + truncated payload | reaches the real `SkeletonBinary` and fails closed (`RangeError`, DataView bounds); never a JSON fallback |
+| Binary: 4.2 `.skel` header through the 4.1 adapter | rejected from the header, `ERR_SPINE41_EXPORT_VERSION` |
+| Binary: truncated `.skel` header | rejected by the shared header guard, `ERR_SPINE_EXPORT_HEADER` |
+| Proof registry: 4.1 key under the 4.1 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Proof registry: 4.2 key under the 4.1 scope | `invalidated` |
+| Guard: `pixi7-spine4.1` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_SPINE41_NOT_INSTALLED`; it never falls back to the 4.2 baseline. Proven by temporarily renaming the profile's `node_modules`: 4 runtime tests NOT RUN, the header-guard/guard tests pass and the absent-profile test asserts the fail-closed errors; `node_modules` was restored afterwards. The RED header-guard, profile-status and guard tests still run without the profile.
+
+Limitations: JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN (only the family gate and fail-closed behavior are proven). Region attachments only (other attachment types are feature-gated). No renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
+
+Run `node --test scripts/test_compat_spine41.cjs` (from the repository root, after `npm install` in the profile).
+
+## Spine 4.3 isolated profile and adapter (#59)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/spine-4.3/` is an isolated npm profile with `@esotericsoftware/spine-pixi-v8@4.3.13` (the official 4.3 runtime) and `pixi.js@8.22.0` (its `^8.16.0` peer, the same exact Pixi pin as the baseline). It maps to catalog pair `pixi8-spine4.3` (experimental). There is **no** `@pixi-spine/runtime-4.3` package on npm; the manifest lists 4.3 under the official `spine-pixi-v7/v8` family, and v8 matches the baseline Pixi major. Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/spine-4.3-adapter.cjs` loads the 4.3 runtime only from the profile (ESM loaded through Node `require(esm)`, available since 22.12), detects the runtime family, gates JSON exports to the 4.3 family before parsing, parses JSON with the real `SkeletonJson`, parses binary `.skel` bytes with the real `SkeletonBinary` (family-gated from the length-prefixed header), summarizes skeleton data (bones, slots, skins, animations, events), and derives proof-registry scope/keys from the installed exact versions (`pixi8`, dependency pin `@esotericsoftware/spine-pixi-v8@4.3.13+pixi.js@8.22.0+adapter@rev1`).
+- `scripts/fixtures/compatibility/spine-4.3-baseline.json`: synthetic 4.3-shaped JSON (declares 4.3.13, the exact installed package version; bones, slot, array-form skin with region attachment, event, rotate animation). It is a parser fixture, not an editor export.
+- `scripts/test_compat_spine43.cjs`: 8 focused Node tests (7 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 4.3 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real 4.3 profile (`SkeletonJson.readSkeletonData`) | parsed: version 4.3.13, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the 4.3 adapter | rejected before parse, `ERR_SPINE43_EXPORT_VERSION` |
+| Negative (raw parser): 4.2 sample through the 4.3 `SkeletonJson` with real attachment classes | fails on 4.2-only path-constraint data (`Path constraint not found`); never silently parses. The official 4.3 loader does **not** validate the header itself, so the adapter family gate is the only version protection |
+| Binary: 4.3 `.skel` header + truncated payload | reaches the real `SkeletonBinary` and fails closed (`RangeError`, DataView bounds); never a JSON fallback |
+| Binary: 4.2 `.skel` header through the 4.3 adapter | rejected from the header, `ERR_SPINE43_EXPORT_VERSION` |
+| Binary: truncated `.skel` header | rejected by the shared header guard, `ERR_SPINE_EXPORT_HEADER` |
+| Proof registry: 4.3 key under the 4.3 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin reasons and no stale evidence (both scopes are Pixi 8, so no Pixi-runtime reason is expected) |
+| Proof registry: 4.2 key under the 4.3 scope | `invalidated` |
+| Guard: `pixi8-spine4.3` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_SPINE43_NOT_INSTALLED`; it never falls back to the 4.2 baseline. Proven by temporarily renaming the profile's `node_modules`: 4 runtime tests NOT RUN, the header-guard/guard tests pass and the absent-profile test asserts the fail-closed errors; `node_modules` was restored afterwards.
+
+Limitations: JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN (only the family gate and fail-closed behavior are proven). Region attachments only; 4.3 computes sequence UVs against a real atlas region during parsing, so the no-atlas stub loader skips that texture-dependent step and **sequence attachments are NOT RUN** (never claimed as passing). The official 4.3 `SkeletonJson` does not validate the export header itself; only the adapter family gate does. No renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
+
+Run `node --test scripts/test_compat_spine43.cjs` (from the repository root, after `npm install` in the profile).
