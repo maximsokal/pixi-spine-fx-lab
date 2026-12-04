@@ -1,0 +1,94 @@
+{
+  "skeleton": {
+    "hash": "synthetic-4.0-render",
+    "spine": "4.0.31",
+    "x": 0,
+    "y": 0,
+    "width": 200,
+    "height": 200,
+    "fps": 30
+  },
+  "bones": [
+    { "name": "root" },
+    { "name": "body", "parent": "root" },
+    { "name": "mesh", "parent": "root", "x": -80 },
+    { "name": "wing", "parent": "root", "x": 64, "y": 36 }
+  ],
+  "slots": [
+    { "name": "bodySlot", "bone": "body", "attachment": "body" },
+    { "name": "clipSlot", "bone": "body", "attachment": "clip" },
+    { "name": "meshSlot", "bone": "mesh", "attachment": "meshAttachment" },
+    { "name": "wingSlot", "bone": "wing", "attachment": "wing" },
+    { "name": "badgeSlot", "bone": "wing", "attachment": "badge" }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "bodySlot": {
+          "body": { "width": 64, "height": 64, "path": "body" }
+        },
+        "clipSlot": {
+          "clip": {
+            "type": "clipping",
+            "end": "meshSlot",
+            "vertexCount": 4,
+            "vertices": [-120, -80, -60, -80, -60, 80, -120, 80]
+          }
+        },
+        "meshSlot": {
+          "meshAttachment": {
+            "type": "mesh",
+            "path": "body",
+            "uvs": [0, 0, 1, 0, 0, 1, 1, 1],
+            "triangles": [0, 1, 2, 2, 1, 3],
+            "vertices": [
+              2, 0, -112, -32, 0.5, 2, -32, -32, 0.5,
+              2, 0, -48, -32, 0.5, 2, 32, -32, 0.5,
+              2, 0, -112, 32, 0.5, 2, -32, 32, 0.5,
+              2, 0, -48, 32, 0.5, 2, 32, 32, 0.5
+            ],
+            "width": 64,
+            "height": 64
+          }
+        },
+        "wingSlot": {
+          "wing": { "width": 32, "height": 32, "path": "wing", "x": -8 }
+        },
+        "badgeSlot": {
+          "badge": { "width": 16, "height": 16, "path": "badge", "x": 24 }
+        }
+      }
+    },
+    {
+      "name": "alt",
+      "attachments": {
+        "badgeSlot": {
+          "badge": { "width": 16, "height": 16, "path": "badgeAlt", "x": 24 }
+        }
+      }
+    }
+  ],
+  "events": {
+    "ping": { "int": 1, "float": 2.5, "string": "hi" }
+  },
+  "animations": {
+    "idle": {
+      "bones": {
+        "mesh": {
+          "rotate": [
+            { "time": 0, "value": 0 },
+            { "time": 1, "value": 14 }
+          ]
+        },
+        "wing": {
+          "translate": [
+            { "time": 0, "x": 0, "y": 0 },
+            { "time": 0.5, "x": 6, "y": -4 },
+            { "time": 1, "x": 0, "y": 0 }
+          ]
+        }
+      }
+    }
+  }
+}

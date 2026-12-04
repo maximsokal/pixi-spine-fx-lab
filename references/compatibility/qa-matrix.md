@@ -207,6 +207,166 @@ VC mapping for this pilot: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, 
 
 Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine38_render.py` (after `npm install` in the profile).
 
+## Renderer acceptance: pixi7-spine3.7
+
+Renderer-level acceptance for the `pixi7-spine3.7` pair, reusing the 3.8 pilot harness shape. It does not change the pair status (`experimental`, `usable: false`) and certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository):
+
+- `scripts/fixtures/compatibility/spine-3.7-render/generate.py` → `page-a.png`, `page-b.png` (64×64 RGBA, premultiplied, Pillow from the project venv)
+- `scripts/fixtures/compatibility/spine-3.7-render/skeleton.json`, `atlas.atlas`, `harness.html`
+- `scripts/validate_spine37_render_fixture.cjs` (structural check of the fixture)
+- `scripts/test_compat_pixi7_spine37_render.py` (Chrome/Playwright runner)
+
+Fixture: synthetic 3.7 JSON declaring `3.7.18`, written in the 3.7 dialect (object-map `skins`, `angle` rotate keyframes), with 4 bones, 5 slots, skins `default` and `alt`, a weighted mesh attachment (2 bones per vertex, 4 vertices, 6 triangles), a clipping attachment ending at `meshSlot`, region attachments, an event and an `idle` animation; plus the two-page `pma: true` atlas (`format: RGBA8888`) where `body` is on page A and `wing`/`badge`/`badgeAlt` on page B. It is loaded by the real 3.7 `SkeletonJson` and `TextureAtlas`; it is **not** a Spine Editor export. The Node validator confirms both pages, both skins, mesh type 2 with 12 bone entries, clipping type 6 ending at `meshSlot`, and the `idle` animation.
+
+Harness: one Pixi `Application` (`autoStart: false`, transparent, `premultipliedAlpha: true`); `pixi.min.js`, `base.js` and `runtime-3.7.js` copied from the isolated profile into a temp run dir; atlas pages embedded as data URLs (file:// images taint WebGL); `Date`, `performance.now` and `requestAnimationFrame` frozen; seeded micro-jitter; exactly one `spine.update(1/60)` per step; raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 7.4.3 | `dist/pixi.min.js` | `712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6` | 456150 |
+| `@pixi-spine/base` | 4.0.6 | `dist/base.js` | `0acf73998aabb8b287084dfd1072df7122702f6202a287d615d556844e0e8624` | 34184 |
+| `@pixi-spine/runtime-3.7` | 4.0.6 | `dist/runtime-3.7.js` | `1999c77363d6d819be7e3eeb83fc3078655ca01624bc8963e66e468663c34f81` | 91528 |
+
+Source export: the synthetic fixture declares `3.7.18` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software (`SEE SPINE-LICENSE` in the runtime package) and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Checklist item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real 3.7 runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline. The 3.7 package ships no `SkeletonBinary`, so binary is feature-gated NOT RUN |
+| Correct parser | PASS | real 3.7 `SkeletonJson`: 5 `default` / 5 `alt` skin entries, mesh type 2, clipping type 6, animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → Pixi `alphaMode: 2`; multipage regions resolve to their pages |
+| Binary rejection | NOT RUN (feature-gated) | 3.7 has no `SkeletonBinary` (the adapter reports `ERR_SPINE37_BINARY_UNAVAILABLE`); nothing is claimed |
+| Independent animation state/time | PASS | frozen clock; 820 `spine.update` calls for 40 frames (1 per step); 0 updates during a 300 ms idle window |
+| Geometry | PASS | weighted mesh 12 bone entries / 24 vertices / 6 triangles; 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 3.7.18 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; WebGL1 not exercised; Pixi 7 has no WebGPU renderer |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3683 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs (Pixi pointer handling); `app.ticker` and `Ticker.shared` are not started; 820/820 updates; idle delta 0 |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; edge samples e.g. `[50,182,149,211]`, `[35,131,107,152]` |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (no 3.7 binary parser), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: the existing compat suite stays green except the pre-existing Windows `EPERM` symlink case in `test_compatibility_integrity.cjs` (environment privilege, unrelated).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine37_render.py` (after `npm install` in the profile).
+
+## Renderer acceptance: pixi7-spine4.0
+
+Renderer-level acceptance for the `pixi7-spine4.0` pair, reusing the 3.8 pilot harness shape. It does not change the pair status (`experimental`, `usable: false`) and certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository):
+
+- `scripts/fixtures/compatibility/spine-4.0-render/generate.py` → `page-a.png`, `page-b.png` (64×64 RGBA, premultiplied, Pillow from the project venv)
+- `scripts/fixtures/compatibility/spine-4.0-render/skeleton.json`, `atlas.atlas`, `harness.html`
+- `scripts/validate_spine40_render_fixture.cjs` (structural check of the fixture)
+- `scripts/test_compat_pixi7_spine40_render.py` (Chrome/Playwright runner)
+
+Fixture: synthetic 4.0 JSON declaring `4.0.31`, written in the 4.0 dialect (array-form `skins`, `value` rotate keyframes), with the same 4 bones, 5 slots, two skins, weighted mesh, clipping attachment ending at `meshSlot`, region attachments, event and `idle` animation; plus the two-page `pma: true` atlas. It is loaded by the real 4.0 `SkeletonJson` and `TextureAtlas`; it is **not** a Spine Editor export. The Node validator confirms both pages, both skins, mesh type 2 with 12 bone entries, clipping type 6 ending at `meshSlot`, and the `idle` animation.
+
+Harness: one Pixi `Application` (`autoStart: false`, transparent, `premultipliedAlpha: true`); `pixi.min.js`, `base.js` and `runtime-4.0.js` copied from the isolated profile into a temp run dir; atlas pages embedded as data URLs; `Date`, `performance.now` and `requestAnimationFrame` frozen; seeded micro-jitter; exactly one `spine.update(1/60)` per step; raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 7.4.3 | `dist/pixi.min.js` | `712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6` | 456150 |
+| `@pixi-spine/base` | 4.0.6 | `dist/base.js` | `0acf73998aabb8b287084dfd1072df7122702f6202a287d615d556844e0e8624` | 34184 |
+| `@pixi-spine/runtime-4.0` | 4.0.6 | `dist/runtime-4.0.js` | `8a0ae4b93a0778120b9b7d6c677560ff6b16f158d07f8d820728b51d4ab7b82e` | 121600 |
+
+Source export: the synthetic fixture declares `4.0.31` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software (`SEE SPINE-LICENSE` in the runtime package) and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Checklist item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real 4.0 runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | real 4.0 `SkeletonJson`: 5 `default` / 5 `alt` skin entries, mesh type 2, clipping type 6, animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → Pixi `alphaMode: 2`; multipage regions resolve to their pages |
+| Binary rejection | PASS (header gate only) | adapter test: 4.0 header reaches the real `SkeletonBinary` and fails closed; 4.2 header rejected. Binary success is NOT RUN (no real `.skel`) |
+| Independent animation state/time | PASS | frozen clock; 820 `spine.update` calls for 40 frames (1 per step); 0 updates during a 300 ms idle window |
+| Geometry | PASS | weighted mesh 12 bone entries / 24 vertices / 6 triangles; 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.0.31 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; WebGL1 not exercised; Pixi 7 has no WebGPU renderer |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3683 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs (Pixi pointer handling); `app.ticker` and `Ticker.shared` are not started; 820/820 updates; idle delta 0 |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; edge samples e.g. `[50,182,149,211]`, `[35,131,107,152]` |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: the existing compat suite stays green except the pre-existing Windows `EPERM` symlink case in `test_compatibility_integrity.cjs` (environment privilege, unrelated).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine40_render.py` (after `npm install` in the profile).
+
+## Renderer acceptance: pixi7-spine4.1
+
+Renderer-level acceptance for the `pixi7-spine4.1` pair, reusing the 3.8 pilot harness shape. It does not change the pair status (`experimental`, `usable: false`) and certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository):
+
+- `scripts/fixtures/compatibility/spine-4.1-render/generate.py` → `page-a.png`, `page-b.png` (64×64 RGBA, premultiplied, Pillow from the project venv)
+- `scripts/fixtures/compatibility/spine-4.1-render/skeleton.json`, `atlas.atlas`, `harness.html`
+- `scripts/validate_spine41_render_fixture.cjs` (structural check of the fixture)
+- `scripts/test_compat_pixi7_spine41_render.py` (Chrome/Playwright runner)
+
+Fixture: synthetic 4.1 JSON declaring `4.1.56`, written in the 4.1 dialect (array-form `skins`, `value` rotate keyframes), with the same 4 bones, 5 slots, two skins, weighted mesh, clipping attachment ending at `meshSlot`, region attachments, event and `idle` animation; plus the two-page `pma: true` atlas. It is loaded by the real 4.1 `SkeletonJson` and `TextureAtlas`; it is **not** a Spine Editor export. The Node validator confirms both pages, both skins, mesh type 2 with 12 bone entries, clipping type 6 ending at `meshSlot`, and the `idle` animation. The 4.1 runtime accepts both `4.0` and `4.1` headers, so the adapter family gate (not the runtime) remains the version protection; the fixture declares the exact 4.1 family.
+
+Harness: one Pixi `Application` (`autoStart: false`, transparent, `premultipliedAlpha: true`); `pixi.min.js`, `base.js` and `runtime-4.1.js` copied from the isolated profile into a temp run dir; atlas pages embedded as data URLs; `Date`, `performance.now` and `requestAnimationFrame` frozen; seeded micro-jitter; exactly one `spine.update(1/60)` per step; raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 7.4.3 | `dist/pixi.min.js` | `712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6` | 456150 |
+| `@pixi-spine/base` | 4.0.6 | `dist/base.js` | `0acf73998aabb8b287084dfd1072df7122702f6202a287d615d556844e0e8624` | 34184 |
+| `@pixi-spine/runtime-4.1` | 4.0.6 | `dist/runtime-4.1.js` | `c61e0435dd3441b62a9e7b2ff8ca3ae7ae2a3c2ba2dc91a914fcedd44a29bfe2` | 127929 |
+
+Source export: the synthetic fixture declares `4.1.56` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software (`SEE SPINE-LICENSE` in the runtime package) and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Checklist item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real 4.1 runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | real 4.1 `SkeletonJson`: 5 `default` / 5 `alt` skin entries, mesh type 2, clipping type 6, animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → Pixi `alphaMode: 2`; multipage regions resolve to their pages |
+| Binary rejection | PASS (header gate only) | adapter test: 4.1 header reaches the real `SkeletonBinary` and fails closed; 4.2 header rejected. Binary success is NOT RUN (no real `.skel`) |
+| Independent animation state/time | PASS | frozen clock; 820 `spine.update` calls for 40 frames (1 per step); 0 updates during a 300 ms idle window |
+| Geometry | PASS | weighted mesh 12 bone entries / 24 vertices / 6 triangles; 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.1.56 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; WebGL1 not exercised; Pixi 7 has no WebGPU renderer |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3683 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs (Pixi pointer handling); `app.ticker` and `Ticker.shared` are not started; 820/820 updates; idle delta 0 |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; edge samples e.g. `[50,182,149,211]`, `[35,131,107,152]` |
+| Sequence attachments (4.1 feature) | NOT RUN (feature-gated) | not exercised by this fixture; no sequence region is declared |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: the existing compat suite stays green except the pre-existing Windows `EPERM` symlink case in `test_compatibility_integrity.cjs` (environment privilege, unrelated).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine41_render.py` (after `npm install` in the profile).
+
 ## Spine 4.0 isolated profile and adapter (#57)
 
 Implemented in this checkout:
