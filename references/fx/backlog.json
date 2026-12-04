@@ -357,7 +357,7 @@
       "issue": 30,
       "title": "Rock Fracture",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.earth.rock-fracture",
       "coreIssues": [
         3,
         4,

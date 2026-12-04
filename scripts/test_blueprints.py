@@ -21,7 +21,7 @@ class BlueprintTests(unittest.TestCase):
     def test_registry_is_small_and_complete(self):
         self.assertEqual(self.catalog["blueprintSchemaVersion"], 1)
         self.assertEqual(set(self.catalog["categories"]), {"fire", "ice", "game", "water", "air", "earth"})
-        self.assertEqual(len(self.blueprints), 37)
+        self.assertEqual(len(self.blueprints), 38)
         self.assertEqual(set(self.blueprints), {
             "fx.fire.burn-transition", "fx.fire.torch-flame",
             "fx.fire.fire-explosion", "fx.fire.fireball-projectile",
@@ -29,9 +29,9 @@ class BlueprintTests(unittest.TestCase):
             "fx.fire.smoke-plume",
             "fx.fire.heat-haze",
             "fx.water.water-splash", "fx.water.rainfall", "fx.water.water-ripples", "fx.water.waterfall", "fx.water.rising-bubbles", "fx.water.steam-jet", "fx.air.wind-gust",
-            "fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal", "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves", "fx.ice.ice-shatter", "fx.earth.ground-impact", "fx.air.sandstorm"})
-        self.assertEqual(len({row["path"] for row in self.catalog["entries"]}), 37)
-        self.assertEqual(len({row["effectId"] for row in self.catalog["entries"]}), 37)
+            "fx.ice.frost-dissolve", "fx.game.hit-flash", "fx.air.snowfall", "fx.air.blizzard", "fx.air.rolling-fog", "fx.game.loot-sparkle", "fx.game.shockwave", "fx.game.magic-portal", "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash", "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve", "fx.earth.falling-leaves", "fx.ice.ice-shatter", "fx.earth.ground-impact", "fx.air.sandstorm", "fx.earth.rock-fracture"})
+        self.assertEqual(len({row["path"] for row in self.catalog["entries"]}), 38)
+        self.assertEqual(len({row["effectId"] for row in self.catalog["entries"]}), 38)
         expected = {"fire":[3,4,5,6,7], "ice":[3,6,7], "game":[3,7], "water":[3,4,10,5,6,7], "air":[3,4,10,5,6,7], "earth":[3,4,5,6,7]}
         for row in self.catalog["entries"]:
             if row["effectId"] in ("fx.fire.fireball-projectile", "fx.game.teleport-dash", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile", "fx.ice.electric-aura", "fx.ice.chain-lightning", "fx.game.dissolve"):
