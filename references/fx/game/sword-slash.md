@@ -1,6 +1,8 @@
 # GAME-03 — Sword Slash
 
-**Status:** implementation candidate (acceptance pending); machine-readable status stays `specification-only` under the v1 evidence gate. Issue #42.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (95-check candidate report, 82 numerical witnesses, Vite developer builds, architecture gate). [Issue #42](https://github.com/maximsokal/pixi-spine-fx-lab/issues/42).
+
+Accept with `python scripts/test_sword_slash_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_sword_slash_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build from repository root: `python scripts/build_sword_slash_editor.py --output /tmp/SwordSlash_Lab.html` (output outside repository). Existing implementation lives in `assets/sword-slash/src/` and includes authoring, PNG ZIP and both developer targets. Do not rebuild the effect from scratch. Default 40 frames at 60 FPS; frame 0 and 39 transparent, main and edge visible mid-sweep. Residual glow and sparks default off; turn either on to evaluate that layer. Base width controls multiply the authored width curve; displayed effective widths need not equal the base values.
 
@@ -1012,8 +1014,22 @@ Run `node --test scripts/test_sword_slash_*.cjs` and `python scripts/test_sword_
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/sword_slash_witnesses.cjs",
+      "scripts/test_sword_slash_authoring.cjs",
+      "scripts/test_sword_slash_blueprint.cjs",
+      "scripts/test_sword_slash_core.cjs",
+      "scripts/test_sword_slash_developer.cjs",
+      "scripts/test_sword_slash_editor.cjs",
+      "scripts/test_sword_slash_export.cjs",
+      "scripts/test_sword_slash_export_guard.cjs",
+      "scripts/test_sword_slash_real_runtime.cjs",
+      "scripts/test_sword_slash_builder.py",
+      "scripts/test_sword_slash_acceptance_checks.py",
+      "scripts/test_sword_slash_browser.py",
+      "scripts/test_sword_slash_release.py"
+    ],
     "required": [
       "Actual browser WebGL1/2 and WebGPU or explicit unavailable result; phase, layer, backgrounds, crop, transparent pixels",
       "Real editor controls, independent endpoints, Spine assets and recorded trajectory",
@@ -1101,9 +1117,9 @@ Run `node --test scripts/test_sword_slash_*.cjs` and `python scripts/test_sword_
       "trajectory.residual": "settings.trajectory.residual",
       "teleportThreshold": "settings.teleportThreshold"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Sword_Slash_Lab.html standalone offline artist editor built by scripts/build_sword_slash_editor.py",
+    "pngBake": "sword-slash bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "sword-slash developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source exists; v1 lifecycle gate forbids claiming accepted exports until evidence passes."
   },
   "migration": {
@@ -1111,9 +1127,23 @@ Run `node --test scripts/test_sword_slash_*.cjs` and `python scripts/test_sword_
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "S01–S04 candidate implemented. Build and test commands above; do not recreate. Pending real acceptance."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/sword-slash/src/sword-slash-anchors.js",
+      "assets/sword-slash/src/sword-slash-authoring.js",
+      "assets/sword-slash/src/sword-slash-bake.js",
+      "assets/sword-slash/src/sword-slash-core.js",
+      "assets/sword-slash/src/sword-slash-developer.js",
+      "assets/sword-slash/src/sword-slash-editor.js",
+      "assets/sword-slash/src/sword-slash-export.js",
+      "assets/sword-slash/src/sword-slash-history.js",
+      "assets/sword-slash/src/sword-slash-pose.js",
+      "assets/sword-slash/src/sword-slash-runtime.js",
+      "assets/sword-slash/src/ui.html",
+      "scripts/build_sword_slash_editor.py",
+      "scripts/sword_slash_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 95 measured checks and 82 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
