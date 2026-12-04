@@ -5,7 +5,7 @@ function run(read,A,test){
  const doc={createElement:()=>({style:{},getContext:()=>null}),createElementNS:()=>({style:{}})},win={};
  const P=new Function('navigator','document','window','self',read(vendor+'pixi-8.22.0.min.js')+'\nreturn PIXI;')({userAgent:'Chromium',platform:'Linux'},doc,win,win);win.PIXI=P;
  const Sp=new Function('PIXI','window','self','require',read(vendor+'spine-pixi-v8-4.2.120.min.js')+'\nreturn spine;')(P,win,win,n=>{if(n==='pixi.js')return P;throw Error(n);});
- const mods={};for(const path of [...['curve','spacing','path','color'].map(n=>shared+n+'-core.js'),...['core','anchors','runtime'].map(n=>fx+'aura-'+n+'.js')]){
+ const mods={};for(const path of [...['curve','spacing','path','color','motion'].map(n=>shared+n+'-core.js'),...['core','anchors','runtime'].map(n=>fx+'aura-'+n+'.js')]){
   const m={exports:{}};new Function('module','require',read(path))(m,n=>{const k=n.split('/').at(-1);if(!Object.hasOwn(mods,k))throw Error(n);return mods[k];});mods[path.split('/').at(-1)]=m.exports;
  }
  const H=mods['aura-core.js'],An=mods['aura-anchors.js'],R=mods['aura-runtime.js'];

@@ -4,7 +4,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxAuraDeveloper=api;
 })(globalThis,function(){
  'use strict';
- const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','shockwave-spine.js','aura-core.js','aura-anchors.js','aura-pose.js','aura-runtime.js','aura-authoring.js','shield-export.js','aura-export.js','aura-bake.js']);
+ const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','motion-core.js','shockwave-spine.js','aura-core.js','aura-anchors.js','aura-pose.js','aura-runtime.js','aura-authoring.js','shield-export.js','aura-export.js','aura-bake.js']);
  const VENDORS=Object.freeze(['pixi-8.22.0.min.js','spine-pixi-v8-4.2.120.min.js']);
  const MiB=1048576,enc=s=>new TextEncoder().encode(s),copy=v=>JSON.parse(JSON.stringify(v)),fail=m=>{throw Error('Electric Aura developer: '+m);};
  // Same controller in the Vite and zero-install local HTTP examples.

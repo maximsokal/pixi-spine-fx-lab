@@ -299,8 +299,8 @@ placement, spiral paths and noise fields are one-off math and are not listed):
 | Location | Duplicated pulse | M11 state |
 |---|---|---|
 | `assets/frost-aura/src/frost-core.js` (`timetable`) | `rate=base*(1+.5*Math.cos(TAU*c.pulseRate*t))` fleck/vapor emission rate | **migrated** to `FxMotion.breathing` (first M11 effect) |
-| `assets/electric-aura/src/aura-core.js:30` | `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse over normalized time | remaining |
-| `assets/electric-aura/src/aura-core.js:67` | `(1+.65*Math.cos(TAU*c.pulseRate*t))` emission-rate pulse | remaining |
+| `assets/electric-aura/src/aura-core.js:30` | `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse over normalized time | **migrated** to `FxMotion.breathing` (third M11 effect) |
+| `assets/electric-aura/src/aura-core.js:67` | `(1+.65*Math.cos(TAU*c.pulseRate*t))` emission-rate pulse | **migrated** to `FxMotion.breathing` (third M11 effect) |
 | `assets/energy-projectile/src/energy-core.js:18` | `coreSeedAlpha` cosine modulation | remaining |
 | `assets/energy-projectile/src/energy-core.js:111` | `.65+.35*Math.cos(TAU*c.orbitPulseHz*age)` orbit pulse | remaining |
 | `assets/falling-leaves/src/leaves-runtime.js:26` | `.88+.12*Math.cos(t*12*Math.PI)` leaf sway | remaining |
@@ -314,8 +314,8 @@ Classification used here: a **pulse** repeats with a period and scales an emissi
 or alpha; **one-off math** covers rotation/transform cosines, polar placement, spiral/arc
 paths, noise fields and `(1-cos)/2` ramps that shape a single lifetime.
 
-Frost Aura and Healing Aura are changed by M11 so far. Every other entry remains untouched
-and needs its own per-effect acceptance before migration.
+Frost Aura, Healing Aura and Electric Aura are changed by M11 so far. Every other entry
+remains untouched and needs its own per-effect acceptance before migration.
 
 ### 2.4 Gap analysis against the requested primitive set
 
@@ -412,7 +412,7 @@ anticipation are value curves, not time warps.
 | M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
 | M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
-| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (started: Frost Aura and Healing Aura, see §2.3 and §6) | M09 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura and Electric Aura migrated, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
@@ -460,6 +460,30 @@ No slice may change existing effects or blueprints without its own approval and 
   folding inside `breathing`, not a visible change).
 - Suites green: `test_healing_authoring/bake/core/developer/editor/export/export_ui/real_runtime/runtime.cjs`
   (47 tests) and `test_healing_builder.py`.
+
+### M11 acceptance: Electric Aura (third effect)
+
+- `assets/electric-aura/src/aura-core.js` loads `motion-core.js` as `FxMotion` alongside its
+  other shared cores. `haloVariation` samples
+  `FxMotion.breathing({periodSeconds:1, center:1-a/2, amplitude:a/2, phaseCycles:(phase/TAU+.5)%1})`
+  per seeded halo; the half-cycle offset turns the added cosine into the shipped
+  `1-a(.5+.5*cos)` attenuation (the contract keeps `amplitude` non-negative). The default seed
+  `4109` still returns exactly `1`. The timetable samples
+  `FxMotion.breathing({periodSeconds:min(3600,1/pulseRate), center:1, amplitude:.65, phaseCycles:0})`;
+  `pulseRate:0` still returns no arc events (early return), and sparks never carried the pulse.
+- `motion-core.js` is part of the Electric Aura developer handoff (`FILES`) and the CPU
+  harness load order; the export suite asserts it ships in the developer archive.
+- Golden capture before/after (19 presets: pulseRate 0/0.5/2/5/15, eight halo seeds including
+  the int32 bounds, no-arcs, oneShot 90, 360-frame long, interval source, high-quality jitter;
+  60 times each = 1140 samples and 1749 events): all event counts, primitive bounds, vertex
+  bounds and perimeter lengths are identical; the maximum event-time drift is 1.2e-14 s, the
+  maximum sampled alpha drift 6.8e-12, halo alpha 1.7e-16 and vertex position drift exactly 0
+  (canonical phase folding inside `breathing`, not a visible change).
+- Documented tolerance: `periodSeconds` is capped at the primitive's 3600 s contract maximum,
+  unreachable here because `pulseRate <= 15` gives periods of at least 1/15 s; the halo pulse
+  uses a 1 s period over normalized time, so no cap applies.
+- Suites green: `test_electric_aura_core/loop/export/real_runtime/editor/blueprint.cjs`
+  (38 tests) and `test_electric_aura_builder.py` (4 tests).
 
 ## 7. Limits
 

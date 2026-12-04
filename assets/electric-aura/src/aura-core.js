@@ -2,11 +2,11 @@
 (function(root,make){
  'use strict';
  const load=(name,path)=>root[name]||(typeof require==='function'?require(path):null);
- const api=Object.freeze(make(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxPath','../../template/src/path-core.js'),load('FxColors','../../template/src/color-core.js')));
+ const api=Object.freeze(make(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxPath','../../template/src/path-core.js'),load('FxColors','../../template/src/color-core.js'),load('FxMotion','../../template/src/motion-core.js')));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxElectricAura=api;
-})(globalThis,function(C,S,P,K){
+})(globalThis,function(C,S,P,K,M){
  'use strict';
- if(!C||!S||!P||!K)throw Error('Electric Aura dependencies');
+ if(!C||!S||!P||!K||!M)throw Error('Electric Aura dependencies');
  const FPS=60,TAU=2*Math.PI,RAD=Math.PI/180,EPS=1e-8,MAX_EVENTS=4096,MAX_VERTICES=8192,LAYERS=Object.freeze(['halo','arcs','sparks']),BUDGETS=Object.freeze({low:256,balanced:1024,high:2048});
  const fail=m=>{throw RangeError('Electric Aura: '+m);},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(v,n)=>((v%n)+n)%n;
  function loopSeconds(seconds,frames,delayFrames=0){
@@ -24,10 +24,12 @@
  function rand(seed,i,salt){let n=seed^Math.imul(i+1,0x9e3779b1)^Math.imul(salt+1,0x85ebca6b);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296;}
  // Preserve the shipped default halo exactly. Other seeds attenuate the
  // authored intensity by a bounded periodic factor; no geometry/time changes.
+ // Shared motion primitive instead of a local cosine: 1 - a(.5 + .5 cos) is
+ // breathing center 1-a/2, amplitude a/2 with a half-cycle phase shift.
  function haloVariation(seed,u){
   if(seed===4109)return 1;
   const amplitude=.05+.15*rand(seed,0,23),phase=TAU*rand(seed,0,24);
-  return 1-amplitude*(.5+.5*Math.cos(TAU*u+phase));
+  return M.breathing({periodSeconds:1,center:1-amplitude/2,amplitude:amplitude/2,phaseCycles:(phase/TAU+.5)%1}).sample(u).value;
  }
  const specs={
   frequency:['arcFrequency','effectTime','normalized-duration','multiplier',[0,4],[[0,.55],[.4,1],[1,.55]]],
@@ -64,7 +66,12 @@
   const base=spark?c.sparkRate:!c.arcCount||!c.pulseRate?0:c.frequencySource==='rate'?c.arcCount*c.pulseRate:FPS/c.intervalFrames;
   if(!base)return [];
   const N=4096,dt=d/N,integral=new Float64Array(N+1);
-  for(let i=1;i<=N;i++){const t=(i-.5)*dt,u=t/d,rate=spark?base:base*C.evaluate(c.curves.frequency,u)*(c.frequencySource==='rate'?C.evaluate(c.curves.rate,u):1/Math.max(.05,C.evaluate(c.curves.interval,u)))*(1+.65*Math.cos(TAU*c.pulseRate*t));integral[i]=integral[i-1]+rate*dt;}
+  // Shared motion primitive instead of a local cosine: 1 + .65 cos is
+  // breathing center 1, amplitude .65. pulseRate is 0 only when base is 0
+  // (early return above); the 3600 s contract cap is unreachable at
+  // pulseRate <= 15 and follows the same bounded-drift convention as Frost Aura.
+  const breath=spark?null:M.breathing({periodSeconds:Math.min(3600,1/c.pulseRate),center:1,amplitude:.65,phaseCycles:0});
+  for(let i=1;i<=N;i++){const t=(i-.5)*dt,u=t/d,rate=spark?base:base*C.evaluate(c.curves.frequency,u)*(c.frequencySource==='rate'?C.evaluate(c.curves.rate,u):1/Math.max(.05,C.evaluate(c.curves.interval,u)))*breath.sample(t).value;integral[i]=integral[i-1]+rate*dt;}
   const count=Math.floor(integral[N]+EPS);if(count>MAX_EVENTS)fail('event budget');const slots=[];
   for(let k=0;k<count;k++){const target=k+.5;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(integral[m]<target)lo=m;else hi=m;}slots.push((lo+(target-integral[lo])/Math.max(EPS,integral[hi]-integral[lo]))*dt);}
   const gap=(spark?c.sparkMinIntervalFrames:c.minIntervalFrames)/FPS,jitter=spark?c.sparkTimeJitter:c.timeJitter,out=[];

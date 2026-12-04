@@ -1,5 +1,5 @@
 'use strict';
-const paths=["assets/template/src/curve-core.js","assets/template/src/spacing-core.js","assets/template/src/path-core.js","assets/template/src/color-core.js","assets/electric-aura/src/aura-core.js","assets/electric-aura/src/aura-anchors.js","assets/electric-aura/src/aura-runtime.js","assets/electric-aura/src/aura-authoring.js","assets/electric-aura/src/aura-pose.js","assets/magic-shield/src/shield-export.js","assets/electric-aura/src/aura-export.js","assets/electric-aura/src/aura-bake.js","assets/electric-aura/src/aura-developer.js","assets/template/src/motion-core.js","assets/template/src/motion-curve.js","assets/electric-aura/src/aura-motion.js"];
+const paths=["assets/template/src/curve-core.js","assets/template/src/spacing-core.js","assets/template/src/path-core.js","assets/template/src/color-core.js","assets/template/src/motion-core.js","assets/electric-aura/src/aura-core.js","assets/electric-aura/src/aura-anchors.js","assets/electric-aura/src/aura-runtime.js","assets/electric-aura/src/aura-authoring.js","assets/electric-aura/src/aura-pose.js","assets/magic-shield/src/shield-export.js","assets/electric-aura/src/aura-export.js","assets/electric-aura/src/aura-bake.js","assets/electric-aura/src/aura-developer.js","assets/template/src/motion-curve.js","assets/electric-aura/src/aura-motion.js"];
 function suite(sources,test,A,platform){
  const {TextEncoder,TextDecoder,AbortController,URL,structuredClone}=platform,G={};
  for(const s of sources)new Function('globalThis','module','require','TextEncoder',s)(G,undefined,undefined,TextEncoder);
@@ -33,7 +33,7 @@ function suite(sources,test,A,platform){
    const r=await D.developer({...developer(),settings,target}),z=unpack(r.zip),preset=JSON.parse(dec(z.get('public/preset.json')));
    A.deepEqual(preset.settings.curves.glow,generated.curve);
    A.deepEqual(H.compile(preset.settings).sample(.25),H.compile(settings).sample(.25));
-   A.ok(!z.has('public/motion-core.js')&&!z.has('public/motion-curve.js')&&!z.has('public/aura-motion.js'));
+   A.ok(z.has('public/motion-core.js')&&!z.has('public/motion-curve.js')&&!z.has('public/aura-motion.js'));
   }
  });
  const attach=o=>{o.source={name:'hero.skel',skeleton:blob([0,255,1,128]),atlas:blob(enc('atlas')),images:new Map([['folder/a.png',blob(enc('one'))],['other/a.png',blob(enc('two'))]])};o.options={animation:'idle',skin:'base',speed:2,visible:true};o.assetInfo={version:'4.2.43'};return o;};
