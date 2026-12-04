@@ -1,0 +1,119 @@
+{
+  "pair": "pixi8-spine4.3",
+  "kind": "render-baseline",
+  "provenance": {
+    "browser": "158.0.8127.108",
+    "backendRequested": "webgl",
+    "backendActual": "webgl2",
+    "webgpu": "NOT RUN",
+    "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "pixi": "8.22.0",
+    "spineRuntime": "4.3.13",
+    "chromeExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  },
+  "pins": {
+    "installed": {
+      "pixi.js": "8.22.0",
+      "@esotericsoftware/spine-pixi-v8": "4.3.13"
+    },
+    "vendored": [
+      {
+        "path": "pixi.js/dist/pixi.min.js",
+        "sha256": "06d9ef9823e743518793083c296d801e752db128cb1f519fbabe37e1259567ea",
+        "bytes": 840663
+      },
+      {
+        "path": "@esotericsoftware/spine-pixi-v8/dist/iife/spine-pixi-v8.min.js",
+        "sha256": "1cebcaead81b5d990b4d1634019f753d240d22fb94961ca3bffed824618dc7b1",
+        "bytes": 232581
+      }
+    ]
+  },
+  "fixture": {
+    "skeleton": {
+      "path": "skeleton.json",
+      "sha256": "a546dbab32400b351c7139c3c0b01f14f9ed6973e5d8a52bacdefc865930881c"
+    },
+    "atlas": {
+      "path": "atlas.atlas",
+      "sha256": "653e7a5318e4eafcd6f9d01badd5879b56539014c66125ca11510ab9871c5a72"
+    },
+    "pages": {
+      "page-a.png": "f4814fde78802eeb3ab3631414fc67f379f2b81b6e1fd56696dda96ee7d7e24c",
+      "page-b.png": "fc0e5d1e8bc9e00abb2e9dcdb77ff78a4da497ce3b47824ca0c88710d91f4f0b"
+    }
+  },
+  "bake": {
+    "frames": 40,
+    "fps": 60,
+    "seed": 20260304
+  },
+  "png_sha256_frame30": "03b797427948b8c4c33f5ccc94da9ffd60778004564ec78dfa77c1a5733c303f",
+  "png_sha256_all_frames": {
+    "1": "7e3c8f9e74382e3d12c85672f90c03ad1c2f46445398dea9295b90e0b401c58c",
+    "2": "dcf47f59092cc89855c868ee64e2a5f7eb83e56db4dec0021219d1874ec5bdbd",
+    "3": "31bf52f932f30b04351e1e4c2c5640ed71087cf945950329d5be1a03dd939e59",
+    "4": "360d1958a285a4920c1eadaf270282db90ba9d0d79909917a17efdbfe0efc045",
+    "5": "6a9572f06259f88bcc37ad919278c0b10a05e78397fc4736252256514327ac2e",
+    "6": "261e06707f6b1f375790bb7e578c2ff42de12a0ab52c332e1b91be31f4710f8a",
+    "7": "51fc91e3833d6fbf5e99e67f6cea0092060286eca3c0284e36b38240003a1a5c",
+    "8": "bab34eaffa71b2140d3db0c88dccf928373d3ce882f87486478ba0f0e0d5c2dd",
+    "9": "7e11cb0f4677eaae49853ce8960de03c82b1aed799748a98978fa7229d0c4c32",
+    "10": "b34d5f86da5c395435674932e1fe133d482197b6e5875c72da8d65dc7edd497b",
+    "11": "3507195146fc8300f5ae452326854f927d1648d90678b619fbb49bb300a3c852",
+    "12": "b7b6e8430824cc65313a329441c7373e30ea708e9fdca14327b4f09ab3fc68e2",
+    "13": "6ea097abad046343f19c70d94fe1ac993980edc1ffc4f443a11b4dbd83bde48a",
+    "14": "c150de3ec1b4c67c87f8637d5a268a6080aa2e51ee69cd47e36016697744d908",
+    "15": "fbb82ba2276e7b6bd5b3d121b9585723208798c9e281084560cfe330f7685b05",
+    "16": "ae8c777450f6b77212960d397dda0d24f29924c6a11108210aba7f0fd47d02bc",
+    "17": "2eddcfbf6a51e0ff39bbf8938db2eac68c5dd01ea44ce8403b4cc343b7e2bae5",
+    "18": "402830bf0458c1f0794b37adfed637e9b51fbcd33b5ab72445575aaa0657599d",
+    "19": "cbf2e6ee5a825abf767e0d31b3c60262954518847eed565ee3fe9bc12f711c03",
+    "20": "dcfc864adb6164f0a671d94365082198671c7045dacceb4bb2938082423bf23a",
+    "21": "8151893f798baed027dadfb435384c4d2fe4dc204e183a645a013ad6f7b7a6ba",
+    "22": "7c160cfbb5ce044977c8626ad0ffcba44cc127f2cef7d8cd6ed77bd3ca3f7652",
+    "23": "43a9661f565a7bf394a6f7b828df1dc7f04091c92abd3ff26e8ee91d4ee6c38f",
+    "24": "dc92ccf2c4be471bd85b6f28618d5eff5787ea0ab218f2b72415ad711670caa5",
+    "25": "d9553c2d8bb4641f92c88bdf009c3aa650aa41e0f2f6cf049245189668b43770",
+    "26": "1084028d0599c82ecad115be5bc2f5c9ce68b075b4e7739cbc64ec060df77a40",
+    "27": "29cc0db8a90b178fe2c82112f0655f248cd8b44ee19397caa40bea696b212767",
+    "28": "67e1ed92d29657fa92fca41e25b00f38a8813f411b88d9f63dbf73fea94a6d7e",
+    "29": "593050850c15c68c149535b37759127689835cf588c6d022b9b449a03b2a76bb",
+    "30": "03b797427948b8c4c33f5ccc94da9ffd60778004564ec78dfa77c1a5733c303f",
+    "31": "92731815b1e58f84e1b67c6000b83160610b095c7048a05dcd7c30733e2f0c84",
+    "32": "786ff0c99ead4018b1d7ec1343aa6fc21b3fb9c0050e329f5d5df747ee265083",
+    "33": "75c416e59f77e884bede88a1e0c0efc43f60961cf782b89d71ce3c88dce1503e",
+    "34": "91d8d001adf37b524c6fd1120fd587171ffff8a8c1fc6c9b66690b3518b09ac0",
+    "35": "e3c55f604071d2592a465482deda487805138f2acb00b3543123c834e9113ac4",
+    "36": "e3d98b25173a0051e9f759c3df6c9a7a7c4aa18a0a18204df46748d118420a4a",
+    "37": "0c3ec726e8721a1e0705132897a0cb21fae69c38adf8db9f010125864795deae",
+    "38": "424999808f9f8c1bb7b651085f19e8e5683fa78aa19ce5e3185a21f80eb77329",
+    "39": "489992687047d071d8d9120cf22628273e252c2666f76d2efa01b6482b26d68f",
+    "40": "a4171766129d142eb9726bc69a56ee13684958f6a64fa37d7e34fb031085a62a"
+  },
+  "results": {
+    "status": "PASS",
+    "pma_fringe": "PASS",
+    "determinism": "PASS",
+    "double_ticker": "PASS",
+    "blockers": []
+  },
+  "checkStatus": {
+    "VC-08": "PASS",
+    "spine-runtime": "PASS",
+    "VC-04": "PASS",
+    "VC-05": "PASS",
+    "VC-06": "PASS",
+    "bake-clock": "PASS",
+    "double-ticker": "PASS",
+    "VC-10-pma": "PASS",
+    "VC-10-png": "PASS",
+    "VC-04-sampled": "PASS",
+    "VC-05-clip": "PASS",
+    "VC-06-skin": "PASS",
+    "VC-13": "PASS",
+    "VC-12": "PASS",
+    "determinism": "PASS"
+  }
+}

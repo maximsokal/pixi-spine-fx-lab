@@ -1,0 +1,19 @@
+page-a.png
+size: 64,64
+format: RGBA8888
+filter: Linear,Linear
+pma: true
+body
+bounds: 0,0,64,64
+
+page-b.png
+size: 64,64
+format: RGBA8888
+filter: Linear,Linear
+pma: true
+wing
+bounds: 0,0,32,32
+badge
+bounds: 32,0,16,16
+badgeAlt
+bounds: 48,0,16,16

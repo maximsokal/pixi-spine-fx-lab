@@ -1,0 +1,13 @@
+{
+  "pair": "pixi8-spine4.3",
+  "kind": "render-mismatch-negative-control",
+  "baselineFrame30": "03b797427948b8c4c33f5ccc94da9ffd60778004564ec78dfa77c1a5733c303f",
+  "mismatchBake": {
+    "frames": 30,
+    "fps": 60,
+    "seed": 20260305
+  },
+  "mismatchFrame30": "4a8c064c74ca10ea03e22482bf1f4f635c0c3f07db094621ab749d05cabe7da2",
+  "differs": true,
+  "note": "Same harness, same fixture, different seeded micro-jitter: the frame-30 PNG hash must differ from the baseline, so the baseline hash is sensitive to pixel content. This is a real render, not a fabricated hash."
+}
