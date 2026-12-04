@@ -29,7 +29,7 @@ class EnergyBuilderTests(unittest.TestCase):
         self.template = self.root / 'assets/template'
         self.source = self.root / 'assets/energy-projectile/src'
         self.vendors = ['vendor/pixi-8.22.0.min.js', 'vendor/spine-pixi-v8-4.2.120.min.js']
-        self.shared = ['curve-core.js', 'spacing-core.js', 'path-core.js', 'color-core.js', 'timeline-core.js', 'curve-editor.js', 'color-ui.js']
+        self.shared = ['curve-core.js', 'spacing-core.js', 'path-core.js', 'color-core.js', 'motion-core.js', 'timeline-core.js', 'curve-editor.js', 'color-ui.js']
         self.fx = ['energy-' + n + '.js' for n in ('core', 'anchors', 'runtime', 'pose', 'authoring', 'export', 'bake', 'developer', 'editor')]
         self.manifest = {'runtime': {'pixi': '8.22.0', 'spinePixiV8': '4.2.120', 'spineExport': '4.2.x'}, 'browserScripts': self.vendors,
                          'sample': {'label': 'Synthetic', 'skeleton': 'sample/test.json', 'atlas': 'sample/test.atlas', 'images': ['sample/page.png']}}

@@ -5,7 +5,7 @@ async function run(read,A){
  const doc={createElement:()=>({style:{},getContext:()=>null}),createElementNS:()=>({style:{}})};
  const P=new Function('navigator','document','window','self',read(vendor+'pixi-8.22.0.min.js')+'\nreturn PIXI;')({userAgent:'Chromium',platform:'Linux'},doc,win,win);win.PIXI=P;
  const Sp=new Function('PIXI','window','self','require',read(vendor+'spine-pixi-v8-4.2.120.min.js')+'\nreturn spine;')(P,win,win,n=>{if(n==='pixi.js')return P;throw Error(n);});
- const G={};for(const path of [...['curve','spacing','path','color'].map(n=>shared+n+'-core.js'),...['core','anchors','runtime','pose','authoring'].map(n=>base+'energy-'+n+'.js'),'assets/magic-shield/src/shield-export-ui.js','assets/magic-shield/src/shield-export.js'])new Function('globalThis','module','require',read(path))(G,undefined,undefined);
+ const G={};for(const path of [...['curve','spacing','path','color','motion'].map(n=>shared+n+'-core.js'),...['core','anchors','runtime','pose','authoring'].map(n=>base+'energy-'+n+'.js'),'assets/magic-shield/src/shield-export-ui.js','assets/magic-shield/src/shield-export.js'])new Function('globalThis','module','require',read(path))(G,undefined,undefined);
  const H=G.FxEnergyProjectile,U=G.FxEnergyAuthoring;
  class Element{constructor(){this.children=[];this.style={};this.dataset={};this.validity={valid:true};this._value='';this.checked=false;this.hidden=false;this.disabled=false;this.textContent='';}
   set value(v){this._value=String(v);}get value(){return this._value;}append(...v){this.children.push(...v);}prepend(...v){this.children.unshift(...v);}replaceChildren(...v){this.children=v;}setAttribute(){}setPointerCapture(){}click(){downloads++;}remove(){}getBoundingClientRect(){return {left:10,top:20,width:256,height:256};}}

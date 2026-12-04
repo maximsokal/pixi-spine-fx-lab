@@ -4,7 +4,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxEnergyDeveloper=api;
 })(globalThis,function(){
  'use strict';
- const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','timeline-core.js','shockwave-spine.js','energy-core.js','energy-anchors.js','energy-pose.js','energy-runtime.js','energy-authoring.js','shield-export.js','energy-export.js','energy-bake.js']);
+ const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','motion-core.js','timeline-core.js','shockwave-spine.js','energy-core.js','energy-anchors.js','energy-pose.js','energy-runtime.js','energy-authoring.js','shield-export.js','energy-export.js','energy-bake.js']);
  const VENDORS=Object.freeze(['pixi-8.22.0.min.js','spine-pixi-v8-4.2.120.min.js']);
  const MiB=1048576,enc=s=>new TextEncoder().encode(s),copy=v=>JSON.parse(JSON.stringify(v)),fail=m=>{throw Error('Energy developer: '+m);};
  // Same controller in the Vite and zero-install local HTTP examples.
