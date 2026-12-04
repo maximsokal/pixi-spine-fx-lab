@@ -48,12 +48,16 @@ npm install            # creates node_modules/ and package-lock.json
   `3.8.75` (the 3.8 runtime version the package knows). The 3.8 runtime logs a
   deprecation warning for exactly `3.8.75`; it still parses the JSON. That
   warning is runtime output, not an adapter result.
-- Region attachments parse without a texture through a stub loader. Mesh,
-  bounding-box, path, point and clipping attachments are feature-gated
-  (`ERR_SPINE38_ATTACHMENT_UNSUPPORTED`) until a reviewed atlas loader exists.
-- No Pixi renderer, atlas page, texture upload, shader, baked frame or pixel
-  result is claimed. The qa-matrix VC-04/08/09/10/13/14 items remain NOT RUN for
-  this profile.
+- The adapter's no-atlas stub loader still feature-gates mesh, bounding-box,
+  path, point and clipping attachments (`ERR_SPINE38_ATTACHMENT_UNSUPPORTED`).
+  A separate renderer-acceptance pilot
+  (`scripts/test_compat_pixi7_spine38_render.py`) loads the same runtime in
+  Chrome/WebGL2 with a real two-page PMA atlas and covers a weighted mesh,
+  clipping, two skins, transparent PNG output, a seeded 60-FPS bake, camera
+  reset, single-ticker and PMA-fringe checks. It renders a synthetic 3.8
+  fixture (not a Spine Editor export) and does not certify the pair: SKEL
+  success, WebGL1/WebGPU, ZIP export and filters remain NOT RUN. See the
+  "Renderer acceptance pilot" section in the qa-matrix.
 
 ## Licensing
 
@@ -65,5 +69,7 @@ Do not redistribute the runtime code or remove its notices.
 
 - Adapter: `scripts/adapters/spine-3.8-adapter.cjs`
 - Tests: `scripts/test_compat_spine38.cjs` (NOT RUN when this profile is absent)
+- Renderer pilot: `scripts/test_compat_pixi7_spine38_render.py` and
+  `scripts/fixtures/compatibility/spine-3.8-render/`
 - Fixture: `scripts/fixtures/compatibility/spine-3.8-baseline.json`
 - Catalog: `references/compatibility/manifest.json`, `references/compatibility/qa-matrix.md`
