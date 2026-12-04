@@ -1,5 +1,9 @@
 # ICE-03: Frost Aura
 
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (23-check candidate report, 16 numerical witnesses, Vite developer builds, architecture gate). [Issue #36](https://github.com/maximsokal/pixi-spine-fx-lab/issues/36).
+
+Accept with `python scripts/test_frost_aura_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_frost_aura_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
+
 **Status:** specification only; no editor implementation. Issue [#36](https://github.com/maximsokal/pixi-spine-fx-lab/issues/36).
 
 Soft pulsing blue-white frost aura around a character with drifting crystalline flecks and optional cold vapor. 60-frame seamless loop at 60 FPS; reference 512x512 logical px.
@@ -337,7 +341,7 @@ Soft pulsing blue-white frost aura around a character with drifting crystalline 
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Alpha-aware halo filter and bounded fleck emitter; no unrequested full-screen blue wash; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -354,8 +358,20 @@ Soft pulsing blue-white frost aura around a character with drifting crystalline 
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/frost_aura_witnesses.cjs",
+      "scripts/test_frost_aura_core.cjs",
+      "scripts/test_frost_aura_layers.cjs",
+      "scripts/test_frost_aura_pose.cjs",
+      "scripts/test_frost_aura_runtime.cjs",
+      "scripts/test_frost_aura_editor.cjs",
+      "scripts/test_frost_aura_export.cjs",
+      "scripts/test_frost_aura_developer.cjs",
+      "scripts/test_frost_aura_browser.py",
+      "scripts/test_frost_aura_release.py",
+      "scripts/test_frost_aura_builder.py"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU visual phases, loop seam and all-off transparent PNG",
       "Every artist control and curve, independent layers, real Spine JSON/SKEL and missing anchors",
@@ -384,18 +400,33 @@ Soft pulsing blue-white frost aura around a character with drifting crystalline 
       "distribution": "settings.distribution",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Frost_Aura_Lab.html standalone offline artist editor built by scripts/build_frost_aura_editor.py",
+    "pngBake": "frost-aura bake: isolated straight-rgba8 frame sequence at the actual preview backend",
+    "developerZip": "frost-aura developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/frost-aura/src/frost-anchors.js",
+      "assets/frost-aura/src/frost-authoring.js",
+      "assets/frost-aura/src/frost-bake.js",
+      "assets/frost-aura/src/frost-core.js",
+      "assets/frost-aura/src/frost-developer.js",
+      "assets/frost-aura/src/frost-editor.js",
+      "assets/frost-aura/src/frost-export.js",
+      "assets/frost-aura/src/frost-motion.js",
+      "assets/frost-aura/src/frost-pose.js",
+      "assets/frost-aura/src/frost-runtime.js",
+      "assets/frost-aura/src/ui.html",
+      "scripts/build_frost_aura_editor.py",
+      "scripts/frost_aura_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 23 measured checks and 16 numerical witnesses per backend (12 parameters + 3 layer-isolation + terminal), fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Browser acceptance caught and fixed a placement/seed wiring bug (minSpacing clamping away jitter/distribution and settings.seed not consumed). Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
