@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheet Lab</title><style>
+:root{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;background:#141820;color:#e7eaf0}*{box-sizing:border-box}body{margin:0}header{padding:12px 18px;border-bottom:1px solid #414957;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}h1{font-size:20px;margin:0}header small{color:#aeb7c6}header #status{margin-left:auto}#status[data-error=true]{color:#ffabab}main{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:calc(100dvh - 62px)}section,aside{padding:16px;min-width:0;overflow:auto}aside{border-left:1px solid #414957}fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:600;padding:0 4px}label{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:6px 0}label.check{justify-content:flex-start}button,input,select,textarea{font:inherit;background:#242d3a;color:inherit;border:1px solid #526071;border-radius:4px;padding:6px;max-width:100%}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #78dbf2;outline-offset:2px}button:disabled{opacity:.5}input[type=number]{width:110px}input[type=range]{flex:1;padding:0}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}output{display:block;color:#aeb7c6}.outputs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.viewers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.viewer h2{font-size:13px;margin:0 0 6px;color:#c7d0de}
+.canvasWrap{border:1px solid #414957;border-radius:4px;background:#0b0e13;padding:8px;overflow:auto;min-height:120px;display:flex;align-items:flex-start;justify-content:flex-start}
+canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:conic-gradient(#1b2029 25%,#232a35 0 50%,#1b2029 0 75%,#232a35 0) 0 0/16px 16px}
+.palette{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;max-height:120px;overflow:auto}
+.swatch{width:26px;height:26px;padding:0;border:2px solid #526071;border-radius:4px}
+.swatch.selected{border-color:#fff;outline:2px solid #78dbf2}
+.list{margin:8px 0;max-height:180px;overflow:auto;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid #232a35}
+.row button{padding:2px 6px;font-size:11px}
+.hint{color:#8b96a6;font-size:12px}
+details{border:1px solid #414957;border-radius:4px;padding:8px;margin:8px 0}
+summary{font-weight:600;cursor:pointer}
+</style></head><body><header><h1>Sheet Lab</h1><small>#72 · sheet intake / normalize / clips / recolor / turntable</small><output id="status" role="status" aria-live="polite">Initializing…</output></header><main><section>
+<div class="outputs"><output id="sheetMeta">No sheet loaded</output><output id="digestLabel"></output><output id="summary"></output></div>
+<div class="viewers">
+ <div class="viewer"><h2>Sheet + detected grid</h2><div class="canvasWrap"><canvas id="sheetPreview" width="64" height="64" aria-label="Source sheet with detected grid bands"></canvas></div><output id="gridInfo">No grid detected</output></div>
+ <div class="viewer"><h2>Frame preview</h2><div class="canvasWrap"><canvas id="preview" width="64" height="64" aria-label="Normalized frame preview"></canvas></div><label>Frame <input id="frameIndex" type="range" min="0" max="0" value="0"><output id="frameLabel">0 / 0</output></label><output id="previewInfo"></output></div>
+</div>
+<div class="tools"><label>Sheet file <input id="sheetFile" type="file" accept="image/png,image/webp,image/jpeg"></label><label>Fixture <select id="fixtureSelect"></select></label><button id="loadFixture">Load fixture</button><button id="loadDemo">Demo sheet</button></div>
+</section><aside>
+<details open><summary>Grid &amp; metadata</summary>
+<div class="tools"><button id="detectGrid">Detect grid</button></div>
+<div class="fields">
+<label>Columns <input id="gridColumns" type="number" min="1" max="4096" value="1"></label>
+<label>Rows <input id="gridRows" type="number" min="1" max="4096" value="1"></label>
+<label>Frame width <input id="frameWidth" type="number" min="1" max="4096" value="64"></label>
+<label>Frame height <input id="frameHeight" type="number" min="1" max="4096" value="64"></label>
+<label>FPS <input id="fps" type="number" min="1" max="120" value="30"></label>
+<label class="check">Loop <input id="loop" type="checkbox"></label>
+</div>
+<div class="tools"><button id="applyGrid">Apply grid</button></div>
+</details>
+<details open><summary>Clips</summary>
+<div class="fields">
+<label>Clip ID <input id="clipId" value="flame-loop"></label>
+<label>Frames <input id="clipFrames" value="0-3" placeholder="0-3,5"></label>
+<label>Clip FPS <input id="clipFps" type="number" min="1" max="120" value="12"></label>
+<label class="check">Loop <input id="clipLoop" type="checkbox" checked></label>
+<label>Direction <select id="clipDirection"><option>forward</option><option>reverse</option><option>pingpong</option></select></label>
+</div>
+<div class="tools"><button id="addClip">Add clip</button></div>
+<div id="clipList" class="list"></div>
+</details>
+<details open><summary>Recolor palette</summary>
+<div id="palette" class="palette"></div>
+<div class="tools"><label>Target <input id="recolorTarget" type="color" value="#78dbf2"></label><button id="addRule">Add rule</button><button id="clearRules">Clear</button></div>
+<div id="ruleList" class="list"></div>
+<output id="recolorStats"></output>
+</details>
+<details open><summary>Turntable</summary>
+<label>Yaw <input id="yaw" type="range" min="-75" max="75" step="1" value="0"><output id="yawValue">0°</output></label>
+<label>Pitch <input id="pitch" type="range" min="-75" max="75" step="1" value="0"><output id="pitchValue">0°</output></label>
+<label class="check">Show turntable <input id="turntableOn" type="checkbox"></label>
+<output id="turntableInfo"></output>
+</details>
+<details open><summary>History</summary>
+<div class="tools"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+<output id="historyInfo"></output>
+</details>
+<details open><summary>Export</summary>
+<div class="fields"><label>Preview width <input id="exportWidth" type="number" min="1" max="4096" value="512"></label><label>Preview height <input id="exportHeight" type="number" min="1" max="4096" value="512"></label></div>
+<div class="tools"><button id="exportJson">JSON</button><button id="exportPng">PNG frames</button><button id="exportFramePng">PNG preview</button><button id="exportDeveloper">Developer ZIP</button></div>
+<output id="exportProgress"></output>
+</details>
+</aside></main>
+<!-- CORES -->
+<script id="fixtureData" type="application/json">__FIXTURE_DATA__</script>
+<script id="developerData" type="application/json">__DEVELOPER_DATA__</script>
+<!-- APP -->
+</body></html>
