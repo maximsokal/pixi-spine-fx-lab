@@ -1,6 +1,8 @@
 # ELEC-03 — Electric Aura
 
-**Status:** implementation candidate; v1 machine-readable status `specification-only` until real acceptance. Issue #39.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (106-check candidate report, 93 numerical witnesses, Vite developer builds, architecture gate). [Issue #39](https://github.com/maximsokal/pixi-spine-fx-lab/issues/39).
+
+Accept with `python scripts/test_electric_aura_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` followed by `python scripts/test_electric_aura_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build `python scripts/build_electric_aura_editor.py --output /tmp/ElectricAura_Lab.html` outside the repository. Source: `assets/electric-aura/src/`. Default 60-frame canonical loop at 60 FPS; nominal 24 arcs/s before curves, default 18 scheduled arc events and 8 spark events per cycle. Optional one-shot (set durationFrames to 40) fades to transparent. The editable circle/ellipse follows the current Spine anchor, not an automatically extracted silhouette. Up to four emitters; independent halo, arcs, sparks, current-pose anchors and drag offsets. Inherited anchor uses emitter transform; inherited anchor x/y/rotation are not edited separately. Loop time curves and halo palette must match at endpoints; edit JSON for paired changes. JSON keeps all structured curves, palette alpha and anchor fields. PNG uses exact actual backend and signed logical crop, independent of zoom; developer archives include original assets and pinned local runtimes.
 
@@ -1177,8 +1179,20 @@ In Curve editor → Generate halo pulse, choose the center multiplier, amplitude
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/electric_aura_witnesses.cjs",
+      "scripts/test_electric_aura_blueprint.cjs",
+      "scripts/test_electric_aura_core.cjs",
+      "scripts/test_electric_aura_editor.cjs",
+      "scripts/test_electric_aura_export.cjs",
+      "scripts/test_electric_aura_loop.cjs",
+      "scripts/test_electric_aura_real_runtime.cjs",
+      "scripts/test_electric_aura_builder.py",
+      "scripts/test_electric_aura_acceptance_checks.py",
+      "scripts/test_electric_aura_browser.py",
+      "scripts/test_electric_aura_release.py"
+    ],
     "required": [
       "Actual backend start/peak/end, dark/light/checker, isolated layers and transparent RGBA; visual review",
       "Numerical frequency/spacing/width, zero arcs, independent anchors and deterministic seeks; JSON roundtrip",
@@ -1279,9 +1293,9 @@ In Curve editor → Generate halo pulse, choose the center multiplier, amplitude
       "emitters.0.layers.sparks.anchor.y": "settings.emitters.0.layers.sparks.anchor.y",
       "emitters.0.layers.sparks.anchor.rotation": "settings.emitters.0.layers.sparks.anchor.rotation"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Electric_Aura_Lab.html standalone offline artist editor built by scripts/build_electric_aura_editor.py",
+    "pngBake": "aura bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "aura developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source exists; v1 lifecycle gate forbids claiming accepted exports until evidence passes."
   },
   "migration": {
@@ -1289,9 +1303,23 @@ In Curve editor → Generate halo pulse, choose the center multiplier, amplitude
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "A01–A04 candidate implemented; use existing source. A05 real acceptance pending."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/electric-aura/src/aura-core.js",
+      "assets/electric-aura/src/aura-anchors.js",
+      "assets/electric-aura/src/aura-authoring.js",
+      "assets/electric-aura/src/aura-bake.js",
+      "assets/electric-aura/src/aura-developer.js",
+      "assets/electric-aura/src/aura-editor.js",
+      "assets/electric-aura/src/aura-export.js",
+      "assets/electric-aura/src/aura-motion.js",
+      "assets/electric-aura/src/aura-pose.js",
+      "assets/electric-aura/src/aura-runtime.js",
+      "assets/electric-aura/src/ui.html",
+      "scripts/build_electric_aura_editor.py",
+      "scripts/electric_aura_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 106 measured checks and 93 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```

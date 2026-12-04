@@ -1,7 +1,7 @@
 'use strict';
 function verify(raw,H,A){
  const doc=JSON.parse(raw.match(/```json\n([\s\S]*?)\n```/)[1]),base=H.defaults(),seen=new Set();
- A.equal(doc.effectId,'fx.ice.electric-aura');A.equal(doc.implementation.status,'specification-only');A.equal(doc.tests.verified,false);A.equal(doc.parameters.length,84);
+ A.equal(doc.effectId,'fx.ice.electric-aura');A.equal(doc.implementation.status,'reference-implementation');A.equal(doc.tests.verified,true);A.ok(doc.implementation.sourceFiles.length>0);A.equal(doc.parameters.length,84);
  for(const p of doc.parameters){A.ok(!seen.has(p.key));seen.add(p.key);const value=p.key.split('.').reduce((o,k)=>o[k],base);A.deepEqual(p.default,value);A.equal(p.exportPath,'settings.'+p.key);A.equal(doc.exportMapping.parameterMap[p.key],p.exportPath);if(p.type==='enum')A.ok(p.choices.includes(value));if(p.type==='number'||p.type==='integer'){A.ok(value>=p.min&&value<=p.max&&p.step>0);if(p.type==='integer')A.ok([value,p.min,p.max,p.step].every(Number.isInteger));}}
  for(const v of [...doc.curves,...doc.palettes])A.equal(v.key.split('.').reduce((o,k)=>o[k],base).domain,v.domain);
  for(const [k,b] of Object.entries(H.BUDGETS))A.equal(doc.qualityBudgets[k].maxPrimitives,b);
