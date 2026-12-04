@@ -1,6 +1,8 @@
 # EARTH-04 — Falling Leaves
 
-**Status:** implementation candidate; real browser/GPU acceptance pending. Issue [#32](https://github.com/maximsokal/pixi-spine-fx-lab/issues/32). The machine-readable v1 lifecycle is specification-only until the evidence gate passes; the editor source already exists.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (68-check candidate report, 36 numerical witnesses, loop-seam verification, Vite developer builds, architecture gate). [Issue #32](https://github.com/maximsokal/pixi-spine-fx-lab/issues/32).
+
+Accept with `python scripts/test_leaves_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_leaves_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build from a full checkout: `python scripts/build_leaves_editor.py --output /absolute/path/outside/repo/Falling_Leaves_Lab.html`.
 
@@ -505,8 +507,20 @@ Preview, isolated PNG and developer examples use the same core/runtime/Spine loa
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/leaves_witnesses.cjs",
+      "scripts/test_leaves_asset_preflight.cjs",
+      "scripts/test_leaves_core.cjs",
+      "scripts/test_leaves_editor.cjs",
+      "scripts/test_leaves_export.cjs",
+      "scripts/test_leaves_real_runtime.cjs",
+      "scripts/test_leaves_spine_guard.cjs",
+      "scripts/test_leaves_builder.py",
+      "scripts/test_leaves_pixel_oracle.py",
+      "scripts/test_leaves_browser.py",
+      "scripts/test_leaves_release.py"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU visual phases, loop seam and all-off transparent PNG",
       "Every artist control and curve, layer movement/spacing, real Spine JSON/SKEL and missing anchors",
@@ -547,9 +561,9 @@ Preview, isolated PNG and developer examples use the same core/runtime/Spine loa
       "style": "settings.style",
       "spacingCurveEnabled": "settings.spacingCurveEnabled"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Falling_Leaves_Lab.html standalone offline artist editor built by scripts/build_leaves_editor.py",
+    "pngBake": "leaves bake: isolated 512x512 straight-rgba8 120-frame loop sequence at the actual preview backend",
+    "developerZip": "leaves developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
@@ -557,9 +571,18 @@ Preview, isolated PNG and developer examples use the same core/runtime/Spine loa
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "L01–L04 implementation candidate in assets/falling-leaves/src; use scripts/build_leaves_editor.py. Do not reimplement. L05 acceptance pending."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/falling-leaves/src/leaves-core.js",
+      "assets/falling-leaves/src/leaves-editor.js",
+      "assets/falling-leaves/src/leaves-export.js",
+      "assets/falling-leaves/src/leaves-runtime.js",
+      "assets/falling-leaves/src/leaves-spine.js",
+      "assets/falling-leaves/src/ui.html",
+      "scripts/build_leaves_editor.py",
+      "scripts/leaves_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 68 measured checks and 36 numerical witnesses per backend, exact loop seam (start capture matches period), fringe-free straight-alpha 120-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```

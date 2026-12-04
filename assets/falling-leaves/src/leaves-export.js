@@ -89,6 +89,12 @@
   }
   const json=v=>JSON.stringify(v,null,2),inline=v=>json(v).replace(/</g,'\\u003c');
   put('preset.json',json(preset));put('example.js',DEMO);
+  // Vite 7 developer project: the offline classic-script index.html is the root
+  // entry; the build only needs a pinned devDependency and a build script.
+  put('package.json',json({name:'falling-leaves-'+target,private:true,type:'module',
+   scripts:{dev:'vite --open /index.html',build:'vite build',preview:'vite preview'},
+   devDependencies:{vite:'7.1.12'}}));
+  put('vite.config.js',"import {defineConfig} from 'vite';\nimport {readdirSync,readFileSync} from 'node:fs';\n// The offline index.html deliberately uses classic UMD scripts (file:// support),\n// so the build copies them verbatim next to the bundled entry.\nexport default defineConfig({base:'./',build:{rollupOptions:{input:'index.html'}},plugins:[{\n name:'falling-leaves-classic-scripts',\n generateBundle(){for(const dir of ['vendor','src'])for(const name of readdirSync(dir))\n  this.emitFile({type:'asset',fileName:dir+'/'+name,source:readFileSync(dir+'/'+name)});\n  this.emitFile({type:'asset',fileName:'example.js',source:readFileSync('example.js')});}\n}]});\n");
   put('index.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>Falling Leaves</title><body><p id="status">Initializing…</p>'+
    '<script id="preset" type="application/json">'+inline(preset)+'</script><script id="asset" type="application/json">'+inline(embedded)+'</script>'+
    VENDORS.map(n=>'<script src="vendor/'+n+'"></script>').join('')+MODULES.map(n=>'<script src="src/'+n+'"></script>').join('')+'<script src="example.js"></script></body></html>');

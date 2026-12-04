@@ -713,7 +713,7 @@
         "падающие листья",
         "опадаюче листя"
       ],
-      "status": "specification-only",
+      "status": "reference-implementation",
       "dependsOnCoreIssues": [
         3,
         4,
