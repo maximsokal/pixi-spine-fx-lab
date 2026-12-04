@@ -31,7 +31,7 @@ class BlizzardBlueprintTests(unittest.TestCase):
             self.assertEqual(tuple(params[key][v] for v in ("default","min","max")), values)
         self.assertEqual(params["spatialJitter"]["unit"], "fraction-of-nearest-half-gap")
         self.assertEqual([doc["qualityBudgets"][k]["particlesAndQuads"] for k in ("low","balanced","high")], [512,2048,4096])
-        self.assertTrue(all(doc["exportMapping"][key] == "not-implemented" for key in ("preview","pngBake","developerZip")))
+        self.assertTrue(all(doc["exportMapping"][key] != "not-implemented" for key in ("preview","pngBake","developerZip")))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

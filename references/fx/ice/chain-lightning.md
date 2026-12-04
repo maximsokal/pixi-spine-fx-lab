@@ -1,6 +1,8 @@
 # ELEC-02 — Chain Lightning
 
-**Status:** implementation candidate; v1 machine-readable status `specification-only` until real acceptance. Issue #38.
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (104-check candidate report, 90 numerical witnesses, Vite developer builds, architecture gate). [Issue #38](https://github.com/maximsokal/pixi-spine-fx-lab/issues/38).
+
+Accept with `python scripts/test_chain_lightning_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` followed by `python scripts/test_chain_lightning_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build `python scripts/build_chain_lightning_editor.py --output /tmp/ChainLightning_Lab.html` outside the repository. Source: `assets/chain-lightning/src/`. The offline standalone editor uses pinned PixiJS 8.22.0 and Spine 4.2.120. Default 40 frames at 60 FPS, separate source plus four ordered destinations (2–8 targets), first contact at frame 2, default last contact at frame 17. No automatic loop. Add/remove/reorder targets using their stable IDs; selected target and layer offsets, independent anchor type/space, conditional name/slot fields, per-target delay/seed and layer switches. Target count is the length of the `targets` array, not a second scalar. Metadata below describes row zero as an example; other rows retain their own values. Palette alpha and curve keys/handles are preserved in presets. Missing anchors suppress incident links without bridging, resolved destinations retain local glow. Coincident targets produce no ribbon. The effect ends at the last authored frame, while extended PNG exports preserve absolute Spine time. PNG uses the actual preview backend and a signed logical crop independent of camera; developer ZIP targets preserve original Spine bytes, ordered targets and runtime pins.
 
@@ -1020,8 +1022,22 @@ Run `node scripts/audit_chain_lightning_parameters.cjs` against the pinned check
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/chain_lightning_witnesses.cjs",
+      "scripts/test_chain_lightning_authoring.cjs",
+      "scripts/test_chain_lightning_blueprint.cjs",
+      "scripts/test_chain_lightning_core.cjs",
+      "scripts/test_chain_lightning_developer.cjs",
+      "scripts/test_chain_lightning_editor.cjs",
+      "scripts/test_chain_lightning_export.cjs",
+      "scripts/test_chain_lightning_real_runtime.cjs",
+      "scripts/test_chain_lightning_session.cjs",
+      "scripts/test_chain_lightning_builder.py",
+      "scripts/test_chain_lightning_acceptance_checks.py",
+      "scripts/test_chain_lightning_browser.py",
+      "scripts/test_chain_lightning_release.py"
+    ],
     "required": [
       "Real WebGL1/WebGL2/WebGPU start/peak/end, light/dark/checker and transparent RGBA; backend fallback reported.",
       "Ordered targets, independent layers, current-pose anchors, missing/coincident/over-cap links, numeric timing/spacing and deterministic seeks.",
@@ -1110,9 +1126,9 @@ Run `node scripts/audit_chain_lightning_parameters.cjs` against the pinned check
       "targets.0.layers.glow.blend": "settings.targets.0.layers.glow.blend",
       "targets.0.layers.glow.order": "settings.targets.0.layers.glow.order"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Chain_Lightning_Lab.html standalone offline artist editor built by scripts/build_chain_lightning_editor.py",
+    "pngBake": "chain bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "chain developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate source exists; v1 lifecycle gate forbids claiming accepted exports until evidence passes."
   },
   "migration": {
@@ -1120,9 +1136,22 @@ Run `node scripts/audit_chain_lightning_parameters.cjs` against the pinned check
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "L01–L04 implementation candidate exists; L05 real acceptance remains pending."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/chain-lightning/src/chain-core.js",
+      "assets/chain-lightning/src/chain-anchors.js",
+      "assets/chain-lightning/src/chain-authoring.js",
+      "assets/chain-lightning/src/chain-bake.js",
+      "assets/chain-lightning/src/chain-developer.js",
+      "assets/chain-lightning/src/chain-editor.js",
+      "assets/chain-lightning/src/chain-export.js",
+      "assets/chain-lightning/src/chain-runtime.js",
+      "assets/chain-lightning/src/chain-session.js",
+      "assets/chain-lightning/src/ui.html",
+      "scripts/build_chain_lightning_editor.py",
+      "scripts/chain_lightning_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 104 measured checks and 90 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
