@@ -1,8 +1,9 @@
 # Procedural motion principles: upstream audit, existing-code map and slice plan
 
-**Status:** reviewed plan for issue #91, slice 1 (MOTION-M06). Implementation of the core
-primitives is included; editor, curve-adapter, Spine and effect migrations are planned, not
-implemented.
+**Status:** reviewed plan for issue #91. The M06–M12 slices (core primitives, curve
+conversion, choreography, motion lab, Spine reduction, accessibility and breathing migrations)
+are implemented on main; MOTION-M13 adds the research follow-up for style profiles and game FX
+motion presets (see §8). Editor integration beyond the Motion Lab remains future work.
 
 **Scope boundary:** this document and the accompanying code do not modify any existing effect,
 blueprint, `references/fx` contract, renderer, PNG bake or developer export. The only runtime
@@ -417,6 +418,10 @@ anticipation are value curves, not time warps.
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
 | M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (Frost Aura, Healing Aura, Electric Aura, Energy Projectile, Falling Leaves, Loot Sparkle and Waterfall migrated; Magic Shield and Poison Cloud intentionally not migrated, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
+| M13 | Research follow-up: named style profiles and game FX motion presets built on the primitives | M06 |
+
+M06–M12 are implemented on main (see the M11 acceptance sections above and
+`references/contracts/motion-lab.md`, `motion-spine42.md`, `curves.md`). M13 is described in §8.
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
 
@@ -595,3 +600,43 @@ No slice may change existing effects or blueprints without its own approval and 
   `bounce` remains the physical option.
 - `followThrough` with `fadeFraction = 0` deliberately returns the raw damped response and does
   not force a terminal rest.
+
+## 8. Research follow-up: motion style profiles and game FX motion presets (MOTION-M13)
+
+`assets/template/src/motion-style.js` (`FxMotionStyle`, API version 1) turns the shared
+primitives into a documented motion vocabulary. It depends only on `motion-core.js` and is
+pure data plus closed-form sampling (no renderer, clock or mutable RNG).
+
+**Style profiles.** `STYLES` is a deeply frozen table of `snappy`, `smooth`, `floaty` and
+`weighty` descriptors. Each descriptor carries complete `spring`, `elastic`, `followThrough`,
+`anticipation`, `breathing` and `cascade` blocks using the documented primitive ranges.
+`profile(name, overrides?)` applies partial per-block overrides and returns a new frozen
+descriptor without mutating the table. The styles are intent statements, not measured emotion
+models: snappy is short and high-frequency, smooth settles softly, floaty is long and lightly
+damped, weighty is a slow heavily damped mass with a strong anticipation.
+
+**Game FX presets.** `PRESETS` covers ten categories - `impact`, `explosion`, `magic`, `aura`,
+`smoke`, `water`, `fire`, `sparkle`, `quake` and `debris` - each naming a style, duration in
+seconds, element budget (1–64), seed, primary primitive, secondary amplitude/attenuation and
+partial primitive overrides. All four styles are represented. `preset(name, overrides?)`
+re-resolves the descriptor and `compilePreset(name, overrides?)` returns a frozen
+`{preset, sample(seconds)}` plan.
+
+`sample(seconds)` returns `{seconds, phase, primary, secondary[], breathing}`. Secondary
+elements use `FxMotion.cascade` seeded delays and terminal-fading `followThrough`; the array
+always contains every element (zero before its delay and at or after the duration), so there is
+no partial state. Sampling is analytic and step-size independent, and every descriptor is
+validated strictly (`TypeError` on unknown, missing, non-finite or out-of-range values) and
+deeply frozen.
+
+Acceptance: `node --test scripts/test_motion_style.cjs` - 14 tests covering style and preset
+golden values, partial overrides without shared mutation, strict typed errors, determinism and
+call-order independence, primary parity with each shared primitive, complete attenuated
+secondary elements, terminal-frame stability, extreme settings, deep freezing and the UMD
+global. Contract: `references/contracts/motion-style.md`.
+
+Remaining research follow-ups from issue #91: rendered-preview evaluation of staging/attention
+hierarchy (hero vs secondary emitters), hybrid pose-to-pose timing anchors for smoke/fire/water/
+tentacles/ribbons, and the follow-up coverage audits for choreography and game FX. These need
+renderer/browser acceptance, not another numerical slice; no existing effect consumes
+`FxMotionStyle` yet.
