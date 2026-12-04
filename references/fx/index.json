@@ -764,7 +764,7 @@
     {
       "effectId": "fx.ice.ice-shatter",
       "category": "ice",
-      "path": "references/fx/ice/ice-shatter-reference.md",
+      "path": "references/fx/ice/ice-shatter.md",
       "keywords": [
         "ice shatter",
         "shattering ice",
@@ -772,6 +772,28 @@
         "разрушение льда",
         "розліт крижаних уламків",
         "руйнування льоду"
+      ],
+      "status": "reference-implementation",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "effectId": "fx.earth.ground-impact",
+      "category": "earth",
+      "path": "references/fx/earth/ground-impact.md",
+      "keywords": [
+        "ground impact",
+        "impact",
+        "dirt",
+        "dust ring",
+        "debris burst",
+        "удар по земле",
+        "удар об землю"
       ],
       "status": "reference-implementation",
       "dependsOnCoreIssues": [

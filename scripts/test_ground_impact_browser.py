@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""EARTH-01 G05 candidate browser acceptance; not a release certificate."""
+"""EARTH-01 G05 candidate browser acceptance; not a release certificate.
+
+Emits candidate-browser.json (compact summary) and candidate-report.json
+(FX-CORE-07 effect evidence report: phases, parameter witnesses, backend
+honesty, export and developer checks).
+"""
 import argparse
 import base64
 import hashlib
 import io
 import json
 import os
+import re
+import subprocess
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import zipfile
@@ -18,11 +25,24 @@ MODULES = ('curve-core.js', 'spacing-core.js', 'path-core.js', 'color-core.js',
            'shield-export.js')
 VENDORS = ('pixi-8.22.0.min.js', 'spine-pixi-v8-4.2.120.min.js')
 CROP = {'x':128,'y':192,'width':256,'height':256}
+FULL = {'x':0,'y':0,'width':512,'height':512}
+ROOT = Path(__file__).resolve().parents[1]
+BLUEPRINT = 'references/fx/earth/ground-impact.md'
 
 
 def check(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def blueprint():
+    """The ground-impact blueprint JSON block: effectId, version, parameters, phases."""
+    text = (ROOT / BLUEPRINT).read_text(encoding='utf-8')
+    return json.loads(re.search(r'```json\n(.*?)\n```', text, re.S).group(1))
+
+
+def source_commit():
+    return subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
 
 
 def archive(data):
@@ -62,6 +82,17 @@ def sequence(data, backend, settings, crop, count, *, require_motion=False):
         if require_motion:
             check(len(visible_pixel_hashes)>=2, 'expected at least two distinct visible decoded frames before terminal')
         return m,frames
+
+
+def decode_sequence(data, crop, count):
+    """Decode the real PNG frames of an already validated sequence archive."""
+    with archive(data) as z:
+        frames=[]
+        for i in range(count):
+            with Image.open(io.BytesIO(z.read(f'frames/frame_{i:05}.png'))) as im:
+                check(im.mode=='RGBA' and im.size==(crop['width'],crop['height']), 'PNG format/dimensions')
+                frames.append(im.copy())
+        return frames
 
 
 def developer(data, target, settings, crop, count, seconds, sample, options, sources):
@@ -130,12 +161,97 @@ def run_demo(browser,data,target,backend):
         finally:page.close()
 
 
+def gl_version(page, backend):
+    if backend == 'webgpu':
+        return None
+    return page.evaluate("""()=>{const c=document.querySelector('#surface canvas');if(!c)return null;
+      const g2=c.getContext('webgl2'),g=g2||c.getContext('webgl');return g?g.getParameter(g.VERSION):null;}""")
+
+
+def gpu_info(page, backend):
+    if backend == 'webgpu':
+        return page.evaluate("""async()=>{try{if(!navigator.gpu)return 'unavailable';const a=await navigator.gpu.requestAdapter();
+          if(!a)return 'unavailable';const i=a.info||{};return [i.vendor,i.architecture,i.device,i.description].filter(Boolean).join(' ')||'webgpu adapter';}catch{return 'unavailable';}}""")
+    return page.evaluate("""()=>{try{const c=document.querySelector('#surface canvas');
+      const g2=c.getContext('webgl2'),g=g2||c.getContext('webgl');if(!g)return 'unavailable';
+      const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):(g.getParameter(g.RENDERER)||'unavailable');}catch{return 'unavailable';}}""")
+
+
+def image_metrics(im):
+    check(im.mode == 'RGBA', 'PNG format')
+    pixels = im.tobytes()
+    visible = sum(1 for a in pixels[3::4] if a)
+    partial = sum(1 for a in pixels[3::4] if 0 < a < 255)
+    # Sub-2/255 readback quantisation is not a visible fringe.
+    dark = sum(1 for i in range(0, len(pixels), 4)
+               if pixels[i + 3] >= 16 and min(pixels[i], pixels[i + 1], pixels[i + 2]) < 32)
+    light = min((min(pixels[i], pixels[i + 1], pixels[i + 2]) * (pixels[i + 3] / 255) + 255 * (1 - pixels[i + 3] / 255)
+                 for i in range(0, len(pixels), 4)), default=255)
+    # In straight alpha a colour channel may exceed alpha; a premultiplied buffer cannot.
+    straight = sum(1 for i in range(0, len(pixels), 4)
+                   if 0 < pixels[i + 3] < 255 and max(pixels[i], pixels[i + 1], pixels[i + 2]) > pixels[i + 3])
+    corners = [im.getpixel((0, 0))[3], im.getpixel((im.width - 1, 0))[3],
+               im.getpixel((0, im.height - 1))[3], im.getpixel((im.width - 1, im.height - 1))[3]]
+    return {'visiblePixels': visible, 'partialPixels': partial, 'darkFringePixels': dark,
+            'maxAlpha': max(pixels[3::4]), 'opaquePixels': sum(1 for a in pixels[3::4] if a == 255),
+            'alphaSum': sum(pixels[3::4]), 'straightAlphaEvidence': straight,
+            'minCompositeOverWhite': round(light, 3), 'cornerAlpha': corners}
+
+
+def changed_pixels(a, b):
+    pa, pb = a.tobytes(), b.tobytes()
+    return sum(1 for i in range(0, len(pa), 4) if pa[i:i + 4] != pb[i:i + 4])
+
+
+WITNESS_H = """(s) => {
+  const H = {
+    defaults: () => FxGroundImpact.defaults(),
+    compile: (cfg) => FxGroundImpact.compile(cfg),
+    layers: () => FxGroundImpact.LAYERS.slice(),
+    authoring: () => FxGroundImpactAuthoring
+  };
+  return FxGroundImpactWitnesses.audit(H, s);
+}"""
+
+
+def not_run_report(bp, settings, backend, reason):
+    """A structurally complete FX-CORE-07 report that claims no measurement."""
+    env = {'browser': None, 'device': None, 'platform': None, 'requestedBackend': None, 'actualBackend': None,
+           'glVersion': None, 'gpu': None, 'offline': None, 'networkRequests': None}
+    checks = []
+    for phase in bp['phases']:
+        checks.append({'id': 'phase.' + phase['id'], 'kind': 'visual',
+                       'expected': 'Blueprint phase ' + phase['id'] + ' measured on a real backend',
+                       'actual': None, 'tolerance': {}, 'status': 'NOT RUN', 'evidence': [], 'reason': reason})
+    for parameter in bp['parameters']:
+        checks.append({'id': 'parameter.' + parameter['key'], 'kind': 'numeric',
+                       'expected': 'Measured scalar witness for ' + parameter['key'],
+                       'actual': None, 'tolerance': {}, 'status': 'NOT RUN', 'evidence': [], 'reason': reason})
+    checks.append({'id': 'backend.actual', 'kind': 'backend', 'expected': backend,
+                   'actual': None, 'tolerance': {}, 'status': 'NOT RUN', 'evidence': [], 'reason': reason})
+    return {'schemaVersion': 1, 'effectId': EFFECT, 'effectVersion': bp['effectVersion'],
+            'sourceCommit': source_commit(), 'status': 'NOT RUN', 'environment': env,
+            'fixture': {'seed': settings['seed'], 'settings': settings,
+                        'width': 512, 'height': 512, 'fps': 60,
+                        'asset': 'procedural (no Spine asset loaded)', 'frameTimesSeconds': [0, 0.05, 0.1]},
+            'checks': checks,
+            'warnings': ['Requested backend unavailable: no browser rendering was certified.',
+                         'Visual review is an automated pixel-metric audit, not a human visual pass.']}
+
+
 def run(html, backend, output):
     from playwright.sync_api import sync_playwright
+    bp = blueprint()
     check(html.is_file(), 'build standalone HTML first')
     output.mkdir(parents=True,exist_ok=True)
     check(not any(output.iterdir()), 'evidence directory must be empty')
-    report={'status':'FAIL','requestedBackend':backend,'actualBackend':None,'htmlSha256':hashlib.sha256(html.read_bytes()).hexdigest(),'checks':[],'pageErrors':[],'network':[],'remaining':['visual review','all individual parameter witnesses','architecture','physical-device performance']}
+    report={'status':'FAIL','requestedBackend':backend,'actualBackend':None,'htmlSha256':hashlib.sha256(html.read_bytes()).hexdigest(),'checks':[],'witnesses':[],'pageErrors':[],'network':[],'remaining':['visual review','all individual parameter witnesses','architecture','physical-device performance']}
+    fx={'schemaVersion':1,'effectId':EFFECT,'effectVersion':bp['effectVersion'],'sourceCommit':None,
+        'status':'FAIL','environment':{},'fixture':{},'checks':[],
+        'warnings':['Candidate evidence only; no release certification in this file.',
+                    'Visual review is an automated pixel-metric audit, not a human visual pass.',
+                    'Physical-device performance is not measured by this report.',
+                    'The blueprint phase times are normalized fractions of the 40-frame one-shot.']}
     try:
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=os.environ.get('GROUND_HEADED')!='1',executable_path=os.environ.get('BROWSER_EXECUTABLE'),args=json.loads(os.environ.get('GROUND_BROWSER_ARGS','[]')))
@@ -152,7 +268,15 @@ def run(html, backend, output):
                 check(not report['pageErrors'] and not report['network'],'startup page/network error')
                 if page.locator('#actual').inner_text().split(' ')[0]!=backend:
                     check(not probe(page,backend),'backend available but editor failed: '+page.locator('#status').inner_text())
-                    report.update(status='NOT RUN',error='Requested backend unavailable');return report
+                    report.update(status='NOT RUN',error='Requested backend unavailable')
+                    try:
+                        settings=json.loads(page.locator('#preset').input_value() or 'null')
+                    except Exception:
+                        settings=None
+                    if not settings or 'layers' not in settings:
+                        settings=page.evaluate("()=>FxGroundImpact.defaults()")
+                    fx=not_run_report(bp,settings,backend,'Requested backend unavailable: '+page.locator('#status').inner_text())
+                    return report
                 check(page.locator('#status').get_attribute('data-error')=='false','preview not ready')
                 report['actualBackend']=backend
                 check(page.evaluate('PIXI.VERSION')=='8.22.0','Pixi runtime pin')
@@ -183,6 +307,41 @@ def run(html, backend, output):
                     _,layer=sequence(download('exportPng','only-'+kind+'.zip'),backend,cfg,CROP,42)
                     check(any(v for _,v in layer[:39])==(kind!='none') and not any(v for _,v in layer[39:]),'independent layer: '+kind)
                 apply(base);report['checks'].append('actual backend, 42 frames, distinct visible decoded frames, peak/terminal, independent layers, camera/guide/preview time byte parity')
+                # --- Blueprint phase captures from the real bake scene ---
+                def capture(name,cfg,t,region=FULL):
+                    raw=bytes(page.evaluate('''async ({cfg,t,region,backend})=>{
+                      const s=await FxGroundImpactBake.sceneFactory()({settings:cfg,backend,crop:region});
+                      try{return Array.from(await FxShieldExport.encodePng(await s.readFrame(t)));}finally{s.destroy();}
+                    }''',{'cfg':cfg,'t':t,'region':region,'backend':backend}))
+                    (output/(name+'.png')).write_bytes(raw)
+                    with Image.open(io.BytesIO(raw)) as im:
+                        check(im.mode=='RGBA' and im.size==(region['width'],region['height']),'capture format')
+                        return im.copy()
+                impact=capture('impact',base,0)
+                spread=capture('spread',base,bp['phases'][1]['at']*39/60)
+                settle=capture('settle',base,39/60)
+                check(impact.getchannel('A').getbbox() is not None,'impact invisible')
+                check(spread.getchannel('A').getbbox() is not None,'spread invisible')
+                check(settle.getchannel('A').getbbox() is None,'settle not transparent')
+                report['checks'].append('blueprint-phases-impact-spread-settle')
+                # --- 512x512 40-frame export metrics of the effect alone ---
+                for k,v in [('exportWidth',512),('exportHeight',512),('exportX',0),('exportY',0),('exportFrames',40)]:page.locator('#'+k).fill(str(v))
+                raw=download('exportPng','full-512.zip')
+                sequence(raw,backend,base,FULL,40,require_motion=True)
+                full_frames=decode_sequence(raw,FULL,40)
+                export_metrics=[image_metrics(im) for im in full_frames]
+                visible_frames=[x for x in export_metrics if x['visiblePixels']>0]
+                check(len(visible_frames)>=5,'export has too few visible frames')
+                check(all(x['darkFringePixels']<=max(1,x['visiblePixels']//100) for x in export_metrics),'export dark fringe')
+                check(all(not any(x['cornerAlpha']) for x in export_metrics),'opaque corner')
+                check(max(x['opaquePixels'] for x in export_metrics)<512*512//4,'opaque square')
+                check(all(x['minCompositeOverWhite']>=64 for x in visible_frames),'dark composite over light background')
+                check(len({im.tobytes() for im in full_frames})>2,'export frames do not move')
+                check(max(x['straightAlphaEvidence'] for x in export_metrics)>0,'no straight-alpha evidence')
+                buf=io.BytesIO();full_frames[10].save(buf,format='PNG')
+                (output/'export-frame-10.png').write_bytes(buf.getvalue())
+                for k,v in [('exportWidth',256),('exportHeight',256),('exportX',0),('exportY',64),('exportFrames',42)]:page.locator('#'+k).fill(str(v))
+                report['checks'].append('512x512-40-frame-straight-alpha-export-metrics')
                 page.get_by_role('button',name='Load sample',exact=True).click()
                 page.wait_for_function("!document.getElementById('backend').disabled")
                 check(page.locator('#status').inner_text()=='Source accepted','sample load failed')
@@ -203,10 +362,95 @@ def run(html, backend, output):
                     report['developerBackends'][target]=run_demo(browser,data,target,backend)
                 check(not report['network'] and not report['pageErrors'],'editor page/network error')
                 report['checks'].append('sample, extended Spine bake, exact developer sources/assets, offline demo startup and teardown')
-                report['status']='PASS'
+                # --- In-page numerical witnesses over the real ground-impact modules ---
+                page.locator('#defaults').click()
+                page.wait_for_function("!document.getElementById('backend').disabled",timeout=180000)
+                check(page.locator('#status').get_attribute('data-error')=='false',page.locator('#status').inner_text())
+                witness_base=read()
+                page.add_script_tag(path=str(ROOT/'scripts/ground_impact_witnesses.cjs'))
+                witnesses=page.evaluate(WITNESS_H,witness_base)
+                check(witnesses and len([w for w in witnesses if w['id'].startswith('parameter.')])==len(bp['parameters']),'parameter witness count')
+                check(all(w['status']=='PASS' for w in witnesses),'witnesses failed: '+str([w['id'] for w in witnesses if w['status']!='PASS']))
+                report['witnesses']=witnesses
+                # --- FX-CORE-07 effect report ---
+                platform=page.evaluate("(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform")
+                env={'browser':browser.version,'device':platform,'platform':platform,
+                     'requestedBackend':'webgpu' if backend=='webgpu' else 'webgl','actualBackend':backend,
+                     'glVersion':gl_version(page,backend),'gpu':gpu_info(page,backend),
+                     'offline':True,'networkRequests':len(report['network'])}
+                check(isinstance(env['glVersion'],str) or backend=='webgpu','missing GL version')
+                check(env['gpu'] not in (None,'','unavailable'),'missing GPU identity')
+                fx['environment']=env
+                fx['fixture']={'seed':witness_base['seed'],'settings':witness_base,'width':512,'height':512,'fps':60,
+                               'asset':'procedural (no Spine asset loaded)','frameTimesSeconds':[0,0.05,0.1]}
+                def evidence(name):
+                    data=(output/name).read_bytes()
+                    check(name.lower().endswith('.png'),'evidence must be a PNG')
+                    return {'path':name,'sha256':hashlib.sha256(data).hexdigest()}
+                checks=[]
+                impact_m,spread_m,settle_m=image_metrics(impact),image_metrics(spread),image_metrics(settle)
+                phase_data={
+                    'impact':{'file':'impact.png',
+                              'actual':{'visiblePixels':impact_m['visiblePixels'],'maxAlpha':impact_m['maxAlpha'],
+                                        'changedPixels':changed_pixels(impact,settle)},
+                              'ok':impact.getchannel('A').getbbox() is not None,
+                              'expected':'Blueprint phase impact (0): ring flash and first debris burst at the contact point'},
+                    'spread':{'file':'spread.png',
+                              'actual':{'visiblePixels':spread_m['visiblePixels'],'maxAlpha':spread_m['maxAlpha'],
+                                        'changedPixels':changed_pixels(spread,impact)},
+                              'ok':spread.getchannel('A').getbbox() is not None and changed_pixels(spread,impact)>0,
+                              'expected':'Blueprint phase spread (0.3): ring expands, debris arcs under gravity, dust trails the launches'},
+                    'settle':{'file':'settle.png',
+                              'actual':{'visiblePixels':settle_m['visiblePixels'],'maxAlpha':settle_m['maxAlpha'],
+                                        'changedPixels':changed_pixels(settle,spread)},
+                              'ok':settle.getchannel('A').getbbox() is None,
+                              'expected':'Blueprint phase settle (1): ring and dust fade out; terminal frame is fully transparent'}}
+                for phase in bp['phases']:
+                    item=phase_data[phase['id']]
+                    checks.append({'id':'phase.'+phase['id'],'kind':'visual','expected':item['expected'],
+                                   'actual':item['actual'],'tolerance':{},
+                                   'status':'PASS' if item['ok'] else 'FAIL',
+                                   'evidence':[evidence(item['file'])]})
+                checks.extend({'id':w['id'],'kind':w['kind'],'expected':w['expected'],'actual':w['actual'],
+                               'tolerance':w['tolerance'],'status':w['status'],'evidence':[]} for w in witnesses)
+                checks.append({'id':'backend.actual','kind':'backend','expected':backend,'actual':env['actualBackend'],
+                               'tolerance':{},'status':'PASS','evidence':[]})
+                checks.append({'id':'export.png','kind':'export',
+                               'expected':'The 40-frame 512x512 UI bake decodes as straight-alpha PNGs with no dark fringe, opaque square or dark composite over light',
+                               'actual':{'frames':len(export_metrics),'width':512,'height':512,
+                                         'maxAlpha':max(x['maxAlpha'] for x in export_metrics),
+                                         'minCompositeOverWhite':min(x['minCompositeOverWhite'] for x in export_metrics),
+                                         'cornerAlpha':max(max(x['cornerAlpha']) for x in export_metrics),
+                                         'darkFringePixels':sum(x['darkFringePixels'] for x in export_metrics),
+                                         'opaquePixels':max(x['opaquePixels'] for x in export_metrics),
+                                         'straightAlphaEvidence':max(x['straightAlphaEvidence'] for x in export_metrics),
+                                         'visibleFrames':len(visible_frames)},
+                               'tolerance':{},'status':'PASS','evidence':[evidence('export-frame-10.png')]})
+                checks.append({'id':'developer.offline','kind':'export',
+                               'expected':'Both developer ZIPs carry the exact modules, pins, preset and asset identities',
+                               'actual':report['developerBackends'],'tolerance':{},'status':'PASS','evidence':[]})
+                wmap={w['id']:w for w in witnesses}
+                layers_ok=all(wmap['layer.'+k]['status']=='PASS' for k in LAYERS)
+                checks.append({'id':'layers.independent','kind':'numeric',
+                               'expected':'Each layer switch is independently visible and "none" is empty',
+                               'actual':{'layers':[*LAYERS,'none'],
+                                         'witnesses':{k:wmap['layer.'+k]['status'] for k in LAYERS}},
+                               'tolerance':{},'status':'PASS' if layers_ok else 'FAIL','evidence':[]})
+                fx['checks']=checks
+                fx['status']='PASS' if all(c['status']=='PASS' for c in checks) else ('NOT RUN' if any(c['status']=='NOT RUN' for c in checks) else 'FAIL')
+                fx['sourceCommit']=source_commit()
+                report['status']=fx['status']
+                report['limitations']=['Developer ESM is exercised by the separate Vite release gate; screenshots require visual review.']
+                check(not report['pageErrors'] and not report['network'],'final page/network error')
             finally:browser.close()
     except Exception as e:report['error']=str(e)
-    finally:(output/'candidate-browser.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    finally:
+        if fx['checks']:
+            (output/'candidate-report.json').write_text(json.dumps(fx,indent=2,allow_nan=False),encoding='utf-8')
+        report['evidence']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+                            for p in sorted(output.iterdir())
+                            if p.is_file() and p.name not in ('candidate-browser.json','candidate-report.json')}
+        (output/'candidate-browser.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     return report
 
 

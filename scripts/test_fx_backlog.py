@@ -19,12 +19,12 @@ class BacklogTests(unittest.TestCase):
         self.assertEqual(len(self.data['core']), 8)
         self.assertEqual(sum(r['localEffectId'] is not None for r in rows), 32)
 
-    def test_ice_shatter_candidate_is_linked_but_unverified(self):
+    def test_ice_shatter_is_linked(self):
         for query in ('ICE-02', '35', 'Ice Shatter'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['issue'], 35)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.ice.ice-shatter')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
 
     def test_exact_selection_never_substitutes_a_similar_effect(self):
         for key in ('GAME-02', 'game-02', '41', 'Hit Sparks'):
@@ -32,48 +32,48 @@ class BacklogTests(unittest.TestCase):
             self.assertEqual(result['issue'], 41)
             self.assertEqual(result['source'], 'local-blueprint')
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.game.hit-sparks')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
         for key in ('hit', 'hit flash', 'frost dissolve', 'fire', '999'):
             with self.assertRaises(ValueError):
                 B.select(self.data, self.registry, key)
 
-    def test_blizzard_specification_is_linked_but_unverified(self):
+    def test_blizzard_is_linked(self):
         for query in ('AIR-03', '25', 'Blizzard'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['issue'], 25)
             self.assertEqual(result['source'], 'local-blueprint')
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.air.blizzard')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
 
-    def test_rolling_fog_candidate_is_linked_but_unverified(self):
+    def test_rolling_fog_is_linked(self):
         for query in ('AIR-04', '26', 'Rolling Fog'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['issue'], 26)
             self.assertEqual(result['source'], 'local-blueprint')
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.air.rolling-fog')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
 
-    def test_muzzle_candidate_is_linked_but_unverified(self):
+    def test_muzzle_is_linked(self):
         for query in ('GAME-01', '40', 'Muzzle Flash'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.game.muzzle-flash')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
 
-    def test_sword_slash_candidate_is_linked_but_unverified(self):
+    def test_sword_slash_is_linked(self):
         for query in ('GAME-03', '42', 'Sword Slash'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['issue'], 42)
             self.assertEqual(result['source'], 'local-blueprint')
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.game.sword-slash')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
             self.assertIn('references/contracts/path-geometry.md', result['contracts'])
 
-    def test_chain_lightning_candidate_is_linked_but_unverified(self):
+    def test_chain_lightning_is_linked(self):
         for query in ('ELEC-02', '38', 'Chain Lightning'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['issue'], 38)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.ice.chain-lightning')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
             self.assertIn('references/contracts/path-geometry.md', result['contracts'])
         self.assertEqual(B.select(self.data, self.registry, 'ELEC-03')['localBlueprint']['effectId'],
                          'fx.ice.electric-aura')
@@ -87,32 +87,32 @@ class BacklogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Local category mismatch'):
                 B.validate(data, registry)
 
-    def test_electric_aura_candidate_is_linked_but_unverified(self):
+    def test_electric_aura_is_linked(self):
         for query in ('ELEC-03', '39', 'Electric Aura'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.ice.electric-aura')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
             self.assertIn('references/contracts/path-geometry.md', result['contracts'])
 
-    def test_energy_candidate_is_linked_but_unverified(self):
+    def test_energy_is_linked(self):
         for query in ('GAME-04', '43', 'Energy Projectile'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.game.energy-projectile')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
             self.assertIn('references/contracts/path-geometry.md', result['contracts'])
 
-    def test_dissolve_candidate_is_linked_but_unverified(self):
+    def test_dissolve_is_linked(self):
         for query in ('GAME-11', '50', 'Dissolve / Disintegration'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.game.dissolve')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
             self.assertIn('references/contracts/path-geometry.md', result['contracts'])
 
-    def test_falling_leaves_candidate_is_linked_but_unverified(self):
+    def test_falling_leaves_is_linked(self):
         for query in ('EARTH-04', '32', 'Falling Leaves'):
             result = B.select(self.data, self.registry, query)
             self.assertEqual(result['localBlueprint']['effectId'], 'fx.earth.falling-leaves')
-            self.assertEqual(result['localBlueprint']['status'], 'specification-only')
+            self.assertEqual(result['localBlueprint']['status'], 'reference-implementation')
 
     def test_shockwave_reference_is_linked(self):
         for query in ('GAME-05', '44', 'Shockwave Ring'):
@@ -132,9 +132,10 @@ class BacklogTests(unittest.TestCase):
         self.assertEqual(dash['localBlueprint']['effectId'], 'fx.game.teleport-dash')
         self.assertEqual(dash['localBlueprint']['status'], 'reference-implementation')
         torch = B.select(self.data, self.registry, 'FIRE-01')
-        snow = B.select(self.data, self.registry, 'AIR-02')
         self.assertEqual(torch['localBlueprint']['status'], 'reference-implementation')
-        self.assertEqual(snow['localBlueprint']['status'], 'specification-only')
+        statuses = {e['effectId']: e['status'] for e in self.registry['entries']}
+        self.assertEqual(statuses['fx.ice.frost-dissolve'], 'specification-only')
+        self.assertEqual(statuses['fx.game.hit-flash'], 'specification-only')
         self.assertNotIn('path-geometry.md', ' '.join(torch['contracts']))
         self.assertIn('references/contracts/path-geometry.md', B.select(self.data, self.registry, 'GAME-03')['contracts'])
         self.assertTrue(torch['specificationUrl'].endswith('/issues/11'))

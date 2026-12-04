@@ -24,7 +24,7 @@ The small [index.json](index.json) is the machine-readable routing index. Each e
 | EARTH | [Falling Leaves](earth/falling-leaves.md) | **Implementation candidate (acceptance pending)**, independent foreground/background sprites and optional gusts, 120-frame loop | parameters, curves, spacing, emitters, colors, timeline |
 | ICE | [Chain Lightning](ice/chain-lightning.md) | **Implementation candidate (acceptance pending)**, ordered multi-target arcs, independent branches and impact glow | parameters, curves, spacing, pathGeometry, emitters, colors, timeline |
 | ICE | [Electric Aura](ice/electric-aura.md) | **Implementation candidate (acceptance pending)**, periodic tapered electric arcs, independent halo and sparks | parameters, curves, spacing, pathGeometry, emitters, colors, timeline |
-| ICE | [Ice Shatter](ice/ice-shatter-reference.md) | **Implementation candidate (acceptance pending)**, five independently anchored fracture/shard/flash/mist layers | parameters, curves, spacing, emitters, colors, timeline |
+| ICE | [Ice Shatter](ice/ice-shatter.md) | **Reference implementation**, five independently anchored fracture/shard/flash/mist layers | parameters, curves, spacing, emitters, colors, timeline |
 | ICE | [Frost dissolve](ice/frost-dissolve.md) | **Specification only**, not a shipped editor | parameters, curves, colors, timeline |
 | GAME | [Hit flash](game/hit-flash.md) | **Specification only**, not a shipped editor | parameters, curves, timeline |
 | GAME | [Loot Sparkle](game/loot-sparkle.md) | **Reference implementation**, independent 40-frame pickup and 60-frame idle sparkle; build offline editor with Python | parameters, curves, spacing, emitters, colors, timeline |
