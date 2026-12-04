@@ -77,4 +77,58 @@ NOT RUN: browser/UMD global-path check, GPU parity or shader comparison, integra
 4. Optional totalistic 5-cell rule codes to make A273708-style rules directly expressible.
 5. Registry update: `references/math-research/registry.json` was not modified in this slice; the verified findings above are ready for a later registry entry.
 
+## 6. Performance and memory baseline (slice 2)
+
+Scope: CPU-only measurement of `FxCA` versus the existing `cellular-front` BFS. No shader or GPU backend exists in this repository, so no GPU number is reported - see the NOT RUN plan in 6.4. This supersedes the "performance benchmarking" NOT RUN item recorded in section 4; the GPU comparison remains NOT RUN. Existing effects, editors and blueprints were not modified.
+
+### 6.1 Method
+
+`node --expose-gc scripts/bench_ca_core.cjs` (add `--json` for the machine-readable report; the script is Node stdlib only and requires nothing from the repo but the two modules):
+
+- Deterministic seed `0x12345678`, seeded density 0.3, `life` B3/S23, Moore neighbourhood, `wrap` boundary.
+- Sizes 64x64, 128x128, 256x256; 50 steps per `run()`; 1 warmup run; each sample is a batch calibrated to last at least 20 ms; median of 5 samples with min/max reported; timing via `process.hrtime.bigint()`.
+- `ca-life-run`: one `run()` of 50 steps, divided by 50 -> ms per step. `front-bfs-full`: one `compile()` with a single centre nucleus and `maxSteps = ceil(size/2)`, which visits every cell exactly once. One full-grid BFS visit probes exactly cells x 8 neighbours, the same neighbour-probe count as one FxCA step over the whole grid, so the two are compared per sweep. They remain different algorithms: the BFS is one irreversible monotone sweep, FxCA is N synchronous generations. The comparison is per equivalent sweep and is never summed across different amounts of work.
+- `ca-mask` / `front-mask`: full-grid raster export (`toMask` / `maskAt`), ms per frame.
+- Heap: `heapUsed` before/after one isolated run, with `global.gc()` before it and the measured result kept reachable. This is a post-run delta, not a sampled peak: it includes garbage produced by the run that has not been collected, so it is an upper-bound-ish reading, not an exact peak. Without `--expose-gc` the harness labels the row `approx-no-gc` instead of pretending to be exact.
+- Environment: Windows 11, git-bash, Node v24.22.3, AMD Ryzen 5 8400F 6-Core Processor (12 threads), 32377 MiB total memory per `os.totalmem()`.
+
+### 6.2 Measured results
+
+One run on the machine above. `units/s` is derived from the median; spread is `(max-min)/median`.
+
+| Size | Case | Unit | Median | Min | Max | Spread | Units/s | Heap delta |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 64x64 | ca-life-run | step | 1.118 ms | 1.006 ms | 1.199 ms | 17.3% | 894.4 | 992.4 KiB |
+| 64x64 | front-bfs-full | sweep | 0.420 ms | 0.404 ms | 0.428 ms | 5.8% | 2380.9 | 490.4 KiB |
+| 64x64 | ca-mask | frame | 0.010 ms | 0.009 ms | 0.011 ms | 19.9% | 98582.9 | 4.2 KiB |
+| 64x64 | front-mask | frame | 0.009 ms | 0.008 ms | 0.010 ms | 18.1% | 113134.2 | 3.8 KiB |
+| 128x128 | ca-life-run | step | 4.026 ms | 3.575 ms | 4.261 ms | 17.1% | 248.4 | 1.11 MiB |
+| 128x128 | front-bfs-full | sweep | 1.640 ms | 1.609 ms | 1.852 ms | 14.8% | 609.8 | 1.12 MiB |
+| 128x128 | ca-mask | frame | 0.039 ms | 0.038 ms | 0.042 ms | 9.8% | 25440.2 | 1.3 KiB |
+| 128x128 | front-mask | frame | 0.047 ms | 0.042 ms | 0.061 ms | 40.0% | 21139.6 | 456 B |
+| 256x256 | ca-life-run | step | 13.951 ms | 13.889 ms | 14.663 ms | 5.5% | 71.7 | 3.97 MiB |
+| 256x256 | front-bfs-full | sweep | 6.181 ms | 6.065 ms | 6.604 ms | 8.7% | 161.8 | 1007.2 KiB |
+| 256x256 | ca-mask | frame | 0.165 ms | 0.158 ms | 0.166 ms | 5.4% | 6047.4 | 912 B |
+| 256x256 | front-mask | frame | 0.118 ms | 0.113 ms | 0.135 ms | 18.5% | 8490.8 | 456 B |
+
+### 6.3 Reading the numbers
+
+- **FxCA is slower per equivalent sweep, and that is reported as measured.** Median ratios ca-life-run / front-bfs-full: 2.66x at 64x64, 2.45x at 128x128, 2.26x at 256x256. Both scale roughly linearly with cell count (4x cells -> 3.5-3.9x time).
+- Code-visible reason (not a separate profile): every `run()` step re-validates and copies the grid (`state()`), re-normalises the rule and allocates a fresh `Uint8Array`, while the BFS validates once at compile and writes into preallocated arrival/queue arrays. The BFS also does one monotone pass; the CA does a full neighbour sweep per generation.
+- Mask export is comparable within noise; there is no consistent winner (the 128x128 front-mask row has 40% spread).
+- Heap deltas are larger for the CA run (992 KiB / 1.11 MiB / 3.97 MiB) than for one BFS compile, consistent with one new grid allocation per step; the BFS uses fixed typed arrays (about 9 bytes/cell plus JS overhead).
+- These are observations from one machine and one process, not a performance guarantee, and say nothing about GPU, browser or mobile behavior.
+
+### 6.4 CPU vs GPU comparison: planned, NOT RUN
+
+No CA shader, CA editor or GPU harness exists in this repository, so nothing was run and no backend result is reported. What would be needed for a real comparison:
+
+1. **Shader path**: a GPU implementation of the CA step (ping-pong textures, rule encoded in a lookup or branch, boundary mode via sampler wrap or manual clamp), as a Pixi filter (WebGL) or a WebGPU compute pass. None exists.
+2. **Editor / driver**: something that runs the shader with the same seeded grid, rule, steps and boundary as the CPU reference. The repo's editors are per-effect; there is no CA editor.
+3. **Browser harness**: a Playwright-style driver with backend selection, like `scripts/test_freeze_spread_browser.py` already does for the Freeze Spread editor (WebGL1/WebGL2/WebGPU, with GPU canvas readback). That harness cannot be reused as-is because there is no CA editor page to drive.
+4. **Parity gate first**: exact bit equality between CPU and GPU output after N steps across several seeds, sizes, rules and boundaries. Timing is only meaningful after parity passes; otherwise the comparison measures different work.
+5. **GPU timing**: `EXT_disjoint_timer_query_webgl2` for WebGL2 or timestamp queries for WebGPU, warmup dispatches, median of many dispatches, and upload/readback cost reported separately from kernel time. Small grids will be dispatch-bound; any speedup claim needs the measured crossover, not an assumption.
+
+Until 1-5 exist, no CPU/GPU speedup claim is made.
+
 #92 remains open.
