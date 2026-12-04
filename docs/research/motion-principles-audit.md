@@ -291,17 +291,31 @@ Searched `references/contracts/`, `assets/*/src/`, `scripts/` and `docs/` for `s
 Contracts: `references/contracts/curves.md`, `motion-choreography.md`, `motion-spine42.md`,
 `parameters.md`, `emitters.md`, `spacing.md`.
 
-### 2.3 Duplicated ad-hoc motion in effects (read-only observations)
+### 2.3 Duplicated ad-hoc motion in effects (M11 migration queue)
 
-Several effects hand-roll cosine pulses instead of using a shared core:
+Cosine pulses that hand-roll `FxMotion.breathing` (periodic pulses only; rotations, polar
+placement, spiral paths and noise fields are one-off math and are not listed):
 
-- `assets/electric-aura/src/aura-core.js`: `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse.
-- `assets/energy-projectile/src/energy-core.js`: `coreSeedAlpha` cosine modulation.
-- `assets/falling-leaves/src/leaves-runtime.js`: cosine leaf sway.
-- Various effects compute local `Math.cos`/`Math.exp` envelopes per particle.
+| Location | Duplicated pulse | M11 state |
+|---|---|---|
+| `assets/frost-aura/src/frost-core.js` (`timetable`) | `rate=base*(1+.5*Math.cos(TAU*c.pulseRate*t))` fleck/vapor emission rate | **migrated** to `FxMotion.breathing` (first M11 effect) |
+| `assets/electric-aura/src/aura-core.js:30` | `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse over normalized time | remaining |
+| `assets/electric-aura/src/aura-core.js:67` | `(1+.65*Math.cos(TAU*c.pulseRate*t))` emission-rate pulse | remaining |
+| `assets/energy-projectile/src/energy-core.js:18` | `coreSeedAlpha` cosine modulation | remaining |
+| `assets/energy-projectile/src/energy-core.js:111` | `.65+.35*Math.cos(TAU*c.orbitPulseHz*age)` orbit pulse | remaining |
+| `assets/falling-leaves/src/leaves-runtime.js:26` | `.88+.12*Math.cos(t*12*Math.PI)` leaf sway | remaining |
+| `assets/loot-sparkle/src/loot-core.js:117` | `.75+.25*Math.cos(TAU*(...))` twinkle | remaining |
+| `assets/waterfall/src/waterfall-runtime.js:42` | `.88+.12*Math.cos(2*Math.PI*u*5)` shimmer | remaining |
+| `assets/magic-shield/src/shield-clock.js:37` | `(1-Math.cos(2*Math.PI*phase))/2` phase envelope | remaining (envelope, not breathing) |
+| `assets/healing-aura/src/healing-core.js:61` | `(1-Math.cos(TAU*turns))/2` pulse layer | remaining (envelope, not breathing) |
+| `assets/poison-cloud/src/poison-core.js:114` | `(1-Math.cos(TAU*u))/2` diffusion ramp | one-off envelope; not a breathing pulse |
 
-These are **not changed in this slice**. They are listed so a later, separately approved slice
-can migrate them to `FxMotion.breathing` with per-effect acceptance.
+Classification used here: a **pulse** repeats with a period and scales an emission rate, glow
+or alpha; **one-off math** covers rotation/transform cosines, polar placement, spiral/arc
+paths, noise fields and `(1-cos)/2` ramps that shape a single lifetime.
+
+Only Frost Aura is changed by M11 so far. Every other entry remains untouched and needs its
+own per-effect acceptance before migration.
 
 ### 2.4 Gap analysis against the requested primitive set
 
@@ -398,7 +412,7 @@ anticipation are value curves, not time warps.
 | M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
 | M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
-| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance | M09 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (started: Frost Aura, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
@@ -412,6 +426,22 @@ No slice may change existing effects or blueprints without its own approval and 
   `scripts/test_motion_choreography.cjs`, `scripts/test_motion_curve.cjs`.
 - `npm run arch:deps` — no dependency violations.
 - Numerical acceptance is not renderer certification. No GPU, browser or visual claim is made.
+
+### M11 acceptance: Frost Aura (first effect)
+
+- `assets/frost-aura/src/frost-core.js` samples
+  `FxMotion.breathing({periodSeconds, center:1, amplitude:.5, phaseCycles:0})` in its
+  timetable; `pulseRate:0` keeps the constant average (`1.5x` base). `motion-core.js` is part
+  of the Frost Aura developer handoff (`FILES`) and the CPU harness load order.
+- Golden capture before/after (9 presets: pulseRate 0/1.2/4/8, flecks 30/100, 20 frames,
+  oneShot, high quality): event counts, primitive bounds and vertex bounds are identical; the
+  maximum event-time drift is 3.3e-16 s (period folding inside `breathing`, not a visible
+  change).
+- Documented tolerance: `periodSeconds` is capped at the primitive's 3600 s contract maximum,
+  reachable only below 1/3600 Hz; over the ≤60 s effect that bounds the phase drift at
+  < 0.0167 cycles and the rate error below 0.3 %.
+- Suites green: `test_frost_aura_core/developer/editor/export/layers/pose/runtime.cjs` and
+  `test_frost_aura_builder.py`.
 
 ## 7. Limits
 

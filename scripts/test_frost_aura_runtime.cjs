@@ -16,7 +16,7 @@ function suite(read, A, test) {
   const P = new Function('navigator', 'document', 'window', 'self', read(vendor + 'pixi-8.22.0.min.js') + '\nreturn PIXI;')({ userAgent: 'Chromium', platform: 'Linux' }, doc, win, win); win.PIXI = P;
   const Sp = new Function('PIXI', 'window', 'self', 'require', read(vendor + 'spine-pixi-v8-4.2.120.min.js') + '\nreturn spine;')(P, win, win, n => { if (n === 'pixi.js') return P; throw Error(n); });
   const mods = {};
-  for (const p of [...['curve', 'spacing', 'path', 'color'].map(n => shared + n + '-core.js'), ...['core', 'anchors', 'runtime'].map(n => fx + 'frost-' + n + '.js')]) {
+  for (const p of [...['curve', 'spacing', 'path', 'color', 'motion'].map(n => shared + n + '-core.js'), ...['core', 'anchors', 'runtime'].map(n => fx + 'frost-' + n + '.js')]) {
     const m = { exports: {} };
     new Function('module', 'require', read(p))(m, n => { const k = n.split('/').at(-1); if (!Object.hasOwn(mods, k)) throw Error(n); return mods[k]; });
     mods[p.split('/').at(-1)] = m.exports;

@@ -4,7 +4,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxFrostDeveloper=api;
 })(globalThis,function(){
  'use strict';
- const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','shockwave-spine.js','frost-core.js','frost-anchors.js','frost-pose.js','frost-runtime.js','frost-authoring.js','shield-export.js','frost-export.js','frost-bake.js']);
+ const FILES=Object.freeze(['curve-core.js','spacing-core.js','path-core.js','color-core.js','motion-core.js','shockwave-spine.js','frost-core.js','frost-anchors.js','frost-pose.js','frost-runtime.js','frost-authoring.js','shield-export.js','frost-export.js','frost-bake.js']);
  const VENDORS=Object.freeze(['pixi-8.22.0.min.js','spine-pixi-v8-4.2.120.min.js']);
  const MiB=1048576,enc=s=>new TextEncoder().encode(s),copy=v=>JSON.parse(JSON.stringify(v)),fail=m=>{throw Error('Frost Aura developer: '+m);};
  // Same controller in the Vite and zero-install local HTTP examples.

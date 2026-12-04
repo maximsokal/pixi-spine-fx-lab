@@ -2,12 +2,12 @@
 (function(root,make){
  'use strict';
  const load=(name,path)=>root[name]||(typeof require==='function'?require(path):null);
- const api=Object.freeze(make(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxPath','../../template/src/path-core.js'),load('FxColors','../../template/src/color-core.js')));
+ const api=Object.freeze(make(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxPath','../../template/src/path-core.js'),load('FxColors','../../template/src/color-core.js'),load('FxMotion','../../template/src/motion-core.js')));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxFrostAura=api;
-})(globalThis,function(C,S,P,K){
+})(globalThis,function(C,S,P,K,M){
  'use strict';
- if(!C||!S||!P||!K)throw Error('Frost Aura dependencies');
- const FPS=60,TAU=2*Math.PI,RAD=Math.PI/180,EPS=1e-8,MAX_EVENTS=4096,MAX_VERTICES=8192,LAYERS=Object.freeze(['halo','flecks','vapor']),BUDGETS=Object.freeze({low:96,balanced:240,high:480});
+ if(!C||!S||!P||!K||!M)throw Error('Frost Aura dependencies');
+ const FPS=60,RAD=Math.PI/180,EPS=1e-8,MAX_EVENTS=4096,MAX_VERTICES=8192,LAYERS=Object.freeze(['halo','flecks','vapor']),BUDGETS=Object.freeze({low:96,balanced:240,high:480});
  const FLECK_LIFE=45/60,VAPOR_LIFE=60/60,VAPOR_RATE=.5,VAPOR_DRIFT=10;
  const fail=m=>{throw RangeError('Frost Aura: '+m);},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(v,n)=>((v%n)+n)%n;
  function loopSeconds(seconds,frames,delayFrames=0){
@@ -58,7 +58,12 @@
   const base=kind==='flecks'?c.flecks:c.flecks*VAPOR_RATE;
   if(!base)return [];
   const N=2048,dt=d/N,integral=new Float64Array(N+1);
-  for(let i=1;i<=N;i++){const t=(i-.5)*dt,rate=base*(1+.5*Math.cos(TAU*c.pulseRate*t));integral[i]=integral[i-1]+rate*dt;}
+  // Shared motion primitive instead of a local cosine: 1 + .5 cos is
+  // breathing center 1, amplitude .5. pulseRate 0 is the constant average.
+  // The 3600 s contract cap is only reachable below 1/3600 Hz; the bounded
+  // drift is recorded in docs/research/motion-principles-audit.md.
+  const breath=c.pulseRate?M.breathing({periodSeconds:Math.min(3600,1/c.pulseRate),center:1,amplitude:.5,phaseCycles:0}):null;
+  for(let i=1;i<=N;i++){const t=(i-.5)*dt,rate=base*(breath?breath.sample(t).value:1.5);integral[i]=integral[i-1]+rate*dt;}
   const count=Math.floor(integral[N]+EPS);if(count>MAX_EVENTS)fail('event budget');const slots=[];
   for(let k=0;k<count;k++){const target=k+.5;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(integral[m]<target)lo=m;else hi=m;}slots.push((lo+(target-integral[lo])/Math.max(EPS,integral[hi]-integral[lo]))*dt);}
   const out=[];
