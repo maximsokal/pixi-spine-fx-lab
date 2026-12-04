@@ -864,6 +864,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.earth.vine-growth",
+      "category": "earth",
+      "path": "references/fx/earth/vine-growth.md",
+      "keywords": [
+        "vine growth",
+        "vine",
+        "creeping plant",
+        "лиана",
+        "рост лианы"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        10,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }

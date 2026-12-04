@@ -406,7 +406,7 @@
       "issue": 33,
       "title": "Vine Growth",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.earth.vine-growth",
       "coreIssues": [
         3,
         4,

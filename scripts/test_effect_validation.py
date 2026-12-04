@@ -249,7 +249,7 @@ class ReportContractTests(unittest.TestCase):
             "fx.game.teleport-dash", "fx.game.magic-shield", "fx.game.healing-aura", "fx.game.muzzle-flash",
             "fx.game.poison-cloud", "fx.game.hit-sparks", "fx.game.sword-slash", "fx.game.energy-projectile",
             "fx.game.dissolve", "fx.earth.falling-leaves", "fx.ice.chain-lightning", "fx.ice.electric-aura",
-            "fx.earth.ground-impact", "fx.air.sandstorm", "fx.earth.rock-fracture", "fx.earth.ground-cracks"
+            "fx.earth.ground-impact", "fx.air.sandstorm", "fx.earth.rock-fracture", "fx.earth.ground-cracks", "fx.earth.vine-growth"
         })
         for item in refs.values():
             self.assertEqual(set(item["phases"]), {"original","active","burned"}
