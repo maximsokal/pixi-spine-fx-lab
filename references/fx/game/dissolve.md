@@ -1,6 +1,6 @@
 # Dissolve / Disintegration
 
-GAME-11 / #50 — **implementation candidate; actual GPU acceptance pending**. D01–D04 are implemented in `assets/dissolve/src/`. The v1 registry retains specification-only until real acceptance; do not reimplement.
+GAME-11 / #50: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (58-check candidate report, 44 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_dissolve_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_dissolve_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build and test outside the checkout:
 
@@ -559,8 +559,22 @@ Repeat with webgl1/webgpu and separate empty directories. Browser runner is diag
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/dissolve_witnesses.cjs",
+      "scripts/test_dissolve_authoring.cjs",
+      "scripts/test_dissolve_bake.cjs",
+      "scripts/test_dissolve_core.cjs",
+      "scripts/test_dissolve_developer.cjs",
+      "scripts/test_dissolve_editor.cjs",
+      "scripts/test_dissolve_export.cjs",
+      "scripts/test_dissolve_export_ui.cjs",
+      "scripts/test_dissolve_runtime.cjs",
+      "scripts/test_dissolve_builder.py",
+      "scripts/test_dissolve_archive_oracle.py",
+      "scripts/test_dissolve_browser.py",
+      "scripts/test_dissolve_release.py"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU shader compilation, alpha and pixel parity, source preservation and visual phases",
       "All artist parameter witnesses and real Spine weighted mesh/clipping/physics, canonical frame replay",
@@ -610,9 +624,9 @@ Repeat with webgl1/webgpu and separate empty directories. Browser runner is diag
       "rect.width": "settings.rect.width",
       "rect.height": "settings.rect.height"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Dissolve_Lab.html standalone offline artist editor built by scripts/build_dissolve_editor.py",
+    "pngBake": "dissolve bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "dissolve developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Candidate implementation exists but v1 registry cannot claim verified exports until actual acceptance."
   },
   "migration": {
@@ -620,9 +634,23 @@ Repeat with webgl1/webgpu and separate empty directories. Browser runner is diag
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "D01–D04 candidate implemented in assets/dissolve/src. Do not reimplement; actual acceptance pending."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/dissolve/src/dissolve-authoring.js",
+      "assets/dissolve/src/dissolve-bake.js",
+      "assets/dissolve/src/dissolve-core.js",
+      "assets/dissolve/src/dissolve-developer.js",
+      "assets/dissolve/src/dissolve-editor.js",
+      "assets/dissolve/src/dissolve-export-ui.js",
+      "assets/dissolve/src/dissolve-export.js",
+      "assets/dissolve/src/dissolve-runtime.js",
+      "assets/dissolve/src/dissolve-shader.js",
+      "assets/dissolve/src/dissolve-surface.js",
+      "assets/dissolve/src/ui.html",
+      "scripts/build_dissolve_editor.py",
+      "scripts/dissolve_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 58 measured checks and 44 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
