@@ -7,11 +7,14 @@
  const SIZE=512;
  const clone=v=>JSON.parse(JSON.stringify(v));
  function mount(env,{download}={}){
-  const doc=env.document,$=id=>doc.getElementById(id),H=env.FxMotionLab,S=env.FxMotionLabSession,K=env.FxMotionLabCook;
-  if(!doc||!H||!S||!K)throw Error('Motion Lab editor: missing dependencies');
+  const doc=env.document,$=id=>doc.getElementById(id),H=env.FxMotionLab,S=env.FxMotionLabSession,K=env.FxMotionLabCook,A=env.FxMotionA11y;
+  if(!doc||!H||!S||!K||!A)throw Error('Motion Lab editor: missing dependencies');
   const canvas=$('canvas'),ctx=canvas.getContext('2d');
   let preset=clone(H.DEFAULTS),plan=H.compile(preset),session=S.createSession({plan});
   let playing=false,last=null,raf=0,busy=false,dead=false,presetDirty=false,serialized=null;
+  // MOTION-M12: honour the caller's reduced-motion preference, then let the toggle drive the preview policy.
+  const prefersReduced=typeof env.matchMedia==='function'&&A.prefersReducedMotion(env.matchMedia('(prefers-reduced-motion: reduce)').matches)===true;
+  let policy=A.normalizePolicy(prefersReduced?'reduced':'full');
   const locked=()=>busy||dead;
   const status=(m,error=false)=>{$('status').textContent=String(m);$('status').dataset.error=String(error);};
   function digest(){return K.cookDigest(plan,{count:plan.meta.frames});}
@@ -24,8 +27,29 @@
    if(!presetDirty&&serialized!==preset){$('preset').value=JSON.stringify(preset,null,2);serialized=preset;}
   }
   function paint(){
-   const sample=session.sample(),pixels=K.rasterize(plan,sample,{width:SIZE,height:SIZE}),image=ctx.createImageData(SIZE,SIZE);
+   const sample=previewSample(),pixels=K.rasterize(plan,sample,{width:SIZE,height:SIZE}),image=ctx.createImageData(SIZE,SIZE);
    image.data.set(pixels);ctx.putImageData(image,0,0);sync();
+  }
+  // Preview-only policy: bake and export keep the unmodified preset and compiled plan.
+  function previewSample(){
+   const raw=session.sample();
+   if(policy.mode==='full')return raw;
+   if(policy.mode==='minimal'){
+    const first=plan.sample(0);
+    return {seconds:raw.seconds,phase:first.phase,elements:raw.elements.map((e,i)=>({...e,value:first.elements[i].value,velocity:0}))};
+   }
+   const fps=plan.meta.fps,t=session.seconds,start=Math.max(0,t-1),span=t-start;
+   const count=Math.max(2,Math.min(61,Math.floor(span*fps)+1)),series=raw.elements.map(()=>[]);
+   for(let k=0;k<count;k++)plan.sample(start+span*k/(count-1)).elements.forEach((e,i)=>series[i].push(e.value));
+   const elements=raw.elements.map((e,i)=>{
+    const r=A.applyPolicy({values:series[i],sampleRate:fps},policy);
+    return {...e,value:r.values[r.values.length-1],velocity:e.velocity*r.adjustments.amplitude.scale};
+   });
+   return {seconds:raw.seconds,phase:raw.phase,elements};
+  }
+  function setPolicy(value){
+   policy=A.normalizePolicy(value);$('reducedMotion').checked=policy.mode!=='full';paint();
+   return policy.mode;
   }
   function play(v){playing=v;last=null;$('play').textContent=v?'Pause':'Play';}
   function setPreset(next){
@@ -100,6 +124,7 @@
   $('reset').onclick=()=>{if(locked())return;play(false);session.reset();paint();};
   $('replay').onclick=()=>{if(locked())return;session.replay();paint();play(true);};
   $('frame').oninput=()=>{if(locked())return;play(false);session.seekFrame(Number($('frame').value));paint();};
+  $('reducedMotion').onchange=()=>{if(!locked())setPolicy($('reducedMotion').checked?'reduced':'full');};
   $('preset').oninput=()=>{presetDirty=true;};
   $('apply').onclick=()=>{
    if(locked())return;
@@ -110,8 +135,9 @@
   for(const [id,target] of [['exportPng','png'],['exportWebGL','webgl'],['exportWebGPU','webgpu']])$(id).onclick=()=>run(target);
   function destroy(){if(dead)return;dead=true;play(false);env.cancelAnimationFrame(raf);}
   env.addEventListener('pagehide',destroy,{once:true});
+  $('reducedMotion').checked=policy.mode!=='full';
   fields();paint();status('Ready');raf=env.requestAnimationFrame(tick);
-  return Object.freeze({ready:Promise.resolve(true),destroy,get session(){return session;},get plan(){return plan;}});
+  return Object.freeze({ready:Promise.resolve(true),destroy,setPolicy,previewSample,get session(){return session;},get plan(){return plan;},get policy(){return policy.mode;},get policyConfig(){return policy;}});
  }
  return {mount};
 });

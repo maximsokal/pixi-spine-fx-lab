@@ -23,7 +23,7 @@ def build(root):
         return '<script id="' + Path(name).name + '">' + safe(text(local(base, name))) + '</script>'
 
     notices = '\n'.join(text(local(template, 'licenses/' + name)) for name in ('pixi.txt', 'spine.txt'))
-    cores = [tag(template, 'src/motion-core.js')]
+    cores = [tag(template, 'src/motion-core.js'), tag(template, 'src/motion-a11y.js')]
     shield = root / 'assets/magic-shield/src'
     cores.append(tag(shield, 'shield-export.js'))
     cores.extend(tag(source, 'motion-lab-' + name + '.js') for name in ('core', 'cook', 'session', 'export', 'developer'))

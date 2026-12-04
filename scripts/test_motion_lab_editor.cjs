@@ -6,6 +6,7 @@ const H=require('../assets/motion-lab/src/motion-lab-core.js');
 const S=require('../assets/motion-lab/src/motion-lab-session.js');
 const K=require('../assets/motion-lab/src/motion-lab-cook.js');
 const Ed=require('../assets/motion-lab/src/motion-lab-editor.js');
+const A11y=require('../assets/template/src/motion-a11y.js');
 const ids=[...fs.readFileSync(path.join(__dirname,'../assets/motion-lab/src/ui.html'),'utf8').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 class Element{
  constructor(id=''){this.id=id;this.children=[];this.style={};this.dataset={};this.validity={valid:true};this._value='';this.checked=false;this.hidden=false;this.disabled=false;this.textContent='';this.className='';this.type='text';this.listeners={};this.min='';this.max='';this.step='';}
@@ -15,14 +16,15 @@ class Element{
  getContext(){return {last:null,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(img){this.last=img;}};}
  getBoundingClientRect(){return {left:0,top:0,width:512,height:512};}
 }
-function fixture(){
+function fixture({prefersReduced=false}={}){
  const nodes=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
  Object.assign(nodes.exportFrames,{value:'12'});Object.assign(nodes.exportWidth,{value:'64'});Object.assign(nodes.exportHeight,{value:'48'});
  nodes.developerData.textContent=JSON.stringify({sources:Object.fromEntries(['motion-core.js','motion-lab-core.js','motion-lab-cook.js','motion-lab-session.js'].map(k=>[k,'// '+k])),licenses:'notices'});
  const document={body:new Element(),getElementById:id=>{if(!nodes[id])throw Error('Missing '+id);return nodes[id];},createElement:()=>new Element()};
  let raf=null,downloads=[];const exportArgs=[];
  const env={document,Option:function(label,value){return {label,value};},Blob:class{constructor(parts){this.parts=parts;}},URL:{createObjectURL:()=>'blob:x',revokeObjectURL(){}},AbortController:class{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}},addEventListener(){},requestAnimationFrame:f=>{raf=f;return 1;},cancelAnimationFrame(){},setTimeout:f=>{f();return 0;},
-  FxMotionLab:H,FxMotionLabSession:S,FxMotionLabCook:K,FxShieldExport:{},
+  matchMedia:q=>({matches:prefersReduced,media:q}),
+  FxMotionLab:H,FxMotionLabSession:S,FxMotionLabCook:K,FxMotionA11y:A11y,FxShieldExport:{},
   FxMotionLabExport:{bakeSequence:async a=>{exportArgs.push(['png',a]);return {zip:Uint8Array.of(1,2,3)};}},
   FxMotionLabDeveloper:{developer:async a=>{exportArgs.push([a.target,a]);return {zip:Uint8Array.of(4,5,6)};}}};
  const editor=Ed.mount(env,{download:(bytes,name)=>downloads.push([name,[...bytes]])});
@@ -73,5 +75,53 @@ test('PNG and both developer exports receive the same compiled-plan settings',as
  A.equal(await f.nodes.exportWebGPU.onclick(),true);A.equal(f.exportArgs[2][0],'webgpu');
  A.equal(f.nodes.exportProgress.textContent,'');
  f.nodes.exportFrames.value='0';A.equal(await f.nodes.exportPng.onclick(),false);A.equal(f.nodes.status.dataset.error,'true');
+ f.editor.destroy();
+});
+test('initial reduced-motion state follows the caller media query',async()=>{
+ const quiet=fixture({prefersReduced:true});await quiet.editor.ready;
+ A.equal(quiet.nodes.reducedMotion.checked,true);A.equal(quiet.editor.policy,'reduced');quiet.editor.destroy();
+ const loud=fixture();await loud.editor.ready;
+ A.equal(loud.nodes.reducedMotion.checked,false);A.equal(loud.editor.policy,'full');loud.editor.destroy();
+});
+test('reduced-motion toggle caps preview amplitude and leaves export data untouched',async()=>{
+ const f=fixture();await f.editor.ready;
+ A.equal(f.nodes.reducedMotion.checked,false);A.equal(f.editor.policy,'full');
+ f.change('spring.initialDisplacement','10');
+ f.nodes.frame.value='6';f.nodes.frame.oninput();
+ const raw=f.editor.plan.sample(f.editor.session.seconds);
+ A.ok(Math.max(...raw.elements.map(e=>Math.abs(e.value)))>1);
+ A.deepEqual(f.editor.previewSample(),raw);
+ f.nodes.reducedMotion.checked=true;f.nodes.reducedMotion.onchange();
+ A.equal(f.editor.policy,'reduced');
+ const preview=f.editor.previewSample();
+ A.deepEqual(preview.elements.map(e=>e.id),raw.elements.map(e=>e.id));
+ A.deepEqual(preview.elements.map(e=>e.phase),raw.elements.map(e=>e.phase));
+ for(const e of preview.elements)A.ok(Math.abs(e.value)<=1+1e-12,'value '+e.value+' exceeds the cap');
+ A.equal(f.editor.setPolicy({mode:'reduced',maxAmplitude:.5}),'reduced');
+ A.equal(f.editor.policyConfig.maxAmplitude,.5);
+ for(const e of f.editor.previewSample().elements)A.ok(Math.abs(e.value)<=.5+1e-12,'value '+e.value+' exceeds the custom cap');
+ f.nodes.play.onclick();f.raf(0);f.raf(1000);A.equal(f.nodes.play.textContent,'Pause');f.nodes.play.onclick();
+ A.equal(await f.nodes.exportPng.onclick(),true);
+ A.deepEqual(f.exportArgs.at(-1)[1].settings,f.editor.plan.settings);
+ A.equal(f.exportArgs.at(-1)[1].settings.spring.initialDisplacement,10);
+ f.nodes.reducedMotion.checked=false;f.nodes.reducedMotion.onchange();
+ A.equal(f.editor.policy,'full');
+ A.deepEqual(f.editor.previewSample(),f.editor.plan.sample(f.editor.session.seconds));
+ f.editor.destroy();
+});
+test('minimal policy freezes the preview to the first frame and keeps loop metadata',async()=>{
+ const f=fixture();await f.editor.ready;
+ f.change('mode','loop');
+ f.nodes.frame.value='30';f.nodes.frame.oninput();
+ A.equal(f.editor.setPolicy('minimal'),'minimal');
+ A.equal(f.nodes.reducedMotion.checked,true);
+ const preview=f.editor.previewSample(),first=f.editor.plan.sample(0);
+ A.deepEqual(preview.elements.map(e=>e.value),first.elements.map(e=>e.value));
+ A.equal(preview.phase,first.phase);
+ A.equal(f.editor.plan.meta.mode,'loop');
+ A.deepEqual(f.editor.plan.meta,H.compile(JSON.parse(JSON.stringify(f.editor.plan.settings))).meta);
+ A.throws(()=>f.editor.setPolicy('sometimes'));
+ A.equal(f.editor.policy,'minimal');
+ A.equal(f.editor.setPolicy('full'),'full');A.equal(f.nodes.reducedMotion.checked,false);
  f.editor.destroy();
 });
