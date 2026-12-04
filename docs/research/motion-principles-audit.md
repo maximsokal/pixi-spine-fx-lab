@@ -1,0 +1,425 @@
+# Procedural motion principles: upstream audit, existing-code map and slice plan
+
+**Status:** reviewed plan for issue #91, slice 1 (MOTION-M06). Implementation of the core
+primitives is included; editor, curve-adapter, Spine and effect migrations are planned, not
+implemented.
+
+**Scope boundary:** this document and the accompanying code do not modify any existing effect,
+blueprint, `references/fx` contract, renderer, PNG bake or developer export. The only runtime
+file touched is the shared template core `assets/template/src/motion-core.js`, extended
+additively (API version stays `1`).
+
+## 1. Upstream audit
+
+### 1.1 Source and pin
+
+| Field | Value |
+|---|---|
+| Repository | `https://github.com/dylantarre/animation-principles` |
+| Docs index | `https://github.com/dylantarre/animation-principles/blob/main/docs/index.md` |
+| Skill files | `skills/**/SKILL.md` (12 category directories) |
+| Pinned commit | `83597134ba8ff59838270f94d7ac7282ffa3b54d` |
+| Commit date | 2025-12-30 15:25:04 -0800 |
+| Commit subject | Enhance README clarity on animation skills |
+| License | MIT, Copyright (c) 2024 Dylan Tarre |
+| Skills inventoried | 144 (`find skills -name SKILL.md \| wc -l`) |
+| Categories | 12 |
+
+Fetched with `git clone --depth 1` into a scratch directory (network available in this
+sub-session), then pinned with `git rev-parse HEAD`. The docs index mirrors the same twelve
+category directories; no separate skill count exists in `docs/`.
+
+### 1.2 License and provenance rules
+
+The upstream project is MIT-licensed. This repository already references the same pin in
+`references/contracts/motion-choreography.md`. For anything adapted from it:
+
+- Keep the upstream MIT copyright notice and pin in this document and in the contract that
+  describes the adapted module.
+- Adapt **principles and vocabulary only**. No upstream prose, code, assets, examples or fixed
+  timing prescriptions are copied into runtime files. The numerical implementation here is
+  original and independently derived (closed-form damped oscillator, normalized elastic ease,
+  smoothstep cues, FNV-1a keyed hash).
+- A `reject` decision is not a license statement; it means the skill has no bearing on the
+  particle/procedural FX math in this slice.
+
+### 1.3 Relevance decisions
+
+Decision vocabulary:
+
+- **adopt** — the principle is directly implemented (or already existed) as a numerical primitive.
+- **adapt** — the idea informs parameter naming, bounds or behavior, with a modified numerical interpretation.
+- **defer** — relevant to a later editor/UI/accessibility slice, not to this math core.
+- **reject** — no application to particle/procedural FX runtime in this repository.
+
+Summary: **7 adopt, 21 adapt, 15 defer, 101 reject** out of 144. The high reject count is
+expected: most upstream skills are UI/UX, persona, industry or teaching material, while this
+slice is a pure numerical motion core for Pixi/Spine particle effects.
+
+| Decision | Count |
+|---|---|
+| adopt | 7 |
+| adapt | 21 |
+| defer | 15 |
+| reject | 101 |
+
+### 01-by-domain
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `3d-spatial` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `accessible-motion` | defer | Reduced-motion policy belongs to the editor UI slice, not the math core. |
+| `brand-marketing` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `data-visualization` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `game-development` | adapt | Particle/game-feel language matches the FX Lab domain. |
+| `micro-interactions` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `mobile-touch` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `page-transitions` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `presentations` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `universal-fallback` | defer | General reference if a domain question appears. |
+| `video-motion-graphics` | reject | Domain guidance for web/product animation, not a numerical motion primitive. |
+| `web-motion-design` | defer | Editor UI motion only, not particle math. |
+
+### 02-by-thinking-style
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `anticipation-payoff` | adopt | Implemented as M.anticipation smoothstep dip and release. |
+| `attention-direction` | reject | Concept-level framing; only some styles map to numeric motion. |
+| `character-appeal` | reject | Concept-level framing; only some styles map to numeric motion. |
+| `emotional-narrative` | reject | Concept-level framing; only some styles map to numeric motion. |
+| `exaggerated-clarity` | adapt | Elastic overshoot bounds artistic exaggeration. |
+| `naturalistic-motion` | adapt | Breathing/pulsation primitive. |
+| `physics-intuition` | adapt | Spring stiffness/damping and ballistic bounce already encode weight. |
+| `problem-diagnosis` | adapt | Deterministic samplers make "feels wrong" reproducible and inspectable. |
+| `rhythm-pacing` | adapt | Cascade lag and breathing period. |
+| `spatial-thinking` | reject | Concept-level framing; only some styles map to numeric motion. |
+| `timing-mastery` | adapt | Settling duration and explicit durations. |
+| `universal-mindset` | reject | Concept-level framing; only some styles map to numeric motion. |
+
+### 03-by-role-persona
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `accessibility-advocate` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `animator-traditional` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `brand-strategist` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `creative-director` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `educator-teacher` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `filmmaker` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `frontend-developer` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `game-designer` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `motion-designer` | defer | Style-profile vocabulary for a later editor slice. |
+| `product-manager` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `universal-practitioner` | reject | Workflow/persona guidance, not a runtime primitive. |
+| `ux-researcher` | reject | Workflow/persona guidance, not a runtime primitive. |
+
+### 04-by-skill-level
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `absolute-beginner` | reject | Teaching depth, not a runtime primitive. |
+| `advanced` | reject | Teaching depth, not a runtime primitive. |
+| `deep-dive` | reject | Teaching depth, not a runtime primitive. |
+| `expert` | reject | Teaching depth, not a runtime primitive. |
+| `intermediate` | reject | Teaching depth, not a runtime primitive. |
+| `master` | reject | Teaching depth, not a runtime primitive. |
+| `novice` | reject | Teaching depth, not a runtime primitive. |
+| `quick-start` | reject | Teaching depth, not a runtime primitive. |
+| `refresher` | reject | Teaching depth, not a runtime primitive. |
+| `teaching-others` | reject | Teaching depth, not a runtime primitive. |
+| `troubleshooting` | reject | Teaching depth, not a runtime primitive. |
+| `universal-reference` | reject | Teaching depth, not a runtime primitive. |
+
+### 05-by-animation-type
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `attention-grabbers` | defer | Effect-editor attention cues, not motion math. |
+| `continuous-loops` | adopt | loopPhase canonical seam normalization. |
+| `entrance-animations` | defer | Entrance/exit presets are an editor concern. |
+| `exit-animations` | defer | Entrance/exit presets are an editor concern. |
+| `feedback-indicators` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `gesture-responses` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `hover-interactions` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `loading-states` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `scroll-animations` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `state-changes` | reject | UI pattern catalogue; particle FX timing is separately defined. |
+| `transition-sequences` | adapt | Cascade phase delay orchestrates multi-element sequences. |
+| `universal-patterns` | adapt | Easing/timing vocabulary maps onto existing FxCurves. |
+
+### 06-by-emotional-outcome
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `calm-relaxation` | defer | Breathing style profile for a later slice. |
+| `comfort-safety` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `elegance-sophistication` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `excitement-energy` | defer | Elastic overshoot profile for a later slice. |
+| `friendliness-approachability` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `joy-delight` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `playfulness-fun` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `power-confidence` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `professionalism-credibility` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `trust-reliability` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `universal-emotion` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+| `urgency-action` | reject | Art-direction vocabulary; effect profiles already live in motion-choreography. |
+
+### 07-by-ui-element
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `accordions-dropdowns` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `buttons-ctas` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `cards-containers` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `carousels-sliders` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `forms-inputs` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `icons-badges` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `lists-grids` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `loaders-spinners` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `modals-dialogs` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `navigation-menus` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `notifications-toasts` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+| `universal-elements` | reject | DOM/UI element choreography; the FX Lab has no DOM interaction layer. |
+
+### 08-by-industry
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `e-commerce-retail` | reject | Industry styling guidance, not a numerical primitive. |
+| `education-learning` | reject | Industry styling guidance, not a numerical primitive. |
+| `enterprise-b2b` | reject | Industry styling guidance, not a numerical primitive. |
+| `fintech-banking` | reject | Industry styling guidance, not a numerical primitive. |
+| `fitness-wellness` | reject | Industry styling guidance, not a numerical primitive. |
+| `gaming-entertainment` | reject | Industry styling guidance, not a numerical primitive. |
+| `healthcare-medical` | reject | Industry styling guidance, not a numerical primitive. |
+| `media-publishing` | reject | Industry styling guidance, not a numerical primitive. |
+| `saas-productivity` | reject | Industry styling guidance, not a numerical primitive. |
+| `social-media` | reject | Industry styling guidance, not a numerical primitive. |
+| `travel-hospitality` | reject | Industry styling guidance, not a numerical primitive. |
+| `universal-industry` | reject | Industry styling guidance, not a numerical primitive. |
+
+### 09-by-tool-framework
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `after-effects` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `anime-js` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `css-native` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `figma-prototyping` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `framer-motion` | defer | Naming reference for easing presets only. |
+| `gsap-greensock` | defer | Ease naming reference only; no dependency. |
+| `lottie-bodymovin` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `motion-one` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `popmotion` | adapt | Spring/decay vocabulary informed parameter naming. |
+| `react-spring` | adapt | Spring physics parameterization reference. |
+| `rive-animations` | reject | Third-party framework guidance; this repo has its own Pixi/Spine stack. |
+| `universal-tool` | adapt | Framework-neutral principle mapping. |
+
+### 10-by-time-scale
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `continuous-infinite` | adopt | Loop normalization. |
+| `deliberate-1200-2000ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `dramatic-2000ms-plus` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `instant-0-100ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `large-500-800ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `medium-300-500ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `micro-100-200ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `orchestrated-sequences` | adapt | Cascade phase delay. |
+| `responsive-adaptive` | defer | Runtime quality/time-scale adaptation belongs to editor settings. |
+| `slow-800-1200ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `small-200-300ms` | reject | UI duration heuristics; effect timing is authored in frames/seconds. |
+| `universal-timing` | adapt | Duration and settling vocabulary. |
+
+### 11-by-principle-focus
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `anticipation-mastery` | adopt | M.anticipation. |
+| `appeal-mastery` | reject | Principle guidance; only motion-relevant principles map to code. |
+| `arc-mastery` | defer | Path geometry already exists in path-core; arcs are not part of this slice. |
+| `exaggeration-mastery` | adapt | Elastic overshoot. |
+| `follow-through-overlapping` | adopt | M.followThrough. |
+| `secondary-action-mastery` | adapt | Cascade and follow-through. |
+| `slow-in-out-mastery` | adopt | Existing FxCurves easing presets plus smoothstep cues. |
+| `solid-drawing-mastery` | reject | Principle guidance; only motion-relevant principles map to code. |
+| `squash-stretch-mastery` | adopt | Existing M.squashStretch. |
+| `staging-mastery` | reject | Principle guidance; only motion-relevant principles map to code. |
+| `straight-ahead-pose-mastery` | reject | Principle guidance; only motion-relevant principles map to code. |
+| `timing-principle-mastery` | adapt | Settling duration. |
+
+### 12-by-problem-type
+
+| Skill | Decision | Rationale |
+|---|---|---|
+| `accessibility-issues` | defer | Reduced-motion policy for editor/runtime, not math. |
+| `attention-management` | reject | Diagnostic vocabulary, not a numerical primitive. |
+| `brand-consistency` | reject | Diagnostic vocabulary, not a numerical primitive. |
+| `emotional-disconnect` | reject | Diagnostic vocabulary, not a numerical primitive. |
+| `implementation-debugging` | adapt | Deterministic tests and finite bounds. |
+| `motion-sickness` | defer | Amplitude caps are a UI policy. |
+| `performance-optimization` | adapt | Closed-form evaluation with no per-frame accumulation. |
+| `technical-constraints` | adapt | UMD, no dependencies, finite at huge t. |
+| `timing-calibration` | adapt | Settling, period and duration parameters. |
+| `universal-solutions` | reject | Diagnostic vocabulary, not a numerical primitive. |
+| `user-feedback-clarity` | reject | Diagnostic vocabulary, not a numerical primitive. |
+| `ux-friction` | reject | Diagnostic vocabulary, not a numerical primitive. |
+
+## 2. Existing-code mapping
+
+### 2.1 Search terms and locations
+
+Searched `references/contracts/`, `assets/*/src/`, `scripts/` and `docs/` for `spring`,
+`easing`, `ease`, `curve`, `motion`, `pulse`, `smoothstep`, `phase`, `settling`, `seed`,
+`Math.cos`, `Math.exp`.
+
+### 2.2 Shared cores (reuse, do not duplicate)
+
+| File | Role | Reusable pieces |
+|---|---|---|
+| `assets/template/src/motion-core.js` (`FxMotion` v1, MOTION-M01) | Shared pure absolute-time motion | Analytic spring (frequency, damping ratio, initial displacement/velocity; internally factored eigenmodes), ballistic bounce with restitution, periodic pulse, `phaseOffset`, `squashStretch`, strict `normalize`/`compile` |
+| `assets/template/src/motion-choreography.js` (MOTION-M03) | Cue-based primary motion + per-element secondary spring | Anticipation/release/peak smoothstep cues, depth lag, attenuation, terminal fade, keyed FNV-1a jitter, style profiles |
+| `assets/template/src/motion-curve.js` (M02) | Adapter from `FxMotion` settings to `FxCurves` v1 | Value range audit, protected extrema times, monotonic checks, 64-key budget |
+| `assets/template/src/motion-spine42.js` (M05a) | Pulse → Spine 4.2 slot alpha timeline | Adaptive Hermite keys, 256-key budget, runtime-applied verification |
+| `assets/template/src/curve-core.js` (`FxCurves`) | Universal curve contract | Bézier evaluation, presets (linear, ease in/out/in-out, fast attack, slow decay, pulse, burst), serialization |
+| `assets/template/src/spacing-core.js` (`FxSpacing`) | Temporal schedule and spatial placement | Rate/interval curves, seeded jitter, burst timing, arc-length inversion |
+| `assets/template/src/emitter-core.js` / `emitter-runtime.js` (`FxEmitters`) | Emitter/layer model and absolute-time particles | Seeded `rand`, per-layer timing, optional `timeCurve` through `FxCurves` |
+| `assets/template/src/timeline-core.js` (`FxTimeline`) | Fixed-step transport and PRNG | Canonical seconds, checkpoints, seeded PRNG (mutable by design) |
+
+Contracts: `references/contracts/curves.md`, `motion-choreography.md`, `motion-spine42.md`,
+`parameters.md`, `emitters.md`, `spacing.md`.
+
+### 2.3 Duplicated ad-hoc motion in effects (read-only observations)
+
+Several effects hand-roll cosine pulses instead of using a shared core:
+
+- `assets/electric-aura/src/aura-core.js`: `1-amplitude*(.5+.5*Math.cos(TAU*u+phase))` glow pulse.
+- `assets/energy-projectile/src/energy-core.js`: `coreSeedAlpha` cosine modulation.
+- `assets/falling-leaves/src/leaves-runtime.js`: cosine leaf sway.
+- Various effects compute local `Math.cos`/`Math.exp` envelopes per particle.
+
+These are **not changed in this slice**. They are listed so a later, separately approved slice
+can migrate them to `FxMotion.breathing` with per-effect acceptance.
+
+### 2.4 Gap analysis against the requested primitive set
+
+| Requested primitive | Existing capability | Decision |
+|---|---|---|
+| Spring from stiffness/damping + settling duration | `spring` exists, but only frequency/damping ratio; no physical parameterization or settling metadata | **extend** `motion-core.js` with `springFromPhysics` and `settlingSeconds` |
+| Bounce/elastic with restitution, overshoot, attenuation, explicit duration | Ballistic `bounce` exists (natural schedule, no overshoot); no normalized elastic ease | **add** `elastic` |
+| Damped oscillation follow-through | `motion-choreography` has an internal secondary spring with terminal fade, not reusable | **add** `followThrough` (reuses the extracted `springResponse`) |
+| Cascading phase delay per element | Choreography has depth lag + keyed jitter internally | **add** `cascade` |
+| Anticipation | Choreography has internal primary cues | **add** `anticipation` |
+| Breathing/pulsation | `pulse` is tied to the compiled schema; effects duplicate cosine pulses | **add** `breathing` |
+| Seamless loop normalization | `pulse` has an internal 1 ns seam convention; no shared function | **add** `loopPhase` |
+| Seeded randomness where used | Choreography has a private keyed hash; timeline has a mutable PRNG | **add** stateless `hashUnit` |
+| Normalized time exposure | Existing samplers return only `{value, velocity}` | New samplers return `{value, velocity, phase}` |
+
+## 3. Implemented slice (MOTION-M06)
+
+All additions are in `assets/template/src/motion-core.js`, exported by the same UMD wrapper
+(`FxMotion` global / CommonJS). `VERSION` remains `1`; existing types and functions are
+unchanged, so `motion-curve.js`, `motion-spine42.js` and `motion-choreography.js` continue to
+require `VERSION === 1`.
+
+| API | Parameters | Output |
+|---|---|---|
+| `springFromPhysics({stiffness, damping, mass})` | `stiffness` 1e-6–1e12, `damping` 0–1e12, `mass` 1e-6–1e6 | Frozen `{frequencyHz, dampingRatio}` |
+| `settlingSeconds({frequencyHz, dampingRatio, epsilon, horizonSeconds})` | `frequencyHz` 0.1–20, `dampingRatio` 0–4, `epsilon` 0–1 (exclusive), `horizonSeconds` 1e-9–3600 | Finite seconds, capped by the horizon; undamped returns the horizon |
+| `elastic({durationSeconds, cycles, restitution, overshoot})` | duration 0–3600, cycles 0.25–100, restitution 0.001–1, overshoot 0–2 | `{value, velocity, phase}`; `value(0)=0`, `value(duration)=1`, terminal velocity 0 |
+| `followThrough({durationSeconds, frequencyHz, dampingRatio, amplitude, initialVelocity, fadeFraction})` | duration 0–3600, frequency 0.1–20, damping 0–4, amplitude −10–10, velocity −100–100, fade 0–1 | `{value, velocity, phase}`; exact zero value and velocity at the duration when `fadeFraction > 0` |
+| `cascade({count, lagSeconds, jitterSeconds, seed})` | count 1–64, lag 0–10 s, jitter 0–10 s, seed int32 | Frozen `{count, delays, delay(i), phase(i, periodSeconds)}` |
+| `anticipation({durationSeconds, anticipationSeconds, amplitude})` | duration 0–3600, hold 0–duration (strictly less for positive duration), amplitude 0–10 | `{value, velocity, phase}`; dips to `−amplitude` then reaches 1 |
+| `breathing({periodSeconds, center, amplitude, phaseCycles})` | period 1e-6–3600, center −10–10, amplitude 0–10, phase 0–1 (exclusive 1) | `{value, velocity, phase}`; periodic cosine with canonical phase |
+| `loopPhase(seconds, periodSeconds, phaseCycles = 0)` | any finite seconds, period 1e-6–3600, offset finite | Canonical phase in `[0, 1)` with the 1e-9 seam snapped to 0 |
+| `hashUnit(seed, key)` | seed int32, nonempty string key | Deterministic `[0, 1)` (FNV-1a + avalanche, same convention as choreography) |
+
+Design rules enforced:
+
+- **Analytic, not accumulative.** Every sampler is a closed-form function of absolute time.
+  There is no `dt`, ticker, catch-up loop or mutable state; the same `t` gives the same result
+  regardless of step size or call order.
+- **Stable at huge `t`.** Periodic phases reduce with `t % period` before division, because
+  `t / period` overflows for `t = Number.MAX_VALUE` and a tiny period. Decaying terms use
+  `Math.exp(-rate * t)` which underflows to 0, never `cosh(large) * exp(-large)`.
+- **Finite at the edges.** Zero durations return the endpoint state; extreme valid parameters
+  and `t = Number.MAX_VALUE` return finite value, velocity and phase. Invalid settings throw
+  `TypeError` rather than returning `NaN`.
+- **Explicit settings.** Every settings object must contain exactly the documented keys;
+  unknown or missing keys are rejected. Descriptors and delay arrays are frozen.
+- **Seeded randomness is stateless.** `hashUnit` is a pure function of `(seed, key)`; no PRNG
+  state is shared between elements or frames.
+
+## 4. Parameter contract proposal
+
+Proposed keys for specialized effect editors, in the format of
+[`references/contracts/parameters.md`](../../references/contracts/parameters.md). These are
+**proposals**: no effect consumes them yet, and each effect must declare only the subset it
+actually uses. All numbers are finite with inclusive ranges and a positive step.
+
+| Key | Type | Unit | Default | Min | Max | Step |
+|---|---|---|---|---|---|---|
+| `motion.spring.stiffness` | number | stiffness | 100 | 0.000001 | 1e12 | 1 |
+| `motion.spring.damping` | number | damping | 10 | 0 | 1e12 | 0.1 |
+| `motion.spring.mass` | number | mass | 1 | 0.000001 | 1e6 | 0.1 |
+| `motion.spring.frequencyHz` | number | hertz | 1 | 0.1 | 20 | 0.1 |
+| `motion.spring.dampingRatio` | number | ratio | 0.3 | 0 | 4 | 0.01 |
+| `motion.spring.initialDisplacement` | number | normalized | 1 | −10 | 10 | 0.01 |
+| `motion.spring.initialVelocity` | number | normalized-per-second | 0 | −100 | 100 | 0.1 |
+| `motion.elastic.durationSeconds` | number | seconds | 0.6 | 0 | 60 | 0.01 |
+| `motion.elastic.cycles` | number | cycles | 3 | 0.25 | 100 | 0.25 |
+| `motion.elastic.restitution` | number | ratio-per-cycle | 0.5 | 0.001 | 1 | 0.001 |
+| `motion.elastic.overshoot` | number | ratio | 1 | 0 | 2 | 0.01 |
+| `motion.followThrough.fadeFraction` | number | normalized-0-1 | 0.5 | 0 | 1 | 0.01 |
+| `motion.followThrough.amplitude` | number | normalized | 1 | −10 | 10 | 0.01 |
+| `motion.cascade.lagSeconds` | number | seconds-per-element | 0.05 | 0 | 10 | 0.01 |
+| `motion.cascade.jitterSeconds` | number | seconds | 0 | 0 | 10 | 0.01 |
+| `motion.cascade.seed` | integer | int32 | 0 | −2147483648 | 2147483647 | 1 |
+| `motion.anticipation.seconds` | number | seconds | 0.15 | 0 | 10 | 0.01 |
+| `motion.anticipation.amplitude` | number | normalized | 0.3 | 0 | 10 | 0.01 |
+| `motion.breathing.periodSeconds` | number | seconds | 2 | 0.1 | 60 | 0.01 |
+| `motion.breathing.center` | number | normalized | 1 | −10 | 10 | 0.01 |
+| `motion.breathing.amplitude` | number | normalized | 0.25 | 0 | 10 | 0.01 |
+| `motion.breathing.phaseCycles` | number | cycles | 0 | 0 | 1 (exclusive) | 0.01 |
+
+Mapping rules: `value` is signed and must not be bound directly to `transitionProgress` or
+opacity without an explicit range mapping (see `motion-choreography.md`). `velocity` is in
+value units per second. A time-warp use requires a monotonically increasing curve; elastic and
+anticipation are value curves, not time warps.
+
+## 5. Planned slices
+
+| Slice | Scope | Depends on |
+|---|---|---|
+| **M06 (this)** | Core primitives + Node test suite + this audit | — |
+| M07 | Extend `motion-curve.js` conversion for `elastic`, `followThrough`, `anticipation`, `breathing` (protected extrema, value range audit, monotonic rejection for time warps); update `curves.md` | M06 |
+| M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
+| M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
+| M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance | M09 |
+| M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
+
+No slice may change existing effects or blueprints without its own approval and acceptance.
+
+## 6. Verification
+
+- `node --test scripts/test_motion_primitives.cjs` — 14 tests: analytic values, determinism,
+  frame-rate/step independence, zero/negative/extreme inputs, huge time, loop seam continuity,
+  seeded hash, strict validation, frozen descriptors, UMD global.
+- Existing suites remain green: `scripts/test_motion_core.cjs`,
+  `scripts/test_motion_choreography.cjs`, `scripts/test_motion_curve.cjs`.
+- `npm run arch:deps` — no dependency violations.
+- Numerical acceptance is not renderer certification. No GPU, browser or visual claim is made.
+
+## 7. Limits
+
+- The upstream inventory is a relevance review of skill descriptions and directory structure,
+  not a line-by-line copy audit of all 144 skill bodies.
+- Settling duration is an envelope bound on the slowest eigenmode, not a measured
+  pixel-level rest time.
+- `elastic` is a normalized ease (0→1), not a physical collision model; the existing ballistic
+  `bounce` remains the physical option.
+- `followThrough` with `fadeFraction = 0` deliberately returns the raw damped response and does
+  not force a terminal rest.
