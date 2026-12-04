@@ -1,6 +1,6 @@
 # Healing Aura
 
-GAME-09 / #48 — **implementation candidate; GPU acceptance pending**. Source exists in `assets/healing-aura/src/`. Do not reimplement from the specification. The v1 catalog retains `specification-only` until real browser and package acceptance, consistent with Snowfall and Magic Shield.
+GAME-09 / #48: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (76-check candidate report, 42 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_healing_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_healing_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build outside the checkout:
 
@@ -489,8 +489,22 @@ CPU verification includes actual pinned Pixi MeshSimple and Spine bone objects (
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/healing_witnesses.cjs",
+      "scripts/test_healing_authoring.cjs",
+      "scripts/test_healing_bake.cjs",
+      "scripts/test_healing_core.cjs",
+      "scripts/test_healing_developer.cjs",
+      "scripts/test_healing_editor.cjs",
+      "scripts/test_healing_export.cjs",
+      "scripts/test_healing_export_ui.cjs",
+      "scripts/test_healing_real_runtime.cjs",
+      "scripts/test_healing_runtime.cjs",
+      "scripts/test_healing_builder.py",
+      "scripts/test_healing_browser.py",
+      "scripts/test_healing_release.py"
+    ],
     "required": [
       "Actual WebGL1/2/WebGPU visual and transparent PNG/crop parity on light/dark/checker",
       "Actual Spine asset/physics and editor interaction",
@@ -533,9 +547,9 @@ CPU verification includes actual pinned Pixi MeshSimple and Spine bone objects (
       "style": "settings.style",
       "burstEnabled": "settings.burstEnabled"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Healing_Aura_Lab.html standalone offline artist editor built by scripts/build_healing_editor.py",
+    "pngBake": "healing bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "healing developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Catalog reference status withheld until real browser and developer build acceptance. Candidate source documented above."
   },
   "migration": {
@@ -543,9 +557,21 @@ CPU verification includes actual pinned Pixi MeshSimple and Spine bone objects (
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Candidate source exists; v1 registry has no intermediate state. Do not reimplement or promote until real acceptance."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/healing-aura/src/healing-authoring.js",
+      "assets/healing-aura/src/healing-bake.js",
+      "assets/healing-aura/src/healing-core.js",
+      "assets/healing-aura/src/healing-developer.js",
+      "assets/healing-aura/src/healing-editor.js",
+      "assets/healing-aura/src/healing-export-ui.js",
+      "assets/healing-aura/src/healing-export.js",
+      "assets/healing-aura/src/healing-runtime.js",
+      "assets/healing-aura/src/ui.html",
+      "scripts/build_healing_editor.py",
+      "scripts/healing_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 76 measured checks and 42 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
