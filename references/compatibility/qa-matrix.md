@@ -22,6 +22,37 @@
 | VC-15 | Resource guards | hard cap on texture size, GPU buffers, per-effect particles and renderer cache; limits in Low/Balanced/High |
 | VC-16 | Regression | baseline pinned Pixi 8.22 + Spine 4.2.120 remains byte-identical in dependency manifest and unchanged behavior |
 
+## COMPAT pair matrix (24 pairs)
+
+Every pair in `references/compatibility/manifest.json` with its adapter, renderer evidence and, where no runtime exists, the exact reason. `PASS` means a real Chrome/WebGL acceptance run for that pair (or, for the baseline, the shipped suite); `NOT RUN` is never a pass and no mismatched package was installed to force a pass.
+
+| Pair | Adapter (profile → package) | Renderer | Status / NOT RUN reason |
+|---|---|---|---|
+| pixi5-spine3.7 | `pixi5-spine3.7` → `pixi-spine@2.0.5` + `pixi.js@5.3.12` | PASS (WebGL2) | - |
+| pixi5-spine3.8 | `pixi-5` → `pixi-spine@2.1.2` + `pixi.js@5.3.12` | PASS (WebGL2) | - |
+| pixi5-spine4.0 | none | NOT RUN | No Pixi 5 runtime bundles Spine 4.0: `pixi-spine@2.x` (the Pixi 5 line) ships only the 3.7/3.8 cores; `@pixi-spine/runtime-4.0@3.1.2` peers `@pixi/math`/`@pixi/constants ^6.1.0` (Pixi 6); `spine-pixi-v7`/`v8` target Pixi 7/8. |
+| pixi5-spine4.1 | none | NOT RUN | No Pixi 5 runtime bundles Spine 4.1: `@pixi-spine/runtime-4.1@4.0.6` peers `@pixi/core ^7.0.0` (Pixi 7); the Pixi 5 `pixi-spine@2.x` line stops at Spine 3.8. |
+| pixi5-spine4.2 | none | NOT RUN | No package: `@pixi-spine` publishes no `runtime-4.2`; `@esotericsoftware/spine-pixi-v7` peers `@pixi/core ^7.2.4` (Pixi 7) and `spine-pixi-v8` peers `pixi.js ^8.16.0` (Pixi 8) — neither supports Pixi 5. |
+| pixi5-spine4.3 | none | NOT RUN | Same absence as pixi5-spine4.2: no `@pixi-spine/runtime-4.3`, and the official runtimes require Pixi 7 or 8. |
+| pixi6-spine3.7 | `pixi-6` → `@pixi-spine/runtime-3.7@3.1.2` + `@pixi-spine/base@3.1.2` + `pixi.js@6.5.10` | PASS (WebGL2) | - |
+| pixi6-spine3.8 | `pixi-6` → `@pixi-spine/runtime-3.8@3.1.2` (+ base) + `pixi.js@6.5.10` | PASS (WebGL2) | - |
+| pixi6-spine4.0 | `pixi-6` → `@pixi-spine/runtime-4.0@3.1.2` (+ base) + `pixi.js@6.5.10` | PASS (WebGL2) | - |
+| pixi6-spine4.1 | `pixi-6` → `@pixi-spine/runtime-4.1@3.1.2` (+ base) + `pixi.js@6.5.10` | PASS (WebGL2) | - |
+| pixi6-spine4.2 | none | NOT RUN | No package: `@pixi-spine` publishes no `runtime-4.2` (npm 404) and its 4.x runtimes end at 4.1; `spine-pixi-v7` requires Pixi 7, `spine-pixi-v8` requires Pixi 8. |
+| pixi6-spine4.3 | none | NOT RUN | No package: `@pixi-spine` publishes no `runtime-4.3` (npm 404); the official Spine 4.3 runtimes require Pixi 7 (`spine-pixi-v7`) or Pixi 8 (`spine-pixi-v8`). |
+| pixi7-spine3.7 | `spine-3.7` → `@pixi-spine/runtime-3.7@4.0.6` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi7-spine3.8 | `spine-3.8` → `@pixi-spine/runtime-3.8@4.0.6` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi7-spine4.0 | `spine-4.0` → `@pixi-spine/runtime-4.0@4.0.6` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi7-spine4.1 | `spine-4.1` → `@pixi-spine/runtime-4.1@4.0.6` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi7-spine4.2 | `pixi-7` → `@esotericsoftware/spine-pixi-v7@4.2.120` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi7-spine4.3 | `pixi7-spine4.3` → `@esotericsoftware/spine-pixi-v7@4.3.13` + `pixi.js@7.4.3` | PASS (WebGL2) | - |
+| pixi8-spine3.7 | none | NOT RUN | No Pixi 8 runtime for Spine 3.7: `@pixi-spine/runtime-3.7` peers `@pixi/*` 6.x/7.x only; `@esotericsoftware/spine-pixi-v8` versions start at 4.2.63 (Spine 4.2). |
+| pixi8-spine3.8 | none | NOT RUN | No Pixi 8 runtime for Spine 3.8: same `@pixi-spine` peer limit; the official v8 runtime has no 3.8 release. |
+| pixi8-spine4.0 | none | NOT RUN | No Pixi 8 runtime for Spine 4.0: same `@pixi-spine` peer limit; the official v8 runtime starts at Spine 4.2. |
+| pixi8-spine4.1 | none | NOT RUN | No Pixi 8 runtime for Spine 4.1: same `@pixi-spine` peer limit; the official v8 runtime starts at Spine 4.2. |
+| pixi8-spine4.2 | shipped baseline (`vendor/` → `spine-pixi-v8@4.2.120` + `pixi.js@8.22.0`) | PASS (shipped baseline Node suite; no GPU context in that test) | - |
+| pixi8-spine4.3 | `spine-4.3` → `@esotericsoftware/spine-pixi-v8@4.3.13` + `pixi.js@8.22.0` | PASS (WebGL2) | - |
+
 ## RED→GREEN gates
 1. Before an adapter is implemented, run at least one genuine failing feature/compatibility test against a selected incompatibility; merely failing because of missing runtime installation is insufficient evidence of a product bug.
 2. Make focused loader tests pass first, then render, custom filters, PNG export, developer ZIP, reuse/cleanup. Record expected and actual data bytes and selected backend.
@@ -713,3 +744,313 @@ RED→GREEN evidence:
 Limitations: the vendor bundle is executed in Node with a minimal DOM object, not a browser; no WebGL/WebGPU context, filter, bake or pixel result is exercised here. The WebGPU capability is the presence of `PIXI.WebGPURenderer` in the bundle, not a working GPU adapter. VC-08/09/10/13/14 remain NOT RUN for the baseline in this test.
 
 Run `node --test scripts/test_compat_pixi8.cjs`.
+## Renderer acceptance: pixi6-spine3.7
+
+Renderer-level acceptance for the `pixi6-spine3.7` pair (manifest support `experimental`; unchanged by this section). It extends the `pixi6-spine3.8` acceptance family to Spine 3.7 with the same fixture shape and checks; it certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi6-spine3.7-render/` (`skeleton.json`, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`; baseline/mismatch JSON from the 3.8 family), `scripts/validate_pixi6_spine37_render_fixture.cjs`, `scripts/test_compat_pixi6_spine37_render.py`.
+
+Fixture: the synthetic `spine-3.7-render` skeleton (declares `3.7.18`; 4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded by the real `@pixi-spine/runtime-3.7` 3.1.2 `SkeletonJson` with `@pixi-spine/base` 3.1.2; multipage atlas with `pma: true`.
+
+Harness: one Pixi `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`, transparent background), runtime files copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (the Pixi version asks for WebGL 2 first where available); WebGPU is NOT RUN (no WebGPU renderer in PixiJS 6).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 6.5.10 | `dist/browser/pixi.min.js` | `403f2f2ee8145fa17f60c5c89403056efe2680e5096ec2762036486914ed19c5` | 460333 |
+| `@pixi-spine/base` | 3.1.2 | `dist/base.js` | `6ea7229e451b3ca8f90ab6986ce1226b4f6ec7ca5b014cc7391dd97651f3e653` | 126053 |
+| `@pixi-spine/runtime-3.7` | 3.1.2 | `dist/runtime-3.7.js` | `22d012328420b572a59fb8e5502ad945d2c6dc7d4a6bd1bdbd02f90c2cd94037` | 284769 |
+
+Source export: the synthetic fixture declares `3.7.18` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | real runtime: mesh type 2 weighted with 12 bone entries / 24 vertices / 6 triangles, clipping type 6 ending at `meshSlot` (8 world vertices), two skins and animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → `alphaMode: 2`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801), 306 removed by the clip and 0 added (Pixi mask path: `mask: true`, container parent `spine`) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 3.7.18 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 6 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3750 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi6_spine37_render.py` (after `npm install` in `compatibility/profiles/pixi-6`).
+
+
+## Renderer acceptance: pixi6-spine4.0
+
+Renderer-level acceptance for the `pixi6-spine4.0` pair (manifest support `experimental`; unchanged by this section). It extends the `pixi6-spine3.8` acceptance family to Spine 4.0 with the same fixture shape and checks; it certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi6-spine4.0-render/` (`skeleton.json`, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`; baseline/mismatch JSON from the 3.8 family), `scripts/validate_pixi6_spine40_render_fixture.cjs`, `scripts/test_compat_pixi6_spine40_render.py`.
+
+Fixture: the synthetic `spine-4.0-render` skeleton (declares `4.0.31`; 4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded by the real `@pixi-spine/runtime-4.0` 3.1.2 `SkeletonJson` with `@pixi-spine/base` 3.1.2; multipage atlas with `pma: true`.
+
+Harness: one Pixi `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`, transparent background), runtime files copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (the Pixi version asks for WebGL 2 first where available); WebGPU is NOT RUN (no WebGPU renderer in PixiJS 6).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 6.5.10 | `dist/browser/pixi.min.js` | `403f2f2ee8145fa17f60c5c89403056efe2680e5096ec2762036486914ed19c5` | 460333 |
+| `@pixi-spine/base` | 3.1.2 | `dist/base.js` | `6ea7229e451b3ca8f90ab6986ce1226b4f6ec7ca5b014cc7391dd97651f3e653` | 126053 |
+| `@pixi-spine/runtime-4.0` | 3.1.2 | `dist/runtime-4.0.js` | `23851081ca6d2fd89ea9a20daffdbc0032ce7356a273d7eebdfb9861127a4ee8` | 442702 |
+
+Source export: the synthetic fixture declares `4.0.31` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | real runtime: mesh type 2 weighted with 12 bone entries / 24 vertices / 6 triangles, clipping type 6 ending at `meshSlot` (8 world vertices), two skins and animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → `alphaMode: 2`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801), 306 removed by the clip and 0 added (Pixi mask path: `mask: true`, container parent `spine`) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.0.31 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 6 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3750 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi6_spine40_render.py` (after `npm install` in `compatibility/profiles/pixi-6`).
+
+
+## Renderer acceptance: pixi6-spine4.1
+
+Renderer-level acceptance for the `pixi6-spine4.1` pair (manifest support `experimental`; unchanged by this section). It extends the `pixi6-spine3.8` acceptance family to Spine 4.1 with the same fixture shape and checks; it certifies nothing beyond the rows below.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi6-spine4.1-render/` (`skeleton.json`, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`; baseline/mismatch JSON from the 3.8 family), `scripts/validate_pixi6_spine41_render_fixture.cjs`, `scripts/test_compat_pixi6_spine41_render.py`.
+
+Fixture: the synthetic `spine-4.1-render` skeleton (declares `4.1.56`; 4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded by the real `@pixi-spine/runtime-4.1` 3.1.2 `SkeletonJson` with `@pixi-spine/base` 3.1.2; multipage atlas with `pma: true`.
+
+Harness: one Pixi `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`, transparent background), runtime files copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (the Pixi version asks for WebGL 2 first where available); WebGPU is NOT RUN (no WebGPU renderer in PixiJS 6).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 6.5.10 | `dist/browser/pixi.min.js` | `403f2f2ee8145fa17f60c5c89403056efe2680e5096ec2762036486914ed19c5` | 460333 |
+| `@pixi-spine/base` | 3.1.2 | `dist/base.js` | `6ea7229e451b3ca8f90ab6986ce1226b4f6ec7ca5b014cc7391dd97651f3e653` | 126053 |
+| `@pixi-spine/runtime-4.1` | 3.1.2 | `dist/runtime-4.1.js` | `625608ac93b04bd6e5c9f3d0131b1c3a50f297c062585fe3f503e8cc371e6848` | 463906 |
+
+Source export: the synthetic fixture declares `4.1.56` (no real export). License: PixiJS is MIT; the Spine runtimes are licensed by Esoteric Software and are not redistributed.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | real runtime: mesh type 2 weighted with 12 bone entries / 24 vertices / 6 triangles, clipping type 6 ending at `meshSlot` (8 world vertices), two skins and animation `idle` |
+| Atlas PMA | PASS | both pages `pma: true` → `alphaMode: 2`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801), 306 removed by the clip and 0 added (Pixi mask path: `mask: true`, container parent `spine`) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.1.56 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 6 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3750 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi6_spine41_render.py` (after `npm install` in `compatibility/profiles/pixi-6`).
+
+## Renderer acceptance: pixi5-spine3.7
+
+Renderer-level acceptance for the `pixi5-spine3.7` pair (manifest support `experimental`; unchanged by this section). This closes the last Pixi 5 pair that has a real Spine 3.7 runtime.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi5-spine3.7-render/` (`skeleton.json` from `spine-3.7-render`, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`; baseline/mismatch JSON from the 3.8 family), `scripts/validate_pixi5_spine37_render_fixture.cjs`, `scripts/test_compat_pixi5_spine37_render.py`, and the isolated profile `compatibility/profiles/pixi5-spine3.7/` (`pixi.js@5.3.12`, `pixi-spine@2.0.5`).
+
+Runtime identity: `pixi-spine@2.0.5` is the npm release of the upstream `pixi5-spine3.7` branch — the branch's own `package.json` declares version `2.0.5` (checked on GitHub during this run), the pixi-spine 2.1.2 README maps PixiJS v5 / Spine 3.7 to npm `2.0.5`, and the bundle exposes only `PIXI.spine` (no version constant, no `SkeletonBinary`, no sequence/physics classes).
+
+Fixture: the synthetic `spine-3.7-render` skeleton (declares `3.7.18`; 4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded by the real `PIXI.spine.core.SkeletonJson`; multipage atlas (the legacy text has no `pma:` header, so the harness sets the PMA alpha mode explicitly).
+
+Harness: one Pixi 5 `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`), `pixi.min.js` and `pixi-spine.js` copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame. The legacy bundle does not read `pma:` from the atlas text; the harness sets `alphaMode = PMA` on both page BaseTextures, and the PNG checks prove there is no double-PMA or dark fringe.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (PixiJS 5.3.12 asks for WebGL 2 first where available); WebGPU is NOT RUN (PixiJS 5 has no WebGPU renderer).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 5.3.12 | `dist/pixi.min.js` | `f5fdc8a7f4c4b44721332444d25999899482373854f631dd83664ab11965fe52` | 403079 |
+| `pixi-spine` | 2.0.5 | `bin/pixi-spine.js` | `af41c4fb92b766c0dc3f706cc6849d832f01efc21419ebf1984fc0a36a5af89d` | 386429 |
+
+Source export: the synthetic fixture declares `3.7.18` (no real export). License: PixiJS is MIT; the Spine runtime is licensed by Esoteric Software and is not redistributed.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | the legacy `PIXI.spine.core` parses the 3.7.18 JSON: weighted mesh with 12 bone entries / 24 vertices / 6 triangles, clipping ending at `meshSlot` (8 world vertices), two skins and animation `idle` (the legacy bundle does not set `Attachment.type`, so the harness records `null` and the runner checks weightedness/region/clipping structurally) |
+| Atlas PMA | PASS | both page BaseTextures are set to `alphaMode: 2` (PMA) by the harness because the legacy bundle ignores `pma:`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2207 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 306 pixels (5495 vs 5801), 306 removed by the clip and 0 added (Pixi mask path: `mask: true`, container parent `spine`) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 3.7.18 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 5 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5495 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3750 partially transparent pixels at frame 30; frame-30 SHA-256 `fdad02859e2b17370e845509158d4dd0b44f062fd0771a3504ec73d85c885ebf` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `d65d8f70…` equals reset hash; moved hash `08165352…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi5_spine37_render.py` (after `npm install` in `compatibility/profiles/pixi5-spine3.7`).
+## Renderer acceptance: pixi7-spine4.2
+
+Renderer-level acceptance for the `pixi7-spine4.2` pair (manifest support `experimental`; unchanged by this section), using the official Spine runtime for PixiJS 7.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi7-spine4.2-render/` (`skeleton.json` declaring 4.2.120, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`), `scripts/validate_pixi7_spine42_render_fixture.cjs`, `scripts/test_compat_pixi7_spine42_render.py`, and the installed runtime in `compatibility/profiles/pixi-7/` (`@esotericsoftware/spine-pixi-v7@4.2.120` on `pixi.js@7.4.3`).
+
+Fixture: the synthetic 4.2 rig (4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded through the real `@esotericsoftware/spine-core` 4.2.120 (`TextureAtlas` text grammar, `AtlasAttachmentLoader`, `SkeletonJson`); multipage atlas with `pma: true`.
+
+Harness: one Pixi 7 `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`, `backgroundAlpha: 0`; Pixi 7.4.3 does not accept `transparent: true`), `pixi.min.js` and the spine-pixi IIFE copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (PixiJS 7.4.3 asks for WebGL 2 first where available); WebGPU is NOT RUN (PixiJS 7 has no WebGPU renderer).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 7.4.3 | `dist/pixi.min.js` | `712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6` | 456150 |
+| `@esotericsoftware/spine-pixi-v7` | 4.2.120 | `dist/iife/spine-pixi-v7.min.js` | `261003c4e35f6bb131ef52d3f1d23b83ac1a7c0a5bccb6a20d795b19236aee8d` | 194961 |
+
+Source export: the synthetic fixture declares `4.2.120` (no real export). License: PixiJS is MIT; the Spine runtime is licensed by Esoteric Software and is not redistributed.
+
+Clipping note: `spine-pixi-v7` 4.2.120 clips mesh triangles in geometry space with `SkeletonClipper` inside `renderMeshes`; the Pixi-mask path only applies to manually added slot objects and is not exercised here. The VC-05-clip assertion therefore requires `attachment == 'clip'`, `removed > 0`, `added == 0` and geometry-clipping evidence instead of a mask.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | the real spine-core 4.2.120 parses the 4.2.120 JSON: weighted mesh with 12 bone entries / 24 vertices / 6 triangles on page A, clipping ending at `meshSlot` (8 world vertices), two skins (`default` 5 entries, `alt` 1) and animation `idle` (the official runtime does not set `Attachment.type`; the harness records `null` and the runner checks weightedness/region/clipping structurally) |
+| Atlas PMA | PASS | both pages `pma: true` → `alphaMode: 2`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2205 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 347 pixels (5493 vs 5795), 302 removed by the clip and 0 added (SkeletonClipper geometry clipping: `mask: false`, no Pixi masks) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.2.120 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 7 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5493 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3745 partially transparent pixels at frame 30; frame-30 SHA-256 `5093a295c61b994552069c1e407e9b49cf4107493a4aae41ea8acf5357235a65` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `c15f2c5c…` equals reset hash; moved hash `35b82aae…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine42_render.py` (after `npm install` in `compatibility/profiles/pixi-7`).
+
+## Renderer acceptance: pixi7-spine4.3
+
+Renderer-level acceptance for the `pixi7-spine4.3` pair (manifest support `experimental`; unchanged by this section), using the official Spine 4.3 runtime for PixiJS 7.
+
+Files (new; nothing is vendored into the repository): `scripts/fixtures/compatibility/pixi7-spine4.3-render/` (`skeleton.json` declaring 4.3.13, `atlas.atlas`, `page-a.png`, `page-b.png`, `generate.py`, `harness.html`), `scripts/validate_pixi7_spine43_render_fixture.cjs`, `scripts/test_compat_pixi7_spine43_render.py`, and the isolated profile `compatibility/profiles/pixi7-spine4.3/` (`@esotericsoftware/spine-pixi-v7@4.3.13` on `pixi.js@7.4.3`).
+
+Fixture: the synthetic 4.3 rig (4 bones, 5 slots, two skins, weighted mesh, clipping, `idle`), loaded through the real `@esotericsoftware/spine-core` 4.3.13 (`TextureAtlas` text grammar, `AtlasAttachmentLoader`, `SkeletonJson`); multipage atlas with `pma: true`. The harness uses the 4.3 API (`setupPose()`, `setSkin(name)`, `slot.appliedPose.getAttachment()`, `skeleton.setAttachment(slot, name|null)` for the clip toggle).
+
+Harness: one Pixi 7 `Application` (`autoStart: false`, `sharedTicker: false`, `premultipliedAlpha: true`, `backgroundAlpha: 0`; Pixi 7.4.3 does not accept `transparent: true`), `pixi.min.js` and the spine-pixi IIFE copied from the isolated profile into a temp run dir, atlas pages embedded as data URLs, frozen clock, seeded micro-jitter, exactly one `spine.update(1/60)` per step, raw WebGL readback plus a straight-alpha PNG encode per frame.
+
+Environment: Chrome 158.0.8127.108, requested `webgl`, actual `webgl2` (WebGL 2.0, `WebKit WebGL`) on ANGLE / NVIDIA GeForce RTX 5060 (D3D11). WebGL 1 is NOT RUN (PixiJS 7.4.3 asks for WebGL 2 first where available); WebGPU is NOT RUN (PixiJS 7 has no WebGPU renderer).
+
+Pins and vendored hashes (from the isolated profile; `node_modules/` stays gitignored):
+
+| Package | Version | Vendored file | SHA-256 | Bytes |
+|---|---|---|---|---|
+| `pixi.js` | 7.4.3 | `dist/pixi.min.js` | `712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6` | 456150 |
+| `@esotericsoftware/spine-pixi-v7` | 4.3.13 | `dist/iife/spine-pixi-v7.min.js` | `fcba9e9041a00b2be8f249d2538f3b3b30da24aa5cf018b4774365d6b898d669` | 224318 |
+
+Source export: the synthetic fixture declares `4.3.13` (no real export). License: PixiJS is MIT; the Spine runtime is licensed by Esoteric Software and is not redistributed.
+
+Clipping note: as for 4.2, `spine-pixi-v7` 4.3.13 uses `SkeletonClipper` geometry clipping in `renderMeshes`; the VC-05-clip assertion requires `attachment == 'clip'`, `removed > 0`, `added == 0` and geometry-clipping evidence.
+
+Renderer acceptance checklist:
+
+| Item | Status | Evidence |
+|---|---|---|
+| Matching fixture: authentic JSON+SKEL, deform, curves, multiatlas, negative exports | NOT RUN (partial) | JSON + multipage atlas + weighted mesh + clipping + two skins load in the real runtime (PASS); SKEL, deform keys, curves and renderer-level negative exports are not available offline |
+| Correct parser | PASS | the real spine-core 4.3.13 parses the 4.3.13 JSON: weighted mesh with 12 bone entries / 24 vertices / 6 triangles on page A, clipping ending at `meshSlot` (8 world vertices), two skins and animation `idle` (the official runtime does not set `Attachment.type`; the harness records `null` and the runner checks weightedness/region/clipping structurally) |
+| Atlas PMA | PASS | both pages `pma: true` → `alphaMode: 2`; multipage regions resolve to their pages |
+| Independent animation state/time | PASS | frozen clock; 40 frames, exactly one update per step; 0 `date`/`perf`/`rAF` reads |
+| Geometry | PASS | 2199 mesh pixels on page A; 559 wing pixels on page B; clip on/off changes 339 pixels (5487 vs 5783), 296 removed by the clip and 0 added (SkeletonClipper geometry clipping: `mask: false`, no Pixi masks) |
+| No fake support by metadata strings | PASS | no version header edits; the fixture declares 4.3.13 and is parsed by the real runtime |
+| Authentic WebGL 1/2, WebGPU only where supported | WebGL2 PASS; WebGL1 NOT RUN; WebGPU NOT RUN | real WebGL2 GPU backend; no WebGPU renderer in PixiJS 7 |
+| Same-effect live renderer | PASS | real WebGL frame: 320×320, 5487 visible pixels at frame 30, max alpha 255 |
+| Transparent PNG | PASS | corner alpha 0; 3720 partially transparent pixels at frame 30; frame-30 SHA-256 `03b797427948b8c4c33f5ccc94da9ffd60778004564ec78dfa77c1a5733c303f` |
+| ZIP | NOT RUN | individual PNG frames only, no ZIP |
+| Seeded fixed-step 60-FPS bake | PASS | 40 frames at 1/60 with seed 20260304; two independent page loads produced byte-identical PNGs for all 40 frames |
+| Camera invariant | PASS | base hash `dcfc864a…` equals reset hash; moved hash `7615b651…` differs; camera restored to `{0,0,1,1}` |
+| No double ticker | PASS | only `Ticker.system` runs; `app.ticker` and `Ticker.shared` are not started |
+| No dark PMA fringes | PASS | 0 pixels with any channel > alpha; min composite over white 170.22 at frame 30 |
+| Pins/hashes/source export/license/backend/limits recorded | PASS | this section + the test report; root baseline untouched |
+| Read-only grill-me/grill-with-docs review and separate implementation approval | NOT RUN | not part of this delegated task; no SKILL.md change |
+
+VC mapping for this pair: PASS VC-01 (exact pins), VC-02, VC-04, VC-05, VC-06, VC-07, VC-08 (WebGL2 only), VC-10, VC-12, VC-13. NOT RUN: VC-03 (binary success), VC-08 (WebGL1/WebGPU), VC-09 (no filter), VC-11 (no export package), VC-14, VC-15. VC-16: see the pixi8-spine4.3 section (same suite state).
+
+Repro: `BROWSER_EXECUTABLE="C:/Program Files/Google/Chrome/Application/chrome.exe" /e/tmp/snow-venv/Scripts/python.exe scripts/test_compat_pixi7_spine43_render.py` (after `npm install` in `compatibility/profiles/pixi7-spine4.3`).
+
+## NOT RUN pairs: no runtime exists
+
+Ten pairs of the 24 have no installable runtime for that Pixi major + Spine version. They are recorded as **NOT RUN** with the exact absence; no mismatched package was installed and no version substitution was used. Evidence checked during this run with `npm view`:
+
+- `@pixi-spine` publishes `runtime-3.7`, `runtime-3.8`, `runtime-4.0` and `runtime-4.1` only; `npm view @pixi-spine/runtime-4.2 version` and `.../runtime-4.3` both return **404**.
+- `@pixi-spine/runtime-4.0@3.1.2` peers `@pixi/math`/`@pixi/constants ^6.1.0` (Pixi 6); `@pixi-spine/runtime-4.1@4.0.6` peers `@pixi/core ^7.0.0` (Pixi 7).
+- `@esotericsoftware/spine-pixi-v7` peers `@pixi/core ^7.2.4` (Pixi 7); `@esotericsoftware/spine-pixi-v8` peers `pixi.js ^8.16.0` (Pixi 8).
+- `@esotericsoftware/spine-pixi-v7` and `-v8` npm versions start at `4.2.63` (Spine 4.2); there is no official runtime for Spine 3.7/3.8/4.0/4.1.
+- `pixi-spine@2.x` (the Pixi 5 line) bundles only the Spine 3.7 (`2.0.5`) and 3.8 (`2.1.2`) cores.
+
+| Pair | Reason |
+|---|---|
+| pixi5-spine4.0 | No Pixi 5 runtime for Spine 4.0: `pixi-spine@2.x` ships 3.7/3.8 only; `@pixi-spine/runtime-4.0` requires Pixi 6; the official runtimes require Pixi 7/8. |
+| pixi5-spine4.1 | No Pixi 5 runtime for Spine 4.1: `@pixi-spine/runtime-4.1` requires Pixi 7; `pixi-spine@2.x` stops at Spine 3.8. |
+| pixi5-spine4.2 | No package: no `@pixi-spine/runtime-4.2`; `spine-pixi-v7` requires Pixi 7 and `spine-pixi-v8` requires Pixi 8. |
+| pixi5-spine4.3 | No package: no `@pixi-spine/runtime-4.3`; the official Spine 4.3 runtime requires Pixi 7 or 8. |
+| pixi6-spine4.2 | No package: no `@pixi-spine/runtime-4.2` (404); `spine-pixi-v7` requires Pixi 7, `spine-pixi-v8` requires Pixi 8. |
+| pixi6-spine4.3 | No package: no `@pixi-spine/runtime-4.3` (404); the official Spine 4.3 runtime requires Pixi 7 or 8. |
+| pixi8-spine3.7 | No Pixi 8 runtime for Spine 3.7: `@pixi-spine/runtime-3.7` peers Pixi 6/7 only; `spine-pixi-v8` starts at Spine 4.2. |
+| pixi8-spine3.8 | No Pixi 8 runtime for Spine 3.8: same peer limit; no official v8 3.8 release. |
+| pixi8-spine4.0 | No Pixi 8 runtime for Spine 4.0: same peer limit; the official v8 runtime starts at Spine 4.2. |
+| pixi8-spine4.1 | No Pixi 8 runtime for Spine 4.1: same peer limit; the official v8 runtime starts at Spine 4.2. |
+
+Cross-pair note: the four Pixi 5/6 pairs rendered in this run (pixi5-spine3.7, pixi6-spine3.7, pixi6-spine4.0, pixi6-spine4.1) all produce the same frame-30 SHA-256 `fdad0285…` as the earlier 3.8 sections; `pixi7-spine4.2` produces `5093a295…` and `pixi7-spine4.3` produces `03b79742…` (the same value the pixi8-spine4.3 section records). Each hash comes from its own real run; the tests never compare across pairs and no cross-runtime equality is assumed.
