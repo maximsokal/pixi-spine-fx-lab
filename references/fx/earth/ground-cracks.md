@@ -1,5 +1,9 @@
 # EARTH-03: Ground Cracks
 
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (25-check candidate report, 18 numerical witnesses, Vite developer builds, architecture gate). [Issue #31](https://github.com/maximsokal/pixi-spine-fx-lab/issues/31).
+
+Accept with `python scripts/test_ground_cracks_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_ground_cracks_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
+
 **Status:** specification only; no editor implementation. Issue [#31](https://github.com/maximsokal/pixi-spine-fx-lab/issues/31).
 
 Surface cracks propagate from an impact center, widening irregularly and tapering at endpoints. 40-frame growth one-shot at 60 FPS; reference 512x512 logical px.
@@ -349,7 +353,7 @@ Surface cracks propagate from an impact center, widening irregularly and taperin
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Smooth polyline/ribbon crack tessellation with seeded branching and independent endpoint taper; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -366,8 +370,20 @@ Surface cracks propagate from an impact center, widening irregularly and taperin
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/ground_cracks_witnesses.cjs",
+      "scripts/test_ground_cracks_core.cjs",
+      "scripts/test_ground_cracks_layers.cjs",
+      "scripts/test_ground_cracks_pose.cjs",
+      "scripts/test_ground_cracks_runtime.cjs",
+      "scripts/test_ground_cracks_editor.cjs",
+      "scripts/test_ground_cracks_export.cjs",
+      "scripts/test_ground_cracks_developer.cjs",
+      "scripts/test_ground_cracks_browser.py",
+      "scripts/test_ground_cracks_release.py",
+      "scripts/test_ground_cracks_export_builder.py"
+    ],
     "required": [
       "Numerical parameter/curve/spacing tests with actual event timestamps and arc-length placement distances; start/peak/end appearance",
       "Independent layer toggle/XY/timing; all-off removes the whole effect; no accidental straight line from emitter to every branch; cracks end in tapered tips",
@@ -397,18 +413,37 @@ Surface cracks propagate from an impact center, widening irregularly and taperin
       "distribution": "settings.distribution",
       "quality": "settings.quality"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Ground_Cracks_Lab.html standalone offline artist editor built by scripts/build_ground_cracks_editor.py",
+    "pngBake": "ground-cracks bake: isolated straight-rgba8 frame sequence at the actual preview backend",
+    "developerZip": "ground-cracks developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/ground-cracks/src/ground-cracks-anchors.js",
+      "assets/ground-cracks/src/ground-cracks-asset-panel.js",
+      "assets/ground-cracks/src/ground-cracks-authoring.js",
+      "assets/ground-cracks/src/ground-cracks-bake.js",
+      "assets/ground-cracks/src/ground-cracks-core.js",
+      "assets/ground-cracks/src/ground-cracks-developer.js",
+      "assets/ground-cracks/src/ground-cracks-editor.js",
+      "assets/ground-cracks/src/ground-cracks-export-panel.js",
+      "assets/ground-cracks/src/ground-cracks-export.js",
+      "assets/ground-cracks/src/ground-cracks-loader.js",
+      "assets/ground-cracks/src/ground-cracks-pose.js",
+      "assets/ground-cracks/src/ground-cracks-runtime.js",
+      "assets/ground-cracks/src/ground-cracks-selection.js",
+      "assets/ground-cracks/src/ground-cracks-session.js",
+      "assets/ground-cracks/src/ui.html",
+      "scripts/build_ground_cracks_editor.py",
+      "scripts/ground_cracks_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 25 measured checks and 18 numerical witnesses per backend, fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
