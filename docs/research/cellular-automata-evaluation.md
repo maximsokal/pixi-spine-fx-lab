@@ -1,6 +1,6 @@
 # Cellular automata and raster propagation evaluation (slice 1)
 
-Scope: [#92](https://github.com/maximsokal/pixi-spine-fx-lab/issues/92) `[Research][FX-MATH-CELLULAR-01]`. This is a research and CPU-reference slice, not an effect integration, shader path, or adoption of an unverified theorem. Existing effects and blueprints were not modified.
+Scope: [#92](https://github.com/maximsokal/pixi-spine-fx-lab/issues/92) `[Research][FX-MATH-CELLULAR-01]`. This is a research slice with a CPU reference and a development-only WebGL2 comparison harness, not an effect integration, product shader path, or adoption of an unverified theorem. Existing effects and blueprints were not modified.
 
 ## 1. Inventory of existing raster / cellular code
 
@@ -67,11 +67,11 @@ Environment: Windows 11, git-bash, Node v24.22.3.
 - `npm run arch:deps` - no dependency violations (826 modules, 2185 dependencies).
 - `npm run arch:unused` - no Knip finding for `ca-core.js` or `test_ca_core.cjs` (the report contains pre-existing unused exports elsewhere).
 
-NOT RUN: browser/UMD global-path check, GPU parity or shader comparison, integration into Freeze Spread / Dissolve or any editor, visual/PNG acceptance, performance benchmarking, Lean re-verification, and independent OEIS term recomputation. No performance claim is made.
+NOT RUN: integration into Freeze Spread / Dissolve or any editor, visual/PNG acceptance, Lean re-verification, and independent OEIS term recomputation. The browser UMD global path is exercised by the GPU harness page (section 6.5), and performance plus GPU parity are measured in 6.2 and 6.5. No product performance claim is made.
 
 ## 5. What remains
 
-1. GPU/CPU comparison of CA stepping and threshold propagation against an actual Pixi shader path.
+1. GPU/CPU comparison of threshold propagation against an actual Pixi shader path. CA stepping is measured against a development-only WebGL2 harness (6.5); the Pixi filter path and `propagate` on GPU remain open.
 2. Effect integration proposal (artist controls, timeline mapping, alpha handling, preview/bake/export wiring) with #34 and #50 owners; do not replace their product behavior.
 3. Consolidation review: `propagate` overlaps `cellular-front` unit growth; a later slice could delegate one to the other.
 4. Optional totalistic 5-cell rule codes to make A273708-style rules directly expressible.
@@ -79,7 +79,7 @@ NOT RUN: browser/UMD global-path check, GPU parity or shader comparison, integra
 
 ## 6. Performance and memory baseline (slice 2)
 
-Scope: CPU-only measurement of `FxCA` versus the existing `cellular-front` BFS. No shader or GPU backend exists in this repository, so no GPU number is reported - see the NOT RUN plan in 6.4. This supersedes the "performance benchmarking" NOT RUN item recorded in section 4; the GPU comparison remains NOT RUN. Existing effects, editors and blueprints were not modified.
+Scope: CPU measurement of `FxCA` versus the existing `cellular-front` BFS (6.1-6.3), then a GPU comparison through a development-only WebGL2 harness (6.5). This supersedes the "performance benchmarking" NOT RUN item recorded in section 4. Existing effects, editors and blueprints were not modified.
 
 ### 6.1 Method
 
@@ -119,16 +119,58 @@ One run on the machine above. `units/s` is derived from the median; spread is `(
 - Heap deltas are larger for the CA run (992 KiB / 1.11 MiB / 3.97 MiB) than for one BFS compile, consistent with one new grid allocation per step; the BFS uses fixed typed arrays (about 9 bytes/cell plus JS overhead).
 - These are observations from one machine and one process, not a performance guarantee, and say nothing about GPU, browser or mobile behavior.
 
-### 6.4 CPU vs GPU comparison: planned, NOT RUN
+### 6.4 CPU vs GPU comparison: harness plan
 
-No CA shader, CA editor or GPU harness exists in this repository, so nothing was run and no backend result is reported. What would be needed for a real comparison:
+This plan was written before the harness existed and is executed in 6.5. At the time the repository had no CA shader, CA editor or GPU harness, so nothing was run and no backend result was reported. What a real comparison needs:
 
-1. **Shader path**: a GPU implementation of the CA step (ping-pong textures, rule encoded in a lookup or branch, boundary mode via sampler wrap or manual clamp), as a Pixi filter (WebGL) or a WebGPU compute pass. None exists.
+1. **Shader path**: a GPU implementation of the CA step (ping-pong textures, rule encoded in a lookup or branch, boundary mode via sampler wrap or manual clamp), as a Pixi filter (WebGL) or a WebGPU compute pass. No Pixi filter or WebGPU compute pass exists; 6.5 implements the plain WebGL2 fragment-shader version.
 2. **Editor / driver**: something that runs the shader with the same seeded grid, rule, steps and boundary as the CPU reference. The repo's editors are per-effect; there is no CA editor.
 3. **Browser harness**: a Playwright-style driver with backend selection, like `scripts/test_freeze_spread_browser.py` already does for the Freeze Spread editor (WebGL1/WebGL2/WebGPU, with GPU canvas readback). That harness cannot be reused as-is because there is no CA editor page to drive.
 4. **Parity gate first**: exact bit equality between CPU and GPU output after N steps across several seeds, sizes, rules and boundaries. Timing is only meaningful after parity passes; otherwise the comparison measures different work.
 5. **GPU timing**: `EXT_disjoint_timer_query_webgl2` for WebGL2 or timestamp queries for WebGPU, warmup dispatches, median of many dispatches, and upload/readback cost reported separately from kernel time. Small grids will be dispatch-bound; any speedup claim needs the measured crossover, not an assumption.
 
-Until 1-5 exist, no CPU/GPU speedup claim is made.
+Until 1-5 exist, no CPU/GPU speedup claim is made. 6.5 now covers 1, 3, 4 and 5 for WebGL2 stepping; the editor-driven Pixi path remains open.
+
+### 6.5 GPU comparison (slice 3): measured
+
+Scope: a real WebGL2 fragment-shader CA in real Chrome on the machine's GPU, with a strict CPU parity gate before any timing. The harness is development-only (`scripts/fixtures/ca-gpu/harness.html` driven by `scripts/bench_ca_gpu.py`); it is not a product shader, Pixi filter, editor integration or release artifact.
+
+**Harness.** One full-screen draw per generation into ping-pong R8 framebuffers (two textures, two FBOs), GLSL ES 3.00 fragment shader implementing the same `life` B3/S23 Moore `wrap` rule as `ca-core.js`: `texelFetch` with integer modulo wrapping, binary state as u8 (255 alive / 0 dead, threshold 0.5), neighbour count as an exact small-integer sum. The initial grid is `FxCA.seed` from the same `ca-core.js` loaded in the page; the CPU reference is `FxCA.run` in the same page. Final state is read back with `gl.readPixels` (RGBA/UNSIGNED_BYTE from the R8 attachment) and thresholded back to 0/1.
+
+**Parity gate.** Sizes 64/128/256 x seeds `0x12345678`, `0x0BADF00D`, `0x5EED5EED`, density 0.3, 50 steps. Every final grid must equal the CPU grid byte-for-byte, and a 0-step upload/readback round trip must equal the seeded start grid (this catches coordinate/flip/encoding mistakes). Timing runs only when every case passes; a failure reports FAIL and exits non-zero without timing. The Python runner decodes both grids and compares them itself; it also recomputes the FNV-1a checksums and requires them to match the JS-reported ones, so a damaged transfer cannot pass silently.
+
+| Size | Seed | Steps | Grid mismatches | Round-trip mismatches | FNV-1a (CPU = GPU) |
+| --- | --- | --- | --- | --- | --- |
+| 64x64 | 0x12345678 | 50 | 0 | 0 | 45a0b5d4 |
+| 64x64 | 0x0BADF00D | 50 | 0 | 0 | 7be41774 |
+| 64x64 | 0x5EED5EED | 50 | 0 | 0 | 3aa6dd01 |
+| 128x128 | 0x12345678 | 50 | 0 | 0 | 70ecf96f |
+| 128x128 | 0x0BADF00D | 50 | 0 | 0 | db980b49 |
+| 128x128 | 0x5EED5EED | 50 | 0 | 0 | cf0dfa8b |
+| 256x256 | 0x12345678 | 50 | 0 | 0 | 98c0e642 |
+| 256x256 | 0x0BADF00D | 50 | 0 | 0 | 7a783f2a |
+| 256x256 | 0x5EED5EED | 50 | 0 | 0 | d1094802 |
+
+**u8 semantics.** The CA state is binary, so u8 is an exact representation: eight 0/1 neighbours summed as small integers, then integer rule comparisons. Float colour buffers were not needed; `EXT_color_buffer_float` was available and is recorded as true but unused, so no float-precision caveat applies. If WebGL2 is unavailable the runner reports NOT RUN with the reason - parity is never faked.
+
+**Environment.** Windows 11, git-bash; Chrome 158.0.8127.108 via Playwright (headless, `executable_path` from `BROWSER_EXECUTABLE` or the default Chrome install); ANGLE Direct3D11 on NVIDIA GeForce RTX 5060; WebGL 2.0 (OpenGL ES 3.0 Chromium), GLSL ES 3.00; `EXT_disjoint_timer_query_webgl2` available (used for timing); Node v24.22.3 for the CPU tests; CPU reference machine AMD Ryzen 5 8400F (6.1).
+
+**Timing method.** Per size, seed `0x12345678`, 50 dispatches per batch, 2 warmup batches, 5 timed samples with `EXT_disjoint_timer_query_webgl2`; median/min/max and spread `(max-min)/median`. Readback and upload are timed separately and excluded from the per-step GPU number. After the timing loop the harness re-uploads the start state, runs exactly 50 steps and re-checks parity, so the timed work is verified to be the same work.
+
+| Size | GPU median | Min | Max | Spread | CPU in-page | CPU recorded (Node, 6.2) | Readback |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 64x64 | 2.756 us/step | 2.113 us | 2.972 us | 31.2% | 0.810 ms/step | 1.118 ms/step | 0.600 ms |
+| 128x128 | 2.943 us/step | 2.285 us | 3.053 us | 26.1% | 3.236 ms/step | 4.026 ms/step | 0.900 ms |
+| 256x256 | 4.533 us/step | 4.516 us | 4.730 us | 4.7% | 12.606 ms/step | 13.951 ms/step | 2.300 ms |
+
+A second independent run gave medians 2.834 / 2.798 / 5.025 us per step (spread 35.2% / 32.2% / 14.2%), i.e. the same order and roughly the same values; the 256 row moved by about 11%.
+
+**Reading the numbers.**
+
+- Kernel only, the GPU median is 294x-2781x faster than `FxCA.run` in the same page (406x-3078x against the recorded Node medians). The speedup grows with size because the CPU cost grows with cells while the GPU stays dispatch-bound: 16x the cells only costs 1.64x the GPU time.
+- That headline is not the whole frame. A single 256x256 readback (2.3 ms) costs more than 500 GPU generations. Amortising one readback per 50-step batch: 0.0148 / 0.0209 / 0.0505 ms per step, i.e. 55x / 155x / 250x versus the in-page CPU (76x / 192x / 276x versus recorded Node). Reading back every step would erase the speedup at 64x64 entirely.
+- Spread is 26-35% at 64/128 because a ~2-3 us sample is close to timer resolution and driver noise; 256x256 is steadier. These are single-process samples on one machine, not a performance guarantee.
+- Not measured, and not claimed: end-to-end effect cost (upload, blending, Pixi overhead), WebGPU compute, mobile or other GPUs, and the `propagate` threshold primitive on GPU. The harness covers the `life`/Moore/`wrap` stepping comparison only.
+- Regression: `python scripts/test_bench_ca_gpu.py` - 3 tests OK (grid comparator and checksum unit tests plus a 64/128 parity browser test). It asserts parity only, never absolute timing, and skips (with a reason) when Playwright or Chrome is unavailable.
 
 #92 remains open.

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CA GPU harness (WebGL2, offline)</title>
+<style>html,body{margin:0;background:#111;color:#ddd;font:12px monospace}canvas{display:block;image-rendering:pixelated}</style>
+</head>
+<body>
+<canvas id="ca" width="64" height="64"></canvas>
+<!-- The CPU reference is the product's own DOM-free CA core, loaded relative to this fixture. -->
+<script src="../../../assets/template/src/ca-core.js"></script>
+<script>
+(() => {
+  'use strict';
+  // Offline WebGL2 parity + timing harness for the FxCA life/Moore/wrap rule.
+  //
+  // State encoding: one binary cell per texel, R8 normalized, byte 255 = alive,
+  // 0 = dead, sampled with NEAREST. The CA state is binary, so u8 is an EXACT
+  // representation (no float precision is involved): the neighbour count is a
+  // sum of eight 0/1 integers and the life rule is integer comparisons. Float
+  // colour buffers are therefore not required; when EXT_color_buffer_float is
+  // available it is reported but not used.
+  //
+  // Coordinates: CPU cell (x, y) is uploaded row-major, which GL treats as
+  // texel row y from the bottom. gl_FragCoord/readPixels use the same bottom-up
+  // row order, so no flip is applied; a 0-step upload/readback round trip is
+  // part of every parity call and would fail if that convention were wrong.
+
+  const canvas = document.getElementById('ca');
+  const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+  const FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uState;
+uniform int uSize;
+out vec4 outColor;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  int count = 0;
+  for (int dy = -1; dy <= 1; dy++) {
+    for (int dx = -1; dx <= 1; dx++) {
+      if (dx == 0 && dy == 0) continue;
+      ivec2 q = ivec2((p.x + dx + uSize) % uSize, (p.y + dy + uSize) % uSize);
+      if (texelFetch(uState, q, 0).r > 0.5) count++;
+    }
+  }
+  bool alive = texelFetch(uState, p, 0).r > 0.5;
+  bool next = alive ? (count == 2 || count == 3) : (count == 3);
+  outColor = vec4(next ? 1.0 : 0.0, 0.0, 0.0, 1.0);
+}`;
+
+  let gl = null, program = null, vao = null, uState = null, uSize = null, timerExt = null, rendererExt = null;
+  let targets = [], cur = 0, size = 0;
+  const options = { rule: 'life', neighborhood: 8, boundary: 'wrap' };
+
+  function init() {
+    if (gl) return;
+    gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+    if (!gl) throw new Error('WebGL2 unavailable in this browser');
+    timerExt = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    rendererExt = gl.getExtension('WEBGL_debug_renderer_info');
+    const compile = (type, source) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error('shader compile: ' + gl.getShaderInfoLog(shader));
+      return shader;
+    };
+    program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('program link: ' + gl.getProgramInfoLog(program));
+    uState = gl.getUniformLocation(program, 'uState');
+    uSize = gl.getUniformLocation(program, 'uSize');
+    vao = gl.createVertexArray();
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+  }
+
+  function setup(nextSize) {
+    init();
+    if (nextSize === size) return;
+    for (const target of targets) { gl.deleteTexture(target.tex); gl.deleteFramebuffer(target.fbo); }
+    targets = [];
+    size = nextSize;
+    canvas.width = canvas.height = size;
+    for (let i = 0; i < 2; i++) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, size, size, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      if (status !== gl.FRAMEBUFFER_COMPLETE) throw new Error('R8 framebuffer incomplete: 0x' + status.toString(16));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      targets.push({ tex, fbo });
+    }
+    cur = 0;
+  }
+
+  function upload(cells) {
+    const data = new Uint8Array(cells.length);
+    for (let i = 0; i < cells.length; i++) data[i] = cells[i] ? 255 : 0;
+    gl.bindTexture(gl.TEXTURE_2D, targets[0].tex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, size, size, gl.RED, gl.UNSIGNED_BYTE, data);
+    cur = 0;
+  }
+
+  function runSteps(steps) {
+    gl.useProgram(program);
+    gl.uniform1i(uState, 0);
+    gl.uniform1i(uSize, size);
+    gl.viewport(0, 0, size, size);
+    gl.bindVertexArray(vao);
+    gl.activeTexture(gl.TEXTURE0);
+    for (let i = 0; i < steps; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets[cur ^ 1].fbo);
+      gl.bindTexture(gl.TEXTURE_2D, targets[cur].tex);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      cur ^= 1;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function readback() {
+    const pixels = new Uint8Array(size * size * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets[cur].fbo);
+    gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const cells = new Uint8Array(size * size);
+    for (let i = 0; i < cells.length; i++) cells[i] = pixels[i * 4] > 127 ? 1 : 0;
+    return cells;
+  }
+
+  function median(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+  function mismatches(a, b) {
+    let count = 0, first = -1;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { count++; if (first < 0) first = i; }
+    return { count, first };
+  }
+  function fnv1a(bytes) {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) {
+      hash ^= bytes[i];
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }
+  function base64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+
+  function environment() {
+    init();
+    return {
+      renderer: rendererExt ? gl.getParameter(rendererExt.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      vendor: rendererExt ? gl.getParameter(rendererExt.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      version: gl.getParameter(gl.VERSION),
+      glsl: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+      maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      floatColorBuffer: !!gl.getExtension('EXT_color_buffer_float'),
+      timerQuery: !!timerExt,
+      userAgent: navigator.userAgent
+    };
+  }
+
+  // Exact CPU/GPU parity. Returns both final grids (base64 0/1 bytes) so the
+  // Python runner does the comparison, plus a JS-side diagnostic when they
+  // differ (first diverging generation).
+  function parity(config) {
+    const { seed, density, steps } = config;
+    setup(config.size);
+    const start = FxCA.seed({ width: size, height: size, seed, density });
+    upload(start.cells);
+    const roundTrip = readback();
+    const roundTripMismatch = mismatches(roundTrip, start.cells);
+    const cpuFinal = FxCA.run(start, { ...options, steps });
+    runSteps(steps);
+    const gpuFinal = readback();
+    const finalMismatch = mismatches(gpuFinal, cpuFinal.cells);
+    let firstDivergenceStep = null;
+    if (finalMismatch.count > 0) {
+      setup(size); // rebuild fresh targets, then step in lockstep
+      upload(start.cells);
+      let cpu = start;
+      for (let i = 1; i <= steps; i++) {
+        cpu = FxCA.step(cpu, options);
+        runSteps(1);
+        const gpu = readback();
+        if (mismatches(gpu, cpu.cells).count > 0) { firstDivergenceStep = i; break; }
+      }
+    }
+    return {
+      size, seed, density, steps,
+      cpuChecksum: fnv1a(cpuFinal.cells), gpuChecksum: fnv1a(gpuFinal),
+      finalMismatches: finalMismatch.count, firstMismatchIndex: finalMismatch.first,
+      firstDivergenceStep,
+      roundTripMismatches: roundTripMismatch.count,
+      cpu: base64(cpuFinal.cells), gpu: base64(gpuFinal)
+    };
+  }
+
+  function timeQuery(work) {
+    if (!timerExt) {
+      const started = performance.now();
+      work();
+      gl.finish();
+      return Promise.resolve({ ms: performance.now() - started, method: 'finish-wall' });
+    }
+    const query = gl.createQuery();
+    gl.beginQuery(timerExt.TIME_ELAPSED_EXT, query);
+    work();
+    gl.endQuery(timerExt.TIME_ELAPSED_EXT);
+    gl.flush();
+    return new Promise(resolve => {
+      const poll = () => {
+        const available = gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE);
+        if (!available) { setTimeout(poll, 1); return; }
+        const disjoint = gl.getParameter(timerExt.GPU_DISJOINT_EXT);
+        const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
+        gl.deleteQuery(query);
+        resolve({ ms: disjoint ? null : ns / 1e6, method: 'timer-query', disjoint });
+      };
+      poll();
+    });
+  }
+
+  async function bench(config) {
+    const { seed, density, steps, runs, warmup } = config;
+    setup(config.size);
+    const start = FxCA.seed({ width: size, height: size, seed, density });
+    upload(start.cells);
+    for (let i = 0; i < warmup; i++) runSteps(steps);
+    gl.finish();
+    const gpuMsPerStep = [];
+    let method = timerExt ? 'timer-query' : 'finish-wall';
+    for (let run = 0; run < runs; run++) {
+      const sample = await timeQuery(() => runSteps(steps));
+      if (sample.ms === null) continue;
+      gpuMsPerStep.push(sample.ms / steps);
+    }
+    // Verify the shader still computes the same rule after the timing loop:
+    // re-upload the start state, run exactly `steps`, compare with FxCA.
+    upload(start.cells);
+    const cpuFinal = FxCA.run(start, { ...options, steps });
+    runSteps(steps);
+    const gpuFinal = readback();
+    const verify = mismatches(gpuFinal, cpuFinal.cells);
+    const readbackMs = [], uploadMs = [], cpuMsPerStep = [];
+    for (let run = 0; run < runs; run++) {
+      let started = performance.now();
+      readback(); gl.finish();
+      readbackMs.push(performance.now() - started);
+      started = performance.now();
+      upload(start.cells); gl.finish();
+      uploadMs.push(performance.now() - started);
+      started = performance.now();
+      FxCA.run(start, { ...options, steps });
+      cpuMsPerStep.push((performance.now() - started) / steps);
+    }
+    return {
+      size, seed, density, steps, runs, warmup, method,
+      gpuMsPerStep,
+      gpuMedianMsPerStep: gpuMsPerStep.length ? median(gpuMsPerStep) : null,
+      gpuMinMsPerStep: gpuMsPerStep.length ? Math.min(...gpuMsPerStep) : null,
+      gpuMaxMsPerStep: gpuMsPerStep.length ? Math.max(...gpuMsPerStep) : null,
+      gpuSamples: gpuMsPerStep.length,
+      verifyMismatches: verify.count,
+      finalChecksum: fnv1a(gpuFinal),
+      readbackMedianMs: median(readbackMs),
+      uploadMedianMs: median(uploadMs),
+      cpuMsPerStep,
+      cpuMedianMsPerStep: median(cpuMsPerStep)
+    };
+  }
+
+  window.caGpu = { environment, parity, bench };
+  window.caGpuError = null;
+  try { init(); } catch (error) { window.caGpuError = String(error && error.message || error); }
+})();
+</script>
+</body>
+</html>
