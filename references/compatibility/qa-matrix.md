@@ -64,3 +64,38 @@ The existing `scripts/test_real_spine_binary.cjs` now also rejects a JSON export
 `compatibility-run-receipt.cjs` hashes the actual built HTML, runner and source asset bytes, checks both vendor binaries and notices against the template manifest, and binds the known single-page official fixture. It does not implement a generic atlas parser. The runner observes the actual renderer context and GPU/adapter identity from the running Pixi renderer, records browser version and observed viewport/model/subject transforms. Missing GPU identity or an incompatible actual renderer prevents receipt creation. Only VC-02 and VC-03 loader receipts are emitted; no VC-04/08/11 or full-profile certification is inferred from this fixture. The report contains identities and associated PASS records; it is not a signed certificate. All records are collected before the file is written; failed assertions never emit a success bundle. A receipt can be associated with historical evidence but does not promote a new run from NOT_RUN.
 
 Focused tests: `node --test scripts/test_compatibility_proof.cjs scripts/test_compatibility_run_receipt.cjs`. These use real filesystem bytes and SHA256 over synthetic fixture files, not a real Spine runtime or GPU. The full browser runner still requires the licensed, pinned official assets, a clean actual checkout and a working Chromium/Playwright renderer. No new third-party assets or runtime dependencies are shipped.
+
+## Version-scoped proof-key registry and export-header fixtures (slice 1, #54)
+
+Implemented in this checkout:
+
+- `scripts/compatibility-proof-registry.cjs`: an in-memory, dependency-free registry. A proof key is exactly `{spineExportMajorMinor, pixiRuntimeId, dependencyPin, assetId, backend, fixtureId, proofRevision}`; `dependencyPin` is one canonical no-whitespace string that must change whenever the runtime pair **or** adapter revision changes. `register(key, evidence)` stores frozen, structured-cloned evidence; `query(key)` returns `missing`, `valid` or `invalidated` with reasons when the current scope's Spine export family, Pixi runtime id, dependency pin or observed backend no longer matches. Invalidated entries never return their stale evidence, and evidence becomes `valid` again only when the current scope matches its key exactly (re-registering under a new scope is the normal path).
+- `scripts/compatibility-export-header.cjs`: a header-only version guard. JSON text is scanned string/brace-aware for `skeleton.spine` without building the document object graph; `.skel` bytes are read as the 8-byte hash plus length-prefixed version string. Both are rejected before any skeleton parse or atlas allocation.
+- `scripts/fixtures/compatibility/`: small synthetic Spine-JSON-shaped fixtures declaring 3.8.75, 4.1.99, 4.3.1 (RED) and 4.2.43 (GREEN). They are header fixtures, not loadable skeletons.
+- `scripts/test_compat_proof_matrix.cjs`: 9 focused Node tests covering the registry lifecycle, backend honesty and malformed-key rejection.
+
+RED→GREEN matrix for the 4.2 baseline runtime:
+
+| Fixture | Declared | Header guard | Existing metadata guard |
+|---|---|---|---|
+| `spine-3.8-mismatch.json` | 3.8.75 | RED: rejected, `ERR_SPINE_EXPORT_VERSION` | rejected |
+| `spine-4.1-mismatch.json` | 4.1.99 | RED: rejected | rejected |
+| `spine-4.3-mismatch.json` | 4.3.1 | RED: rejected | rejected |
+| `spine-4.2-baseline.json` | 4.2.43 | GREEN: accepted | accepted |
+| `assets/template/sample/Doctor_head.json` | 4.2.43 | GREEN: accepted | accepted |
+| synthetic `.skel` header (8 hash bytes + version) | 3.8/4.1/4.3 vs 4.2 | RED: rejected | n/a (binary needs a parser) |
+| synthetic `.skel` header | 4.2.43 | GREEN: accepted | n/a |
+
+The header test also proves rejection happens before parsing: a document with a valid 4.2 header and a deliberately invalid tail is accepted by the header guard while `JSON.parse` fails, and the same document with a 4.3 header fails with the version error rather than a JSON syntax error.
+
+Backend honesty: a key claiming `webgpu` is never satisfied by an observed `webgl1`/`webgl2`; a generic `webgl` key is satisfied by either WebGL version but never by WebGPU. A `null` observed backend neither certifies nor invalidates a claim.
+
+Limitations and NOT RUN status:
+
+- The registry is a metadata cache, not a signature, runtime probe or certificate. Evidence is caller-supplied; the trusted runner must still hash artifacts and establish backend facts.
+- The header guard validates the declared version string only. It does not prove that a matching export loads, renders or preserves pixels.
+- No real `.skel` fixture is produced here: a genuine binary export requires the Spine Editor or the licensed official Spineboy export. The header-only synthetic fixture covers the version gate; `scripts/test_real_spine_binary.cjs` covers the real binary parser when that fixture is supplied.
+- Real alternate-runtime pairs (for example Pixi 7 + Spine 4.3, or Pixi 8 + Spine 4.3) remain **NOT RUN**: no alternate runtime is installed in this environment and installing one requires separate approval. The baseline stays Pixi 8.22.0 + spine-pixi-v8 4.2.120.
+
+Run `node --test scripts/test_compat_proof_matrix.cjs` for this slice.
+
