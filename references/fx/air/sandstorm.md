@@ -1,5 +1,9 @@
 # AIR-06: Sandstorm
 
+**Status:** reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU with release evidence (24-check candidate report, 17 numerical witnesses, Vite developer builds, architecture gate). [Issue #28](https://github.com/maximsokal/pixi-spine-fx-lab/issues/28).
+
+Accept with `python scripts/test_sandstorm_browser.py --html <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_sandstorm_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit.
+
 **Status:** specification only; no editor implementation. Issue [#28](https://github.com/maximsokal/pixi-spine-fx-lab/issues/28).
 
 Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse foreground debris streaks with layered parallax, sweeping gusts and independent seeded layers. 120-frame loop or 40-frame burst at 60 FPS; reference 512x512 logical px.
@@ -351,7 +355,7 @@ Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse 
       "pixi": "8.22.0",
       "spine": "4.2.120"
     },
-    "strategy": "Layered deterministic particles and translucent haze; no live GPU readback; actual raster acceptance pending."
+    "strategy": "Static plan sampled identically for preview, PNG bake and developer ZIPs; accepted on real Chrome WebGL1/WebGL2/WebGPU."
   },
   "qualityBudgets": {
     "low": {
@@ -368,8 +372,23 @@ Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse 
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/sandstorm_witnesses.cjs",
+      "scripts/test_sandstorm_core.cjs",
+      "scripts/test_sandstorm_field.cjs",
+      "scripts/test_sandstorm_controls.cjs",
+      "scripts/test_sandstorm_layers.cjs",
+      "scripts/test_sandstorm_pose.cjs",
+      "scripts/test_sandstorm_runtime.cjs",
+      "scripts/test_sandstorm_scene.cjs",
+      "scripts/test_sandstorm_editor.cjs",
+      "scripts/test_sandstorm_export.cjs",
+      "scripts/test_sandstorm_developer.cjs",
+      "scripts/test_sandstorm_browser.py",
+      "scripts/test_sandstorm_release.py",
+      "scripts/test_sandstorm_builder.py"
+    ],
     "required": [
       "Actual WebGL1/2 and WebGPU visual phases, terminal transparency and all-off transparent PNG",
       "Every artist control and curve, independent layers, spatial distribution vs glow, real Spine JSON/SKEL and missing anchors",
@@ -399,18 +418,33 @@ Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse 
       "quality": "settings.quality",
       "spacingCurveEnabled": "settings.spacingCurveEnabled"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented"
+    "preview": "Sandstorm_Lab.html standalone offline artist editor built by scripts/build_sandstorm_editor.py",
+    "pngBake": "sandstorm bake: isolated straight-rgba8 512x512 frame sequence at the actual preview backend",
+    "developerZip": "sandstorm developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
+    "invariant": "Candidate source exists; schema v1 reserves export claims for verified reference implementations."
   },
   "migration": {
     "from": [],
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Blueprint only; implementation requires its own reviewed slice. No editor exists."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/sandstorm/src/sandstorm-controls.js",
+      "assets/sandstorm/src/sandstorm-developer.js",
+      "assets/sandstorm/src/sandstorm-editor.js",
+      "assets/sandstorm/src/sandstorm-export.js",
+      "assets/sandstorm/src/sandstorm-field.js",
+      "assets/sandstorm/src/sandstorm-layer-ui.js",
+      "assets/sandstorm/src/sandstorm-particles.js",
+      "assets/sandstorm/src/sandstorm-pose.js",
+      "assets/sandstorm/src/sandstorm-runtime.js",
+      "assets/sandstorm/src/sandstorm-scene.js",
+      "assets/sandstorm/src/ui.html",
+      "scripts/build_sandstorm_editor.py",
+      "scripts/sandstorm_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 24 measured checks and 17 numerical witnesses per backend (13 parameters + 3 layer-isolation + terminal transparency), fringe-free straight-alpha export, both offline Vite developer builds, zero dependency-cruiser violations. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
