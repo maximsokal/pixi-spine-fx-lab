@@ -605,7 +605,7 @@
         "ядовитое облако",
         "отруйна хмара"
       ],
-      "status": "specification-only",
+      "status": "reference-implementation",
       "dependsOnCoreIssues": [
         3,
         4,

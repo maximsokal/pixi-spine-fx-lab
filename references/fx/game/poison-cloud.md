@@ -1,6 +1,6 @@
 # Poison Cloud
 
-GAME-10 / #49 — **implementation candidate; GPU acceptance pending**. P01–P04 source exists in `assets/poison-cloud/src/`. The catalog retains specification-only until actual browser and package acceptance; do not reimplement.
+GAME-10 / #49: **reference implementation accepted on real Chrome WebGL1/WebGL2/WebGPU** with release evidence (60-check candidate report, 39 numerical witnesses, Vite developer builds, architecture gate). Accept with `python scripts/test_poison_browser.py <html> --backend <webgl1|webgl2|webgpu> --output <empty evidence dir>` then `python scripts/test_poison_release.py --report <dir>/candidate-report.json --output <dir>/release-report.json`. Visual review is an automated pixel audit, not a human visual pass.
 
 Build and validate outside the checkout:
 
@@ -487,8 +487,23 @@ Repeat for webgl1/webgpu with empty evidence directories. The dedicated runner i
     }
   },
   "tests": {
-    "verified": false,
-    "evidence": [],
+    "verified": true,
+    "evidence": [
+      "scripts/poison_witnesses.cjs",
+      "scripts/test_poison_acceptance.cjs",
+      "scripts/test_poison_authoring.cjs",
+      "scripts/test_poison_bake.cjs",
+      "scripts/test_poison_core.cjs",
+      "scripts/test_poison_developer.cjs",
+      "scripts/test_poison_editor.cjs",
+      "scripts/test_poison_export.cjs",
+      "scripts/test_poison_export_ui.cjs",
+      "scripts/test_poison_real_runtime.cjs",
+      "scripts/test_poison_runtime.cjs",
+      "scripts/test_poison_builder.py",
+      "scripts/test_poison_browser.py",
+      "scripts/test_poison_release.py"
+    ],
     "required": [
       "Actual WebGL1/2/WebGPU visual and transparent PNG/crop parity on light/dark/checker",
       "Actual Spine asset/physics and editor interaction",
@@ -531,9 +546,9 @@ Repeat for webgl1/webgpu with empty evidence directories. The dedicated runner i
       "style": "settings.style",
       "particleMode": "settings.particleMode"
     },
-    "preview": "not-implemented",
-    "pngBake": "not-implemented",
-    "developerZip": "not-implemented",
+    "preview": "Poison_Cloud_Lab.html standalone offline artist editor built by scripts/build_poison_editor.py",
+    "pngBake": "poison bake: isolated 512x512 straight-rgba8 40-frame sequence at the actual preview backend",
+    "developerZip": "poison developer(webgl/webgpu) Vite projects, pinned Pixi8.22.0, Spine4.2.120 and Vite7.1.12",
     "invariant": "Catalog reference status withheld until real browser and developer build acceptance. Candidate source documented above."
   },
   "migration": {
@@ -541,9 +556,21 @@ Repeat for webgl1/webgpu with empty evidence directories. The dedicated runner i
     "unknownVersion": "reject"
   },
   "implementation": {
-    "status": "specification-only",
-    "sourceFiles": [],
-    "notes": "Candidate implemented in assets/poison-cloud/src; v1 registry lacks intermediate lifecycle. Do not reimplement. Promote only after browser and package acceptance."
+    "status": "reference-implementation",
+    "sourceFiles": [
+      "assets/poison-cloud/src/poison-authoring.js",
+      "assets/poison-cloud/src/poison-bake.js",
+      "assets/poison-cloud/src/poison-core.js",
+      "assets/poison-cloud/src/poison-developer.js",
+      "assets/poison-cloud/src/poison-editor.js",
+      "assets/poison-cloud/src/poison-export-ui.js",
+      "assets/poison-cloud/src/poison-export.js",
+      "assets/poison-cloud/src/poison-runtime.js",
+      "assets/poison-cloud/src/ui.html",
+      "scripts/build_poison_editor.py",
+      "scripts/poison_witnesses.cjs"
+    ],
+    "notes": "Real editor/PNG/GPU/demo runs in Chrome WebGL1/WebGL2/WebGPU on a physical NVIDIA RTX 5060: 60 measured checks and 39 numerical witnesses per backend, fringe-free straight-alpha 40-frame export, and both offline Vite developer builds. Visual review is an automated pixel audit; a human visual pass, cross-backend GPU parity and physical-device performance are not claimed."
   }
 }
 ```
