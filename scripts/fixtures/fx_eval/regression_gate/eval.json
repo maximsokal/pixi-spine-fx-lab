@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "gate-fixture",
+  "assertions": [
+    {"id": "panel.exists", "kind": "exists", "selector": "#panel"},
+    {"id": "status.ready", "kind": "text", "selector": "#status", "expected": "Ready"},
+    {"id": "canvas.painted", "kind": "pixels", "selector": "#canvas", "expected": {"mode": "nonempty", "minPixels": 50}},
+    {"id": "page.errors", "kind": "noPageErrors"},
+    {"id": "page.network", "kind": "noNetworkRequests"}
+  ]
+}

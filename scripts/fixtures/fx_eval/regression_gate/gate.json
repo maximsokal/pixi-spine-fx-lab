@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "gate-fixture-red-green",
+  "eval": "eval.json",
+  "fixed": ["status.ready"]
+}

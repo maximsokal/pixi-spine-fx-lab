@@ -25,3 +25,15 @@ The independent check compares actual Git tree entries, including file modes, ad
 The checker reads original Git objects with `--no-replace-objects`, ignoring local replacement refs without deleting them. A trusted Git executable, repository selection, execution environment and baseline/allowlist remain required; this is not a sandbox or proof of repository-wide integrity.
 
 Duplicate paths in either committed tree are rejected as UNVERIFIED, including duplicate directory entries with no overlapping leaves. This prevents a path dictionary from silently hiding ambiguous entries; it is not a replacement for `git fsck`. Regression tests use deliberately malformed objects exclusively inside disposable local Git repositories.
+
+## RED -> GREEN editor regression gate (#71)
+
+`scripts/fx_eval.py --gate` runs one declarative eval spec against two builds of the same editor: a baseline (pre-change, the stored RED run) and a candidate (post-change, GREEN). The gate spec names the eval spec and the assertion IDs that must transition FAIL -> PASS:
+
+```sh
+python scripts/fx_eval.py --gate gate.json --baseline before.html --candidate after.html --output <empty-evidence-dir>
+```
+
+Every assertion not listed in `fixed` must stay PASS on both sides. The evidence directory receives `baseline/eval-report.json`, `candidate/eval-report.json` and `gate-report.json`, which records each assertion's baseline/candidate status, transition (`FIXED`, `STILL PASS`, `REGRESSED`, `STILL BROKEN`, `NOT RUN`, `MISSING`), verdict and the SHA256 of both HTML builds, the eval spec and both stored reports. A baseline that already PASSes where RED was expected is a FAIL (invalid RED premise). An assertion NOT RUN on either side stays NOT RUN, never GREEN; a missing or malformed stored report is rejected rather than cited. Exit 0 = PASS, 1 = FAIL, 2 = NOT RUN.
+
+A repeatable self-check fixture lives in `scripts/fixtures/fx_eval/regression_gate/` (`baseline.html` deliberately shows `Broken`, `candidate.html` shows `Ready`, one `fixed` assertion plus kept exists/pixels/noPageErrors/noNetworkRequests assertions). It needs the real browser; `FX_EVAL_REAL_BROWSER=1 python -m unittest test_fx_eval.RealBrowserGateTests` runs it and honestly reports NOT RUN when Chrome or Pillow is unavailable.
