@@ -423,7 +423,7 @@
       "issue": 34,
       "title": "Freeze Spread",
       "priority": "P1",
-      "localEffectId": null,
+      "localEffectId": "fx.ice.freeze-spread",
       "coreIssues": [
         3,
         4,

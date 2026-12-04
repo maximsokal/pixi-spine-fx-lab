@@ -885,6 +885,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.ice.freeze-spread",
+      "category": "ice",
+      "path": "references/fx/ice/freeze-spread.md",
+      "keywords": [
+        "freeze spread",
+        "ice growth",
+        "crystallization",
+        "кристаллизация",
+        "рост льда"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        10,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }
