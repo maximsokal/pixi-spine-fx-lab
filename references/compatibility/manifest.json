@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pixi-spine-fx-lab-compatibility-catalog",
+  "baseline": {
+    "pairId": "pixi8-spine4.2",
+    "pixi": {
+      "major": 8,
+      "exactVersion": "8.22.0",
+      "runtimePackage": "pixi.js",
+      "vendorModule": "vendor/pixi-8.22.0.min.js"
+    },
+    "spine": {
+      "majorMinor": "4.2",
+      "exactVersion": "4.2.120",
+      "runtimePackage": "@esotericsoftware/spine-pixi-v8",
+      "vendorModule": "vendor/spine-pixi-v8-4.2.120.min.js",
+      "spineExport": "4.2.x"
+    }
+  },
+  "policy": {
+    "fallback": "forbidden",
+    "defaultPairId": "pixi8-spine4.2",
+    "activation": "explicit-review-and-evidence",
+    "rule": "Selection never loads a runtime and never substitutes a different Pixi or Spine version; only the shipped baseline pair is supported."
+  },
+  "supportVocabulary": {
+    "supported": "Exact pinned pair that ships with the editor.",
+    "experimental": "A runtime family may exist upstream, but this project has no adapter evidence; explicit review and QA are required before use.",
+    "unsupported": "No official pair; stop instead of coercing parser output or renaming version markers."
+  },
+  "pixiModules": [
+    {
+      "major": 5,
+      "runtimePackage": "pixi.js",
+      "spineIntegration": "pixi-spine@3.x (community)",
+      "renderers": ["webgl"],
+      "docs": "references/compatibility/pixi/5.md"
+    },
+    {
+      "major": 6,
+      "runtimePackage": "pixi.js",
+      "spineIntegration": "pixi-spine@3.x (community)",
+      "renderers": ["webgl"],
+      "docs": "references/compatibility/pixi/6.md"
+    },
+    {
+      "major": 7,
+      "runtimePackage": "pixi.js",
+      "spineIntegration": "pixi-spine@4.x (community) or @esotericsoftware/spine-pixi-v7",
+      "renderers": ["webgl"],
+      "docs": "references/compatibility/pixi/7.md"
+    },
+    {
+      "major": 8,
+      "runtimePackage": "pixi.js",
+      "spineIntegration": "@esotericsoftware/spine-pixi-v8",
+      "renderers": ["webgl", "webgpu"],
+      "docs": "references/compatibility/pixi/8.md"
+    }
+  ],
+  "spineModules": [
+    {
+      "majorMinor": "3.7",
+      "runtimeFamily": "pixi-spine v3 (community)",
+      "exportSeries": "3.7.x",
+      "docs": "references/compatibility/spine/3.7.md"
+    },
+    {
+      "majorMinor": "3.8",
+      "runtimeFamily": "pixi-spine v3 (community)",
+      "exportSeries": "3.8.x",
+      "docs": "references/compatibility/spine/3.8.md"
+    },
+    {
+      "majorMinor": "4.0",
+      "runtimeFamily": "pixi-spine v3 (community)",
+      "exportSeries": "4.0.x",
+      "docs": "references/compatibility/spine/4.0.md"
+    },
+    {
+      "majorMinor": "4.1",
+      "runtimeFamily": "pixi-spine v3 (community) or deprecated official spine-pixi",
+      "exportSeries": "4.1.x",
+      "docs": "references/compatibility/spine/4.1.md"
+    },
+    {
+      "majorMinor": "4.2",
+      "runtimeFamily": "@esotericsoftware/spine-pixi-v7 or spine-pixi-v8 (official)",
+      "exportSeries": "4.2.x",
+      "docs": "references/compatibility/spine/4.2.md"
+    },
+    {
+      "majorMinor": "4.3",
+      "runtimeFamily": "@esotericsoftware/spine-pixi-v7 or spine-pixi-v8 (official)",
+      "exportSeries": "4.3.x",
+      "docs": "references/compatibility/spine/4.3.md"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "pixi5-spine3.7",
+      "pixiMajor": 5,
+      "spine": "3.7",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi5-spine3.8",
+      "pixiMajor": 5,
+      "spine": "3.8",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi5-spine4.0",
+      "pixiMajor": 5,
+      "spine": "4.0",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi5-spine4.1",
+      "pixiMajor": 5,
+      "spine": "4.1",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi5-spine4.2",
+      "pixiMajor": 5,
+      "spine": "4.2",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi5-spine4.3",
+      "pixiMajor": 5,
+      "spine": "4.3",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine3.7",
+      "pixiMajor": 6,
+      "spine": "3.7",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine3.8",
+      "pixiMajor": 6,
+      "spine": "3.8",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine4.0",
+      "pixiMajor": 6,
+      "spine": "4.0",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine4.1",
+      "pixiMajor": 6,
+      "spine": "4.1",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine4.2",
+      "pixiMajor": 6,
+      "spine": "4.2",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi6-spine4.3",
+      "pixiMajor": 6,
+      "spine": "4.3",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine3.7",
+      "pixiMajor": 7,
+      "spine": "3.7",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine3.8",
+      "pixiMajor": 7,
+      "spine": "3.8",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine4.0",
+      "pixiMajor": 7,
+      "spine": "4.0",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine4.1",
+      "pixiMajor": 7,
+      "spine": "4.1",
+      "status": "research",
+      "support": "experimental",
+      "evidence": "community-research",
+      "runtimePackage": "pixi-spine",
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine4.2",
+      "pixiMajor": 7,
+      "spine": "4.2",
+      "status": "unverified",
+      "support": "experimental",
+      "evidence": "official-unverified",
+      "runtimePackage": "@esotericsoftware/spine-pixi-v7",
+      "exactPins": null
+    },
+    {
+      "id": "pixi7-spine4.3",
+      "pixiMajor": 7,
+      "spine": "4.3",
+      "status": "unverified",
+      "support": "experimental",
+      "evidence": "official-unverified",
+      "runtimePackage": "@esotericsoftware/spine-pixi-v7",
+      "exactPins": null
+    },
+    {
+      "id": "pixi8-spine3.7",
+      "pixiMajor": 8,
+      "spine": "3.7",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi8-spine3.8",
+      "pixiMajor": 8,
+      "spine": "3.8",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi8-spine4.0",
+      "pixiMajor": 8,
+      "spine": "4.0",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi8-spine4.1",
+      "pixiMajor": 8,
+      "spine": "4.1",
+      "status": "unsupported",
+      "support": "unsupported",
+      "evidence": "no-official-pair",
+      "runtimePackage": null,
+      "exactPins": null
+    },
+    {
+      "id": "pixi8-spine4.2",
+      "pixiMajor": 8,
+      "spine": "4.2",
+      "status": "baseline",
+      "support": "supported",
+      "evidence": "baseline-certified",
+      "runtimePackage": "@esotericsoftware/spine-pixi-v8",
+      "exactPins": {
+        "pixi": "8.22.0",
+        "spine": "4.2.120"
+      }
+    },
+    {
+      "id": "pixi8-spine4.3",
+      "pixiMajor": 8,
+      "spine": "4.3",
+      "status": "unverified",
+      "support": "experimental",
+      "evidence": "official-unverified",
+      "runtimePackage": "@esotericsoftware/spine-pixi-v8",
+      "exactPins": null
+    }
+  ],
+  "licensing": {
+    "pixi": {
+      "license": "MIT",
+      "note": "PixiJS is MIT-licensed. Keep the copyright and permission notice when redistributing vendor bundles."
+    },
+    "spine": {
+      "license": "Spine Runtimes License Agreement (Esoteric Software)",
+      "note": "Spine runtimes are licensed per Esoteric Software. Use and redistribution require a valid Spine license; keep the runtime notice and do not relicense the runtime."
+    }
+  }
+}
