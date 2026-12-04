@@ -19,7 +19,7 @@ def build(root):
     notices = '\n'.join(text(local(template, 'licenses/' + name)) for name in ('pixi.txt', 'spine.txt'))
     vendor = '<script type="text/plain" id="runtimeLicenses">' + re.sub(r'</script', r'<\\/script', notices, flags=re.I) + '</script>\n' + '\n'.join(tag(template, name) for name in manifest['browserScripts'])
     sample = json.dumps(sample_data(template, manifest), separators=(',', ':')).replace('</', '<\\/')
-    cores = [tag(template, 'src/' + name) for name in ('curve-core.js', 'spacing-core.js', 'color-core.js', 'timeline-core.js', 'curve-editor.js', 'color-ui.js')]
+    cores = [tag(template, 'src/' + name) for name in ('curve-core.js', 'spacing-core.js', 'color-core.js', 'motion-core.js', 'timeline-core.js', 'curve-editor.js', 'color-ui.js')]
     cores.append(tag(root / 'assets/shockwave/src', 'shockwave-spine.js'))
     cores.extend(tag(source, name) for name in ('healing-core.js', 'healing-runtime.js', 'healing-authoring.js', 'healing-export.js', 'healing-bake.js', 'healing-export-ui.js', 'healing-developer.js'))
     for marker, value in (('<!-- VENDOR -->', vendor), ('<!-- CORES -->', '\n'.join(cores)), ('__SAMPLE_DATA__', sample), ('<!-- APP -->', tag(source, 'healing-editor.js'))):

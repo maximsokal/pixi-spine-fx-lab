@@ -19,7 +19,7 @@ class BuilderTests(unittest.TestCase):
                                     'images': ['sample/p.png', 'sample/q.png']}}
         self.write(self.template + 'template.json', json.dumps(self.manifest))
         self.write(self.src + 'ui.html', '<script type="application/json">__SAMPLE_DATA__</script><!-- VENDOR --><!-- CORES --><!-- APP -->')
-        for name in ['curve-core', 'spacing-core', 'color-core', 'timeline-core', 'curve-editor', 'color-ui']:
+        for name in ['curve-core', 'spacing-core', 'color-core', 'motion-core', 'timeline-core', 'curve-editor', 'color-ui']:
             self.write(self.template + 'src/' + name + '.js', '// ' + name)
         for name in ['healing-core', 'healing-runtime', 'healing-authoring', 'healing-export', 'healing-bake', 'healing-export-ui', 'healing-developer', 'healing-editor']:
             self.write(self.src + name + '.js', '// ' + name)
@@ -38,7 +38,7 @@ class BuilderTests(unittest.TestCase):
 
     def test_order_and_embedded_pages(self):
         result = build(self.root)
-        names = ['pixi.js', 'spine.js', 'curve-core.js', 'spacing-core.js', 'color-core.js', 'timeline-core.js',
+        names = ['pixi.js', 'spine.js', 'curve-core.js', 'spacing-core.js', 'color-core.js', 'motion-core.js', 'timeline-core.js',
                  'curve-editor.js', 'color-ui.js', 'shockwave-spine.js', 'healing-core.js', 'healing-runtime.js',
                  'healing-authoring.js', 'healing-export.js', 'healing-bake.js', 'healing-export-ui.js', 'healing-developer.js', 'healing-editor.js']
         offsets = [result.index('id="' + name + '"') for name in names]

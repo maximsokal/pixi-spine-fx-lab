@@ -1,12 +1,12 @@
 // GAME-09 H01: pure deterministic healing aura, independent clocks and layers.
 (function(root,factory){
  const load=(key,path)=>root[key]||(typeof require==='function'?require(path):null);
- const api=Object.freeze(factory(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxColors','../../template/src/color-core.js')));
+ const api=Object.freeze(factory(load('FxCurves','../../template/src/curve-core.js'),load('FxSpacing','../../template/src/spacing-core.js'),load('FxColors','../../template/src/color-core.js'),load('FxMotion','../../template/src/motion-core.js')));
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FxHealing=api;
-})(globalThis,function(C,S,COL){
+})(globalThis,function(C,S,COL,M){
  'use strict';
- if(!C||!S||!COL)throw Error('GAME-09 missing shared core');
- const FPS=60,TAU=2*Math.PI,DEG=Math.PI/180,LAYERS=['glow','motes','pulse','lines'],BUDGETS={low:256,balanced:1024,high:2048};
+ if(!C||!S||!COL||!M)throw Error('GAME-09 missing shared core');
+ const FPS=60,DEG=Math.PI/180,LAYERS=['glow','motes','pulse','lines'],BUDGETS={low:256,balanced:1024,high:2048};
  const fail=m=>{throw RangeError('GAME-09 '+m);},mod=(x,n)=>{const v=x%n;return v<0?v+n:v||0;},clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const num=(v,k,a,b,int=false)=>{if(!Number.isFinite(v)||v<a||v>b||(int&&!Number.isInteger(v)))fail('invalid '+k);return v;};
  const one=(v,choices,k)=>{if(!choices.includes(v))fail('invalid '+k);return v;};
@@ -34,6 +34,12 @@
  function ring(r){const k=.5522847498307936*r;return {schemaVersion:1,closed:true,segments:[{p0:[r,0],p1:[r,k],p2:[k,r],p3:[0,r]},{p0:[0,r],p1:[-k,r],p2:[-r,k],p3:[-r,0]},{p0:[-r,0],p1:[-r,-k],p2:[-k,-r],p3:[0,-r]},{p0:[0,-r],p1:[k,-r],p2:[r,-k],p3:[r,0]}]};}
  const active=(e,l)=>e.enabled&&e.visible&&l.enabled&&l.visible&&l.alpha>0;
  const identity={x:0,y:0,rotation:0,scale:1};
+ // Shared motion primitive for the glow envelope. breathing is
+ // center + amplitude*cos(TAU*phase); center .5, amplitude .5 and a half-cycle
+ // phase offset give exactly (1-cos(TAU*turns))/2. Sampling is in pulse cycles
+ // (periodSeconds 1 = one pulse turn). The pulse ring keeps its local unshifted
+ // phase, so breathing is used for the envelope only.
+ const BREATH=M.breathing({periodSeconds:1,center:.5,amplitude:.5,phaseCycles:.5});
  function compose(a,b){if(!a||![a.x,a.y,a.rotation,a.scale].every(Number.isFinite)||a.scale<=0)return null;const t=a.rotation*DEG,p={x:a.x+a.scale*(b.x*Math.cos(t)-b.y*Math.sin(t)),y:a.y+a.scale*(b.x*Math.sin(t)+b.y*Math.cos(t)),rotation:a.rotation+b.rotation,scale:a.scale*b.scale};return Object.values(p).every(Number.isFinite)&&p.scale>0&&Math.max(Math.abs(p.x),Math.abs(p.y))+600*p.scale<=1e6? p:null;}
  function resolve(t,parent,poses){const a=t.anchor;return compose(a.type==='inherit'?parent:a.type==='world'?identity:a.type==='local'?poses.local:poses.bones&&Object.hasOwn(poses.bones,a.name)?poses.bones[a.name]:null,t);}
  // Use identical half-open endpoints for capacity and sampling. Subtracting
@@ -58,7 +64,7 @@
    }row[k]={seed,births,anchors,pathLength,maxActive};}reserved+=Number(active(e,e.layers.glow))+Number(active(e,e.layers.pulse));return row;});
   if(reserved>BUDGETS[c.quality])fail('quality budget');freeze(schedules);
   function sample(seconds,poses={}){num(seconds,'seconds',0,1e6);if(!poses||typeof poses!=='object'||Array.isArray(poses))fail('poses');const frame=canonicalFrame(seconds*FPS),t=loop?mod(frame,end):frame,diagnostics=[];let cost=0;
-   const emitters=c.emitters.map((e,i)=>{const parent=resolve(e,null,poses),layers={glow:[],motes:[],pulse:[],lines:[]};for(const k of LAYERS){const l=e.layers[k];if(!active(e,l)||(!loop&&(t<=0||t>=end)))continue;const local=t-(e.timeOffset+l.timeOffset)*FPS,f=loop?mod(local,end):local;if(!loop&&(f<=0||f>=end))continue;const p=resolve(l,parent,poses);if(!p){diagnostics.push({emitterId:e.id,layer:k,reason:'missing-or-invalid-anchor'});continue;}const fade=loop?1:clamp(Math.min(t,end-t,f,end-f)/(end*.2),0,1),u=f/end,seed=c.seed^e.seed^l.seed^hash(e.id+':'+k),turns=(loop?u*cycles:f/FPS*effectiveHz)+(c.pulseRate>0?rand(seed,'pulse','phase'):0),w=(1-Math.cos(TAU*turns))/2,phase=mod(turns,1);
+   const emitters=c.emitters.map((e,i)=>{const parent=resolve(e,null,poses),layers={glow:[],motes:[],pulse:[],lines:[]};for(const k of LAYERS){const l=e.layers[k];if(!active(e,l)||(!loop&&(t<=0||t>=end)))continue;const local=t-(e.timeOffset+l.timeOffset)*FPS,f=loop?mod(local,end):local;if(!loop&&(f<=0||f>=end))continue;const p=resolve(l,parent,poses);if(!p){diagnostics.push({emitterId:e.id,layer:k,reason:'missing-or-invalid-anchor'});continue;}const fade=loop?1:clamp(Math.min(t,end-t,f,end-f)/(end*.2),0,1),u=f/end,seed=c.seed^e.seed^l.seed^hash(e.id+':'+k),turns=(loop?u*cycles:f/FPS*effectiveHz)+(c.pulseRate>0?rand(seed,'pulse','phase'):0),phase=mod(turns,1),w=BREATH.sample(turns).value;
     function primitive(kind,id,x,y,radius,opacity,age,extra={}){const rgba=COL.sample(c.palette,age);rgba[3]=clamp(rgba[3]*opacity*l.alpha*fade,0,1);if(radius<=0||rgba[3]<=0)return;const q=compose(p,{x,y,rotation:0,scale:1});if(!q)return;layers[k].push({id:e.id+'-'+k+'-'+id,kind,x:q.x,y:q.y,radius:radius*p.scale,rotation:p.rotation,rgba,blend:l.blend,placement:l.placement,...extra});}
     if(k==='glow')primitive('glow','0',0,0,c.glowRadius,c.glowStrength*C.evaluate(c.glowCurve,u)*(.75+.25*w)*(.9+.1*rand(seed,'glow','intensity')),.5);
     else if(k==='pulse'){if(c.pulseRate>0)primitive('pulse','0',0,0,c.glowRadius*(.65+.6*phase),c.glowStrength*Math.sin(Math.PI*phase)*.5,.25,{thickness:2*p.scale});}

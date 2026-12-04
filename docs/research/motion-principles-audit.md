@@ -307,15 +307,15 @@ placement, spiral paths and noise fields are one-off math and are not listed):
 | `assets/loot-sparkle/src/loot-core.js:117` | `.75+.25*Math.cos(TAU*(...))` twinkle | remaining |
 | `assets/waterfall/src/waterfall-runtime.js:42` | `.88+.12*Math.cos(2*Math.PI*u*5)` shimmer | remaining |
 | `assets/magic-shield/src/shield-clock.js:37` | `(1-Math.cos(2*Math.PI*phase))/2` phase envelope | remaining (envelope, not breathing) |
-| `assets/healing-aura/src/healing-core.js:61` | `(1-Math.cos(TAU*turns))/2` pulse layer | remaining (envelope, not breathing) |
+| `assets/healing-aura/src/healing-core.js:61` | `(1-Math.cos(TAU*turns))/2` pulse layer | **migrated** to `FxMotion.breathing` (second M11 effect) |
 | `assets/poison-cloud/src/poison-core.js:114` | `(1-Math.cos(TAU*u))/2` diffusion ramp | one-off envelope; not a breathing pulse |
 
 Classification used here: a **pulse** repeats with a period and scales an emission rate, glow
 or alpha; **one-off math** covers rotation/transform cosines, polar placement, spiral/arc
 paths, noise fields and `(1-cos)/2` ramps that shape a single lifetime.
 
-Only Frost Aura is changed by M11 so far. Every other entry remains untouched and needs its
-own per-effect acceptance before migration.
+Frost Aura and Healing Aura are changed by M11 so far. Every other entry remains untouched
+and needs its own per-effect acceptance before migration.
 
 ### 2.4 Gap analysis against the requested primitive set
 
@@ -412,7 +412,7 @@ anticipation are value curves, not time warps.
 | M08 | Refactor `motion-choreography.js` to consume `anticipation`, `followThrough`, `cascade` without changing its documented output (golden-value tests first) | M06 |
 | M09 | One specialized editor with artist controls for the approved subset; preview/bake/ZIP parity | M07, M08 |
 | M10 | Spine 4.2 adapter support beyond pulse (spring/elastic key reduction) after a runtime-support review | M07 |
-| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (started: Frost Aura, see §2.3 and §6) | M09 |
+| M11 | Migrate duplicated effect-local cosine pulses to `FxMotion.breathing`, one effect at a time with its own acceptance (started: Frost Aura and Healing Aura, see §2.3 and §6) | M09 |
 | M12 | Accessibility/reduced-motion policy for editor and runtime | M09 |
 
 No slice may change existing effects or blueprints without its own approval and acceptance.
@@ -442,6 +442,24 @@ No slice may change existing effects or blueprints without its own approval and 
   < 0.0167 cycles and the rate error below 0.3 %.
 - Suites green: `test_frost_aura_core/developer/editor/export/layers/pose/runtime.cjs` and
   `test_frost_aura_builder.py`.
+
+### M11 acceptance: Healing Aura (second effect)
+
+- `assets/healing-aura/src/healing-core.js` samples
+  `FxMotion.breathing({periodSeconds:1, center:.5, amplitude:.5, phaseCycles:.5})` for the
+  glow envelope; the pulse ring keeps its local unshifted `phase`. `motion-core.js` is part
+  of the Healing Aura developer handoff (`FILES`) and the builder/editor load order.
+- Formula mapping: `breathing` returns `center + amplitude*cos(TAU*phase)`; with `center=.5`,
+  `amplitude=.5` and a half-cycle offset, `w = .5 - .5*cos(TAU*turns) = (1-cos(TAU*turns))/2`.
+  Sampling is in pulse turns (`periodSeconds:1` = one turn), so the same `turns` value
+  (including the per-layer seeded phase) drives both `w` and the pulse ring's `phase`. The
+  half-cycle offset is used because the contract keeps `amplitude` non-negative.
+- Golden capture before/after (8 pulse-rate/mode presets plus a 120-frame high-quality
+  preset, 9 times each; glow and pulse radius, alpha, position and thickness): the pulse
+  layer is bit-identical; 17 glow alpha fields drift by at most 3.9e-16 (canonical-phase
+  folding inside `breathing`, not a visible change).
+- Suites green: `test_healing_authoring/bake/core/developer/editor/export/export_ui/real_runtime/runtime.cjs`
+  (47 tests) and `test_healing_builder.py`.
 
 ## 7. Limits
 

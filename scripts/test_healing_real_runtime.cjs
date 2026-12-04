@@ -6,7 +6,7 @@ function run(read,A,test){
  const P=new Function('navigator','document','window','self',read(vendor+'pixi-8.22.0.min.js')+'\nreturn PIXI;')(navigator,document,browser,browser);browser.PIXI=P;
  const Sp=new Function('PIXI','window','self','require',read(vendor+'spine-pixi-v8-4.2.120.min.js')+'\nreturn spine;')(P,browser,browser,n=>{if(n==='pixi.js')return P;throw Error(n);});
  const env={PIXI:P,spine:Sp};
- for(const path of [shared+'curve-core.js',shared+'spacing-core.js',shared+'color-core.js',fx+'healing-core.js',fx+'healing-runtime.js',fx+'healing-authoring.js','assets/shockwave/src/shockwave-spine.js'])new Function('globalThis','module','require',read(path))(env,undefined,undefined);
+ for(const path of [shared+'curve-core.js',shared+'spacing-core.js',shared+'color-core.js',shared+'motion-core.js',fx+'healing-core.js',fx+'healing-runtime.js',fx+'healing-authoring.js','assets/shockwave/src/shockwave-spine.js'])new Function('globalThis','module','require',read(path))(env,undefined,undefined);
  const H=env.FxHealing,R=env.FxHealingRuntime,U=env.FxHealingAuthoring,L=env.FxShockwaveSpine;
  const close=(a,b)=>A.ok(Math.abs(a-b)<1e-4,a+' != '+b),views=h=>h.children.flatMap(g=>g.children.flatMap(l=>l.children)),visible=h=>views(h).filter(v=>v.visible);
  const scene=()=>{const camera=new P.Container(),world=new P.Container(),behind=new P.Container(),models=new P.Container(),front=new P.Container();camera.addChild(world);world.addChild(behind,models,front);return {camera,world,behind,models,front};};

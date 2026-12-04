@@ -1,7 +1,7 @@
 // GAME-09 H04d: developer archive, separate from editor and renderer ownership.
 (function(root,factory){const api=Object.freeze(factory());if(typeof module==='object'&&module.exports)module.exports=api;else root.FxHealingDeveloper=api;})(globalThis,function(){
  'use strict';
- const FILES=Object.freeze(['curve-core.js','spacing-core.js','color-core.js','timeline-core.js','shockwave-spine.js','healing-core.js','healing-runtime.js','healing-authoring.js']);
+ const FILES=Object.freeze(['curve-core.js','spacing-core.js','color-core.js','motion-core.js','timeline-core.js','shockwave-spine.js','healing-core.js','healing-runtime.js','healing-authoring.js']);
  const enc=s=>new TextEncoder().encode(s),MiB=1048576,copy=v=>JSON.parse(JSON.stringify(v)),fail=m=>{throw Error('Healing developer export: '+m);};
  const controller=`import * as PIXI from 'pixi.js';
 import * as spine from '@esotericsoftware/spine-pixi-v8';
