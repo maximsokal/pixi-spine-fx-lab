@@ -68,6 +68,64 @@ Limitations:
 - The 64-key budget limits high `elastic` cycle counts, long multi-period breathing windows, and small `followThrough.fadeFraction`. These inputs are rejected rather than silently flattened.
 - A breathing window that is not a whole number of periods is a valid partial curve, not a closed loop; its `loopDurationSeconds` is `null`.
 
+## Pose-to-pose timing anchors (MOTION-M14)
+
+`assets/template/src/motion-anchors.js` (`FxMotionAnchors`, API version 1) is a hybrid pose-to-pose keyframe system for the game FX categories `smoke`, `fire`, `water`, `tentacles` and `ribbons`. It depends on `motion-core.js` for the primitive-backed eases and on `curve-core.js` for conversion to and from the v1 curve above. It is pure data plus closed-form sampling: no renderer, DOM, clock or mutable RNG.
+
+A descriptor is `{schemaVersion: 1, category, durationSeconds, anchors[]}` with `category` one of the five FX categories or `custom`, `durationSeconds` in `[0.001, 3600]`, and 1–64 anchors. An anchor is `{name, time, value, easing}`:
+
+- `name` is a distinct stable identifier (`[A-Za-z][A-Za-z0-9_-]{0,63}`, the same grammar as curve key IDs).
+- `time` is finite seconds in `[0, durationSeconds]` and strictly increasing across anchors.
+- `value` is a finite signed scalar in `[-10, 10]` (normalized amplitude units; map to opacity, scale or angle in the effect).
+- `easing` is the outgoing segment style. The final anchor's style is required and validated but inert.
+
+`ANCHOR_SETS` holds the deeply frozen default descriptors. Each is a documented pose track with anchors covering `[0, durationSeconds]`:
+
+| Category | Duration (s) | Poses |
+|---|---|---|
+| `smoke` | 3.0 | `rest` → `billow` → `drift` → `fade` |
+| `fire` | 0.8 | `ignite` → `flare` → `flicker` → `ember` → `out` |
+| `water` | 2.4 | `still` → `swell` → `crest` → `trough` → `calm` |
+| `tentacles` | 1.2 | `coil` → `lash` → `recoil` → `rest` |
+| `ribbons` | 1.6 | `lead` → `trail` → `wave` → `settle` |
+
+`EASINGS` is exactly `hold`, `linear`, `easeIn`, `easeOut`, `easeInOut`, `anticipate`, `overshoot`, `settle`. Cubic eases use the standard CSS control points (the same shapes as the `easeIn`/`easeOut`/`easeInOut` FxCurves presets). The primitive-backed eases sample the shared primitives over one normalized second:
+
+| Easing | Inbetween | Primitive settings |
+|---|---|---|
+| `hold` | holds the left pose | none (stepped) |
+| `linear` | linear | none |
+| `easeIn` / `easeOut` / `easeInOut` | cubic Bézier | CSS `(.42,0,1,1)` / `(0,0,.58,1)` / `(.42,0,.58,1)` |
+| `anticipate` | dips below the left pose, then reaches the right pose | `anticipation({durationSeconds:1, anticipationSeconds:.35, amplitude:.3})` |
+| `overshoot` | elastic overshoot past the right pose, settling exactly on it | `elastic({durationSeconds:1, cycles:2, restitution:.45, overshoot:.9})` |
+| `settle` | damped settle with terminal fade | complement of `followThrough({durationSeconds:1, frequencyHz:2.2, dampingRatio:.55, amplitude:1, initialVelocity:0, fadeFraction:1})` |
+
+API:
+
+| Call | Result |
+|---|---|
+| `anchorSet(category)` | The frozen default descriptor for a category (`TypeError` for `custom` or unknown names) |
+| `normalize(descriptor)` | Validated, deeply frozen descriptor; strict about unknown/missing keys and every range above |
+| `compile(categoryOrDescriptor)` | Frozen `{descriptor, durationSeconds, sample(seconds)}` |
+| `ease(name, u)` | `{value, velocity}` normalized inbetween at `u` in `[0,1]`; starts at 0 and every style except `hold` completes at exactly 1 at rest |
+| `toCurve(categoryOrDescriptor, options?)` | A normalized FxCurves v1 curve for exactly representable tracks |
+| `fromCurve(curve)` | A frozen `custom` descriptor from a seconds, hold-clamped curve |
+
+`sample(seconds)` accepts finite nonnegative seconds and returns `{seconds, value, velocity, pose, easing}`. `pose` is the anchor at or before the sample time (clamped to the first/last pose outside the anchor span) and `easing` is the active segment style, or `null` when clamped. Values at anchor times are exact; velocity is value units per second. Sampling is a closed-form function of absolute time, so step size and call order never change a result. Before the first pose the first value is held; at and after the last pose the last value is held at rest. The default sets are one-shot envelopes, not loops.
+
+Curve conversion (`toCurve`) is exact, never an approximation:
+
+- At least two anchors must cover the full `[0, durationSeconds]` range exactly.
+- Only `hold` (stepped), `linear` (linear) and the three cubic eases (Bézier) are representable. Primitive-backed eases are rejected with `easing ... is not exactly representable as a curve`; use `FxMotionCurve.convertPrimitive` for those.
+- `options` is a subset of the FxCurves fields: `parameterKey`, `domain`, `inputUnit`, `valueUnit`, `valueRange`, `defaultValue`, `monotonic`, `clamp`. Defaults are `motion`, `effectTime`, `seconds`, `normalized`, the anchor min/max, the first anchor value, `false` and `hold`. `inputUnit` may be `seconds` or `normalized-duration`.
+- With `monotonic: true`, descending anchors are rejected before the curve is built. `parameterKey: "transitionProgress"` is rejected: a pose track is a value curve, not a time warp.
+
+`fromCurve` maps curve keys back to anchors: `stepped` → `hold`, `linear` → `linear`, and Bézier handles that match one of the three cubic control points within `1e-9` → that ease. Constant segments with flat handles map to `linear`. A Bézier segment with any other handles is rejected. The curve must use `inputUnit: "seconds"` and `clamp: "hold"`; normalized curves are not imported (convert to seconds first). The last anchor's easing is always `hold` because it has no outgoing segment. Values outside `[-10, 10]` are rejected.
+
+Validation failures throw `TypeError` with an `Invalid motion anchors: ...` message before any descriptor is returned; the shared library is never mutated. Descriptors, anchor arrays and anchors are frozen.
+
+Acceptance: `node --test scripts/test_motion_anchors.cjs` (15 tests: frozen library, golden pose data and samples per category, exact anchors, determinism and call order, boundary clamping, typed errors, no partial state, easing/primitive parity, exact curve conversion and round trips, extreme budgets, UMD global).
+
 ## Spine 4.2 key reduction (MOTION-M10)
 
 `assets/template/src/motion-spine-reduce.js` (`FxMotionSpineReduce`, API version 1) reduces a sampled FxMotion primitive signal to Spine 4.2 timeline keys. It depends on `motion-core.js` and `motion-curve.js` and reuses `FxMotionCurve.convertPrimitive` for the primitive-to-Bézier math instead of reimplementing it.

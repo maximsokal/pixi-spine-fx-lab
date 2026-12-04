@@ -636,7 +636,29 @@ secondary elements, terminal-frame stability, extreme settings, deep freezing an
 global. Contract: `references/contracts/motion-style.md`.
 
 Remaining research follow-ups from issue #91: rendered-preview evaluation of staging/attention
-hierarchy (hero vs secondary emitters), hybrid pose-to-pose timing anchors for smoke/fire/water/
-tentacles/ribbons, and the follow-up coverage audits for choreography and game FX. These need
-renderer/browser acceptance, not another numerical slice; no existing effect consumes
-`FxMotionStyle` yet.
+hierarchy (hero vs secondary emitters) and the follow-up coverage audits for choreography and
+game FX. These need renderer/browser acceptance, not another numerical slice; no existing effect
+consumes `FxMotionStyle` or `FxMotionAnchors` yet.
+
+## 9. Pose-to-pose timing anchors (MOTION-M14)
+
+`assets/template/src/motion-anchors.js` (`FxMotionAnchors`, API version 1) implements the hybrid
+pose-to-pose timing anchors for `smoke`, `fire`, `water`, `tentacles` and `ribbons`. A pose track
+is `{schemaVersion, category, durationSeconds, anchors[]}` where each anchor freezes
+`{name, time, value, easing}`. Eight outgoing easing styles mix holds, linear, three CSS cubic
+eases and three primitive-backed eases (`anticipate` = `FxMotion.anticipation`, `overshoot` =
+`FxMotion.elastic`, `settle` = the complement of a terminal-fading `FxMotion.followThrough`).
+`ANCHOR_SETS` documents one default track per category; `compile(category)` samples it
+deterministically at any absolute time with exact pose values, clamped boundaries and
+`{seconds, value, velocity, pose, easing}` output.
+
+`toCurve` converts exactly representable tracks (hold/linear/cubic) to the universal FxCurves v1
+contract and `fromCurve` recovers a `custom` descriptor from a seconds, hold-clamped curve;
+primitive-backed eases are rejected rather than approximated. Descriptors are strictly validated
+(monotonic times, known styles, `TypeError` on any malformed input) and deeply frozen, with no
+partial state on failure.
+
+Acceptance: `node --test scripts/test_motion_anchors.cjs` - 15 tests covering golden pose data
+and samples per category, determinism and call-order independence, boundary clamping, typed
+errors, no partial state, primitive parity of the eases, exact curve conversion and round trips,
+extreme budgets and the UMD global. Contract: `references/contracts/curves.md`.
