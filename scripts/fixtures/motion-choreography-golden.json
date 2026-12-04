@@ -1,0 +1,2602 @@
+{
+ "note": "Golden output captured from motion-choreography.js at commit 3b30391 (pre-M08 refactor). Cues, element metadata and primary must match exactly; secondary value/velocity use the 1e-9 absolute tolerance of the existing motion tests.",
+ "cases": [
+  {
+   "name": "baseline-power",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 1,
+     "frequencyHz": 1,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "root",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "tail",
+      "depth": 2,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "root",
+     "startSeconds": 0.6,
+     "phaseCycles": 0
+    },
+    {
+     "id": "tail",
+     "startSeconds": 0.8,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.1,
+     "primary": {
+      "value": -0.125,
+      "velocity": -1.875
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.2,
+     "primary": {
+      "value": -0.25,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.12500000000000006,
+      "velocity": 1.8749999999999996
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.4,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.5,
+     "primary": {
+      "value": 0.5,
+      "velocity": 7.500000000000002
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 6.283185307179586
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.8,
+     "primary": {
+      "value": 0.944606413994169,
+      "velocity": -0.5247813411078719
+     },
+     "secondary": [
+      {
+       "value": 0.3378393342944245,
+       "velocity": -0.6211989890063967
+      },
+      {
+       "value": 0,
+       "velocity": 1.5707963267948966
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0.16322149462952584,
+       "velocity": -0.795556972621433
+      },
+      {
+       "value": 0.08278956023018662,
+       "velocity": -0.16832651744787472
+      }
+     ]
+    },
+    {
+     "t": 1.2,
+     "primary": {
+      "value": 0.6064139941690961,
+      "velocity": -1.0495626822157436
+     },
+     "secondary": [
+      {
+       "value": 0.052704622746653274,
+       "velocity": -0.3345314127203337
+      },
+      {
+       "value": 0.03770031828816658,
+       "velocity": -0.19917776765603548
+      }
+     ]
+    },
+    {
+     "t": 1.5,
+     "primary": {
+      "value": 0.29154518950437314,
+      "velocity": -0.9839650145772596
+     },
+     "secondary": [
+      {
+       "value": 0.005770996631845419,
+       "velocity": -0.04932513639764408
+      },
+      {
+       "value": 0.005086987145127579,
+       "velocity": -0.04113023994083443
+      }
+     ]
+    },
+    {
+     "t": 1.999999,
+     "primary": {
+      "value": 1.5305534617482408e-12,
+      "velocity": -0.0000030612223020715152
+     },
+     "secondary": [
+      {
+       "value": 2.0366739474340142e-15,
+       "velocity": -4.073358268565413e-9
+      },
+      {
+       "value": 2.08717450862359e-15,
+       "velocity": -4.174359233024596e-9
+      }
+     ]
+    },
+    {
+     "t": 2,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 5,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jitter-and-phase-jitter",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 4,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 1,
+     "frequencyHz": 1,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0.25
+    },
+    "elements": [
+     {
+      "id": "a",
+      "depth": 1,
+      "seed": 13,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0.9
+     },
+     {
+      "id": "b",
+      "depth": 2,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "a",
+     "startSeconds": 0.7353976163857927,
+     "phaseCycles": 0.12202766302507362
+    },
+    {
+     "id": "b",
+     "startSeconds": 0.8037549261624615,
+     "phaseCycles": 0.06477663648547605
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.2,
+     "primary": {
+      "value": -0.25,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.4,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.8,
+     "primary": {
+      "value": 0.944606413994169,
+      "velocity": -0.5247813411078719
+     },
+     "secondary": [
+      {
+       "value": 0.13422013707343647,
+       "velocity": 1.2031992078052751
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0.13983726357422716,
+       "velocity": -0.47390608155101943
+      },
+      {
+       "value": 0.08336915525019176,
+       "velocity": -0.16079017046864938
+      }
+     ]
+    },
+    {
+     "t": 1.2,
+     "primary": {
+      "value": 0.6064139941690961,
+      "velocity": -1.0495626822157436
+     },
+     "secondary": [
+      {
+       "value": 0.05469690183517076,
+       "velocity": -0.31281978812318956
+      },
+      {
+       "value": 0.038381804345447156,
+       "velocity": -0.20165148794490836
+      }
+     ]
+    },
+    {
+     "t": 1.5,
+     "primary": {
+      "value": 0.29154518950437314,
+      "velocity": -0.9839650145772596
+     },
+     "secondary": [
+      {
+       "value": 0.006799064180463488,
+       "velocity": -0.056156509989500634
+      },
+      {
+       "value": 0.005206771706454516,
+       "velocity": -0.04204120022792819
+      }
+     ]
+    },
+    {
+     "t": 1.999999,
+     "primary": {
+      "value": 1.5305534617482408e-12,
+      "velocity": -0.0000030612223020715152
+     },
+     "secondary": [
+      {
+       "value": 2.639563469192866e-15,
+       "velocity": -5.2791400449298176e-9
+      },
+      {
+       "value": 2.1437103696367893e-15,
+       "velocity": -4.287431222066522e-9
+      }
+     ]
+    },
+    {
+     "t": 2,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-calm",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.08,
+     "peakAmplitude": 0.5,
+     "lagFrames": 4,
+     "jitterFrames": 1,
+     "attenuation": 0.65,
+     "secondaryAmplitude": 0.15,
+     "frequencyHz": 0.8,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0.05
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5130034218309447,
+     "phaseCycles": 0.025057668529916557
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.8381350434540461,
+     "phaseCycles": 0.042168382729869336
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.07776,
+      "velocity": -0.2592
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.008319999999999994,
+      "velocity": 0.4608
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 0.39200000000000007,
+      "velocity": 3.779999999999999
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 0.486,
+      "velocity": -0.26999999999999996
+     },
+     "secondary": [
+      {
+       "value": 0.04143010407295498,
+       "velocity": 0.24727982794441494
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.32399999999999995,
+      "velocity": -0.7200000000000001
+     },
+     "secondary": [
+      {
+       "value": 0.027502125212246,
+       "velocity": -0.12761410843845045
+      },
+      {
+       "value": 0.0019341237482165432,
+       "velocity": 0.020018567250858404
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.014000000000000012,
+      "velocity": -0.27000000000000024
+     },
+     "secondary": [
+      {
+       "value": 0.0002223747425028647,
+       "velocity": -0.0051534835693489225
+      },
+      {
+       "value": 0.000089836370648033,
+       "velocity": -0.001987781186792555
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-elegant",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.15,
+     "peakAmplitude": 0.8,
+     "lagFrames": 5,
+     "jitterFrames": 1,
+     "attenuation": 0.8,
+     "secondaryAmplitude": 0.3,
+     "frequencyHz": 1.2,
+     "dampingRatio": 0.8,
+     "phaseJitterCycles": 0.05
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5130034218309447,
+     "phaseCycles": 0.025057668529916557
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.9214683767873794,
+     "phaseCycles": 0.042168382729869336
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.14579999999999999,
+      "velocity": -0.48599999999999993
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.015599999999999975,
+      "velocity": 0.864
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 0.6272000000000002,
+      "velocity": 6.047999999999998
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 0.7776000000000001,
+      "velocity": -0.43199999999999994
+     },
+     "secondary": [
+      {
+       "value": 0.11096464160077443,
+       "velocity": 0.4842045784522339
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.5184,
+      "velocity": -1.1520000000000001
+     },
+     "secondary": [
+      {
+       "value": 0.03142218578782295,
+       "velocity": -0.284445345846715
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.022399999999999975,
+      "velocity": -0.4320000000000004
+     },
+     "secondary": [
+      {
+       "value": -0.00005214189794830346,
+       "velocity": 0.0011210138656576561
+      },
+      {
+       "value": 0.00030027261326290316,
+       "velocity": -0.008343045650202384
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-power",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.35,
+     "peakAmplitude": 1.5,
+     "lagFrames": 3,
+     "jitterFrames": 1,
+     "attenuation": 0.7,
+     "secondaryAmplitude": 0.9,
+     "frequencyHz": 2,
+     "dampingRatio": 0.65,
+     "phaseJitterCycles": 0.1
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5130034218309447,
+     "phaseCycles": 0.050115337059833114
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.7548017101207127,
+     "phaseCycles": 0.08433676545973867
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.34019999999999995,
+      "velocity": -1.134
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.03639999999999993,
+      "velocity": 2.016
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 1.1760000000000002,
+      "velocity": 11.339999999999996
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1.458,
+      "velocity": -0.8099999999999998
+     },
+     "secondary": [
+      {
+       "value": 0.42029113456625056,
+       "velocity": 0.021929715284451957
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.9719999999999999,
+      "velocity": -2.16
+     },
+     "secondary": [
+      {
+       "value": -0.017412906965675056,
+       "velocity": -0.08825813338690246
+      },
+      {
+       "value": 0.02692277369571259,
+       "velocity": -0.20975331065829045
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.04200000000000004,
+      "velocity": -0.8100000000000007
+     },
+     "secondary": [
+      {
+       "value": 0.0000198022381807,
+       "velocity": -0.0006774524191118201
+      },
+      {
+       "value": -0.00000305898825082814,
+       "velocity": 0.0003218300120396872
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-playful",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.3,
+     "peakAmplitude": 1,
+     "lagFrames": 5,
+     "jitterFrames": 2,
+     "attenuation": 0.85,
+     "secondaryAmplitude": 0.8,
+     "frequencyHz": 2.2,
+     "dampingRatio": 0.3,
+     "phaseJitterCycles": 0.2
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5260068436618894,
+     "phaseCycles": 0.10023067411966623
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.9262700869080921,
+     "phaseCycles": 0.16867353091947734
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.29159999999999997,
+      "velocity": -0.9719999999999999
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.03119999999999995,
+      "velocity": 1.728
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 0.7840000000000001,
+      "velocity": 7.559999999999998
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 0.972,
+      "velocity": -0.5399999999999999
+     },
+     "secondary": [
+      {
+       "value": 0.5025629327606156,
+       "velocity": 2.1811907853291794
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.6479999999999999,
+      "velocity": -1.4400000000000002
+     },
+     "secondary": [
+      {
+       "value": -0.11645570052346706,
+       "velocity": 1.0779635786453563
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.028000000000000025,
+      "velocity": -0.5400000000000005
+     },
+     "secondary": [
+      {
+       "value": -0.0005686825070330767,
+       "velocity": 0.01769940203048349
+      },
+      {
+       "value": -0.00007655205544204494,
+       "velocity": 0.029439772515840654
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-joy",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.18,
+     "peakAmplitude": 1,
+     "lagFrames": 4,
+     "jitterFrames": 2,
+     "attenuation": 0.8,
+     "secondaryAmplitude": 0.65,
+     "frequencyHz": 2,
+     "dampingRatio": 0.45,
+     "phaseJitterCycles": 0.25
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5260068436618894,
+     "phaseCycles": 0.12528834264958277
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.8429367535747587,
+     "phaseCycles": 0.21084191364934668
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.17495999999999998,
+      "velocity": -0.5831999999999999
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.018719999999999987,
+      "velocity": 1.0368
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 0.7840000000000001,
+      "velocity": 7.559999999999998
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 0.972,
+      "velocity": -0.5399999999999999
+     },
+     "secondary": [
+      {
+       "value": 0.34776932226285046,
+       "velocity": 1.4471555120400847
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.6479999999999999,
+      "velocity": -1.4400000000000002
+     },
+     "secondary": [
+      {
+       "value": -0.05126239178109397,
+       "velocity": 0.07535047186588822
+      },
+      {
+       "value": 0.0505013118331275,
+       "velocity": 0.4376450694841946
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.028000000000000025,
+      "velocity": -0.5400000000000005
+     },
+     "secondary": [
+      {
+       "value": -0.000057237510869897696,
+       "velocity": -0.00016660161923868474
+      },
+      {
+       "value": -0.000010127639857549748,
+       "velocity": 0.0038267859538937943
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-urgent",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.12,
+     "peakAmplitude": 1.2,
+     "lagFrames": 1,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 0.35,
+     "frequencyHz": 4,
+     "dampingRatio": 0.8,
+     "phaseJitterCycles": 0.05
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5,
+     "phaseCycles": 0.025057668529916557
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.5833333333333334,
+     "phaseCycles": 0.042168382729869336
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.11664,
+      "velocity": -0.3887999999999999
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.012479999999999977,
+      "velocity": 0.6912
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 0.9408000000000001,
+      "velocity": 9.071999999999997
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1.1663999999999999,
+      "velocity": -0.6479999999999999
+     },
+     "secondary": [
+      {
+       "value": 0.07577472428932756,
+       "velocity": -1.4937484817028162
+      },
+      {
+       "value": 0.0016197044462052655,
+       "velocity": 0.06237188096695027
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 0.7775999999999998,
+      "velocity": -1.7280000000000002
+     },
+     "secondary": [
+      {
+       "value": -0.000030223618541256034,
+       "velocity": 0.0024499190779116633
+      },
+      {
+       "value": -0.000011317299179530646,
+       "velocity": 0.0002614062359195363
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.033600000000000074,
+      "velocity": -0.6480000000000006
+     },
+     "secondary": [
+      {
+       "value": 1.9088780349415284e-10,
+       "velocity": -5.692670147733106e-9
+      },
+      {
+       "value": -5.54830591952549e-12,
+       "velocity": 5.440292490406298e-10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-energy",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 90,
+    "anticipationFrame": 10,
+    "releaseFrame": 20,
+    "peakFrame": 30,
+    "seed": 11,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1.6,
+     "lagFrames": 2,
+     "jitterFrames": 2,
+     "attenuation": 0.85,
+     "secondaryAmplitude": 1.2,
+     "frequencyHz": 3,
+     "dampingRatio": 0.4,
+     "phaseJitterCycles": 0.3
+    },
+    "elements": [
+     {
+      "id": "x",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "y",
+      "depth": 5,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0.5,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.16666666666666666,
+    "release": 0.3333333333333333,
+    "peak": 0.5,
+    "end": 1.5
+   },
+   "elements": [
+    {
+     "id": "x",
+     "startSeconds": 0.5260068436618894,
+     "phaseCycles": 0.15034601117949933
+    },
+    {
+     "id": "y",
+     "startSeconds": 0.6762700869080921,
+     "phaseCycles": 0.253010296379216
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.15,
+     "primary": {
+      "value": -0.243,
+      "velocity": -0.8099999999999999
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.3,
+     "primary": {
+      "value": -0.025999999999999968,
+      "velocity": 1.44
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.45,
+     "primary": {
+      "value": 1.2544000000000004,
+      "velocity": 12.095999999999997
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1.5552000000000001,
+      "velocity": -0.8639999999999999
+     },
+     "secondary": [
+      {
+       "value": 0.705836089991299,
+       "velocity": -1.9601791478911383
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.9,
+     "primary": {
+      "value": 1.0368,
+      "velocity": -2.3040000000000003
+     },
+     "secondary": [
+      {
+       "value": 0.00926632261362713,
+       "velocity": 0.8004296981182029
+      },
+      {
+       "value": -0.029143894877478427,
+       "velocity": -0.2989368662960094
+      }
+     ]
+    },
+    {
+     "t": 1.4,
+     "primary": {
+      "value": 0.04479999999999995,
+      "velocity": -0.8640000000000008
+     },
+     "secondary": [
+      {
+       "value": 0.00003032223906625078,
+       "velocity": -0.0015639872352663836
+      },
+      {
+       "value": -0.0000031852491756951106,
+       "velocity": 0.0009533161869542098
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "undamped-terminal-taper",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 1,
+     "frequencyHz": 1,
+     "dampingRatio": 0,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "root",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "tail",
+      "depth": 2,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "root",
+     "startSeconds": 0.6,
+     "phaseCycles": 0
+    },
+    {
+     "id": "tail",
+     "startSeconds": 0.8,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 6.283185307179586
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0.47125639761058347,
+       "velocity": -4.589552743657254
+      },
+      {
+       "value": 0.2201519713646189,
+       "velocity": 0.2843330211815054
+      }
+     ]
+    },
+    {
+     "t": 1.5,
+     "primary": {
+      "value": 0.29154518950437314,
+      "velocity": -0.9839650145772596
+     },
+     "secondary": [
+      {
+       "value": -0.1713659627674849,
+       "velocity": 2.060343708105643
+      },
+      {
+       "value": -0.0894367383668764,
+       "velocity": 0.1063616187859185
+      }
+     ]
+    },
+    {
+     "t": 1.9,
+     "primary": {
+      "value": 0.014577259475218596,
+      "velocity": -0.28425655976676417
+     },
+     "secondary": [
+      {
+       "value": 0.013863797613632017,
+       "velocity": -0.2986474213772739
+      },
+      {
+       "value": 0.002891304771114594,
+       "velocity": -0.031121143080774415
+      }
+     ]
+    },
+    {
+     "t": 1.9999996,
+     "primary": {
+      "value": 2.4491519923230953e-13,
+      "velocity": -0.0000012244894454196231
+     },
+     "secondary": [
+      {
+       "value": 1.4394787910053225e-13,
+       "velocity": -7.19740572198577e-7
+      },
+      {
+       "value": 7.925462738065729e-14,
+       "velocity": -3.9627293101540237e-7
+      }
+     ]
+    },
+    {
+     "t": 2,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "overdamped-high-gain",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 0,
+     "attenuation": 1,
+     "secondaryAmplitude": 10,
+     "frequencyHz": 20,
+     "dampingRatio": 3,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "hot",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 10,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "hot",
+     "startSeconds": 0.6,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 12566.370614359173
+      }
+     ]
+    },
+    {
+     "t": 0.8,
+     "primary": {
+      "value": 0.944606413994169,
+      "velocity": -0.5247813411078719
+     },
+     "secondary": [
+      {
+       "value": 0.22384949004534427,
+       "velocity": -4.950664037123091
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0.002546971007234388,
+       "velocity": -0.05769243989206838
+      }
+     ]
+    },
+    {
+     "t": 1.5,
+     "primary": {
+      "value": 0.29154518950437314,
+      "velocity": -0.9839650145772596
+     },
+     "secondary": [
+      {
+       "value": 1.9270448757955823e-8,
+       "velocity": -4.805179546926472e-7
+      }
+     ]
+    },
+    {
+     "t": 1.9,
+     "primary": {
+      "value": 0.014577259475218596,
+      "velocity": -0.28425655976676417
+     },
+     "secondary": [
+      {
+       "value": 1.7314990171679695e-13,
+       "velocity": -7.1096186613632044e-12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shortest-zero-amplitudes",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 4,
+    "anticipationFrame": 1,
+    "releaseFrame": 2,
+    "peakFrame": 3,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0,
+     "peakAmplitude": 0,
+     "lagFrames": 0,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 0,
+     "frequencyHz": 1,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "root",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "tail",
+      "depth": 2,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.016666666666666666,
+    "release": 0.03333333333333333,
+    "peak": 0.05,
+    "end": 0.06666666666666667
+   },
+   "elements": [
+    {
+     "id": "root",
+     "startSeconds": 0.05,
+     "phaseCycles": 0
+    },
+    {
+     "id": "tail",
+     "startSeconds": 0.05,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.016666666666666666,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.03333333333333333,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.05,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.06666666666666667,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "disabled-and-zero-weight",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 1,
+     "frequencyHz": 1,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "off",
+      "depth": 0,
+      "seed": 0,
+      "enabled": false,
+      "weight": 1,
+      "phaseCycles": 0
+     },
+     {
+      "id": "zero",
+      "depth": 1,
+      "seed": 0,
+      "enabled": true,
+      "weight": 0,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "off",
+     "startSeconds": 0.6,
+     "phaseCycles": 0
+    },
+    {
+     "id": "zero",
+     "startSeconds": 0.7,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 2,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      },
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "phase-wrap",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 120,
+    "anticipationFrame": 12,
+    "releaseFrame": 24,
+    "peakFrame": 36,
+    "seed": 7,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 6,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 1,
+     "frequencyHz": 1,
+     "dampingRatio": 1,
+     "phaseJitterCycles": 0.5
+    },
+    "elements": [
+     {
+      "id": "wrap",
+      "depth": 1,
+      "seed": 0,
+      "enabled": true,
+      "weight": 1,
+      "phaseCycles": 0.99
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.2,
+    "release": 0.4,
+    "peak": 0.6,
+    "end": 2
+   },
+   "elements": [
+    {
+     "id": "wrap",
+     "startSeconds": 0.7,
+     "phaseCycles": 0.4500493622710928
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 0.6,
+     "primary": {
+      "value": 1,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.8017492711370262,
+      "velocity": -0.8746355685131196
+     },
+     "secondary": [
+      {
+       "value": 0.12375673956803049,
+       "velocity": -0.4823072894507182
+      }
+     ]
+    },
+    {
+     "t": 1.5,
+     "primary": {
+      "value": 0.29154518950437314,
+      "velocity": -0.9839650145772596
+     },
+     "secondary": [
+      {
+       "value": 0.005441838428780028,
+       "velocity": -0.045404142919052703
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "max-duration",
+   "config": {
+    "schemaVersion": 1,
+    "durationFrames": 3600,
+    "anticipationFrame": 1,
+    "releaseFrame": 2,
+    "peakFrame": 3,
+    "seed": -17,
+    "style": {
+     "anticipationAmplitude": 0.25,
+     "peakAmplitude": 1,
+     "lagFrames": 0,
+     "jitterFrames": 0,
+     "attenuation": 0.5,
+     "secondaryAmplitude": 10,
+     "frequencyHz": 20,
+     "dampingRatio": 4,
+     "phaseJitterCycles": 0
+    },
+    "elements": [
+     {
+      "id": "long",
+      "depth": 0,
+      "seed": 0,
+      "enabled": true,
+      "weight": 10,
+      "phaseCycles": 0
+     }
+    ]
+   },
+   "cues": {
+    "start": 0,
+    "anticipation": 0.016666666666666666,
+    "release": 0.03333333333333333,
+    "peak": 0.05,
+    "end": 60
+   },
+   "elements": [
+    {
+     "id": "long",
+     "startSeconds": 0.05,
+     "phaseCycles": 0
+    }
+   ],
+   "samples": [
+    {
+     "t": 0,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1,
+     "primary": {
+      "value": 0.9992546201630361,
+      "velocity": -0.0015608433018454448
+     },
+     "secondary": [
+      {
+       "value": 0.0000033516357840741984,
+       "velocity": -0.00005350197924013578
+      }
+     ]
+    },
+    {
+     "t": 30,
+     "primary": {
+      "value": 0.500625521122685,
+      "velocity": -0.02502083330433777
+     },
+     "secondary": [
+      {
+       "value": 1.580562318173665e-207,
+       "velocity": -2.5306956385213043e-206
+      }
+     ]
+    },
+    {
+     "t": 59.999999,
+     "primary": {
+      "value": 7.771561172376096e-16,
+      "velocity": -1.6694478937302501e-9
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 60,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    },
+    {
+     "t": 1.7976931348623157e+308,
+     "primary": {
+      "value": 0,
+      "velocity": 0
+     },
+     "secondary": [
+      {
+       "value": 0,
+       "velocity": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
