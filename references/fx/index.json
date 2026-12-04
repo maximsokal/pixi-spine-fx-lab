@@ -843,6 +843,27 @@
         6,
         7
       ]
+    },
+    {
+      "effectId": "fx.earth.ground-cracks",
+      "category": "earth",
+      "path": "references/fx/earth/ground-cracks.md",
+      "keywords": [
+        "ground cracks",
+        "crack",
+        "fissure",
+        "трещины",
+        "трещина"
+      ],
+      "status": "specification-only",
+      "dependsOnCoreIssues": [
+        3,
+        4,
+        10,
+        5,
+        6,
+        7
+      ]
     }
   ]
 }
