@@ -1,0 +1,168 @@
+'use strict';
+// #55 pilot: Spine 3.7 adapter profile. Runtime-dependent tests are NOT RUN
+// (node:test skip with a reason) when compatibility/profiles/spine-3.7 is not
+// installed; they never report a fake PASS. The RED header-guard test and the
+// guard/status tests run without the profile because they do not load a runtime.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const Header = require('./compatibility-export-header.cjs');
+const Registry = require('./compatibility-proof-registry.cjs');
+const guard = require('./compatibility-guard.cjs');
+const adapter = require('./adapters/spine-3.7-adapter.cjs');
+
+const FIXTURES = path.join(__dirname, 'fixtures', 'compatibility');
+const fixture = name => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
+const BASELINE_SAMPLE = path.resolve(__dirname, '..', 'assets', 'template', 'sample', 'Doctor_head.json');
+const status = adapter.profileStatus();
+const NOT_INSTALLED = status.installed ? false : 'NOT RUN: ' + status.reason;
+const BASELINE_42_PIN = 'pixi.js@8.22.0+@esotericsoftware/spine-pixi-v8@4.2.120+adapter@rev1';
+
+function capture(fn) {
+  try { fn(); } catch (error) { return error; }
+  return assert.fail('expected the call to throw');
+}
+
+test('profile status matches the filesystem and never claims a missing runtime', () => {
+  const runtimeManifest = path.join(status.absolutePath, 'node_modules', '@pixi-spine', 'runtime-3.7', 'package.json');
+  assert.equal(status.installed, fs.existsSync(runtimeManifest));
+  assert.equal(status.profilePath, 'compatibility/profiles/spine-3.7');
+  if (status.installed) {
+    assert.equal(status.actual.runtimeVersion, '4.0.6');
+    assert.equal(status.actual.baseVersion, '4.0.6');
+    assert.equal(status.actual.pixiVersion, '7.4.3');
+    assert.equal(status.reason, null);
+    assert.deepEqual(status.capabilities, { json: true, binary: false, attachments: ['region'] });
+  } else {
+    assert.equal(status.actual, null);
+    assert.match(status.reason, /not installed/);
+    assert.equal(status.capabilities.json, false);
+  }
+});
+
+test('RED: the 4.2 baseline header guard rejects the synthetic 3.7 export', () => {
+  const text = fixture('spine-3.7-baseline.json');
+  const error = capture(() => Header.assertHeader(text, '4.2', 'json'));
+  assert.equal(error.code, 'ERR_SPINE_EXPORT_VERSION');
+  assert.match(error.message, /Spine export 3\.7 does not match required 4\.2/);
+  // A 4.3 baseline request rejects it too: only the 3.7 family may accept it.
+  assert.equal(capture(() => Header.assertHeader(text, '4.3', 'json')).code, 'ERR_SPINE_EXPORT_VERSION');
+});
+
+test('GREEN: the same 3.7 export loads through the real 3.7 runtime profile', { skip: NOT_INSTALLED }, () => {
+  const text = fixture('spine-3.7-baseline.json');
+  // The 4.2 baseline header guard still rejects it (RED stays true).
+  assert.equal(capture(() => Header.assertHeader(text, '4.2', 'json')).code, 'ERR_SPINE_EXPORT_VERSION');
+  const loaded = adapter.loadSkeletonJson(text);
+  assert.equal(loaded.runtime.spineFamily, '3.7');
+  assert.equal(loaded.runtime.runtimePackage, '@pixi-spine/runtime-3.7');
+  assert.equal(loaded.runtime.runtimeVersion, '4.0.6');
+  assert.equal(loaded.runtime.pixiRuntimeId, 'pixi7');
+  assert.deepEqual(loaded.skeleton, {
+    version: '3.7.18',
+    hash: 'synthetic-3.7',
+    width: 100,
+    height: 100,
+    fps: 30,
+    boneNames: ['root', 'child'],
+    slotNames: ['slot1'],
+    skinNames: ['default'],
+    animationNames: ['wave'],
+    eventNames: ['ping']
+  });
+  // Real SkeletonData queries beyond the summary, using the runtime object.
+  assert.equal(loaded.skeletonData.findBone('child').parent.name, 'root');
+  assert.equal(loaded.skeletonData.findAnimation('wave').duration, 1);
+  const attachment = loaded.skeletonData.findSkin('default').getAttachment(0, 'region1');
+  assert.equal(attachment.width, 32);
+  assert.equal(attachment.height, 16);
+});
+
+test('negative: a 4.2 export is rejected by the 3.7 adapter', { skip: NOT_INSTALLED }, () => {
+  for (const [label, text] of [
+    ['synthetic 4.2 fixture', fixture('spine-4.2-baseline.json')],
+    ['real Doctor_head 4.2 sample', fs.readFileSync(BASELINE_SAMPLE, 'utf8')]
+  ]) {
+    const error = capture(() => adapter.loadSkeletonJson(text));
+    assert.equal(error.code, 'ERR_SPINE37_EXPORT_VERSION', label);
+    assert.match(error.message, /Spine export 4\.2 is not a 3\.7 export/, label);
+    assert.equal(capture(() => adapter.assertExportFamily(JSON.parse(text))).code, 'ERR_SPINE37_EXPORT_VERSION', label);
+  }
+  // The 3.7 parser is structurally incompatible as well: the 4.2 document does
+  // not silently parse into a plausible 3.7 skeleton even if the family gate is bypassed.
+  const core = path.join(status.absolutePath, 'node_modules', '@pixi-spine', 'runtime-3.7', 'lib', 'core');
+  const { SkeletonJson } = require(path.join(core, 'SkeletonJson.js'));
+  assert.throws(() => new SkeletonJson({}).readSkeletonData(fs.readFileSync(BASELINE_SAMPLE, 'utf8')));
+});
+
+test('version detection identifies the installed 3.7 runtime and gates binary loading', { skip: NOT_INSTALLED }, () => {
+  const runtime = adapter.detectRuntime();
+  assert.deepEqual(runtime, {
+    profileId: 'spine-3.7',
+    spineFamily: '3.7',
+    detection: 'package identity @pixi-spine/runtime-3.7@4.0.6 (no runtime VERSION constant is exported)',
+    runtimePackage: '@pixi-spine/runtime-3.7',
+    runtimeVersion: '4.0.6',
+    basePackage: '@pixi-spine/base',
+    baseVersion: '4.0.6',
+    pixiPackage: 'pixi.js',
+    pixiVersion: '7.4.3',
+    pixiRuntimeId: 'pixi7',
+    parser: 'SkeletonJson',
+    capabilities: { json: true, binary: false, attachments: ['region'] }
+  });
+  const binary = capture(() => adapter.loadSkeletonBinary(new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 6, 51, 46, 55, 46, 49, 56])));
+  assert.equal(binary.code, 'ERR_SPINE37_BINARY_UNAVAILABLE');
+  assert.match(binary.message, /ships JSON parsing only/);
+});
+
+test('guard integration: the 3.7 pair is experimental and never baseline-supported', () => {
+  const pair = adapter.pairDescriptor();
+  assert.equal(pair.pairId, 'pixi7-spine3.7');
+  assert.equal(pair.spine.majorMinor, '3.7');
+  assert.equal(pair.support, 'experimental');
+  assert.equal(pair.usable, false);
+  assert.equal(pair.requiresReview, true);
+  const error = capture(() => guard.assertSupportedPair({ pixiMajor: 7, spineVersion: '3.7' }));
+  assert.equal(error.code, 'ERR_COMPAT_SUPPORT');
+  assert.match(error.message, /experimental, not supported/);
+});
+
+test('proof registry: a 3.7 key is valid only under the real 3.7 runtime scope', { skip: NOT_INSTALLED }, () => {
+  const registry = adapter.createProofRegistry('webgl2');
+  assert.deepEqual(registry.scope, adapter.proofScope('webgl2'));
+  assert.equal(registry.scope.spineExportMajorMinor, '3.7');
+  assert.match(registry.scope.dependencyPin, /^@pixi-spine\/runtime-3\.7@4\.0\.6\+@pixi-spine\/base@4\.0\.6\+pixi\.js@7\.4\.3\+adapter@rev1$/);
+
+  const key37 = adapter.proofKey({ assetId: 'spine-3.7-baseline.json', fixtureId: 'loader-json-3.7', proofRevision: 'a'.repeat(40) });
+  assert.equal(registry.register(key37, { checkId: 'VC-02', status: 'PASS', note: 'synthetic 3.7 JSON parse in the isolated profile' }).status, 'registered');
+  assert.equal(registry.query(key37).status, 'valid');
+
+  // The shipped 4.2 baseline scope invalidates the 3.7 proof: it can only be
+  // satisfied while the current runtime really is the 3.7 profile.
+  registry.setScope({ spineExportMajorMinor: '4.2', pixiRuntimeId: 'pixi8', dependencyPin: BASELINE_42_PIN, backend: 'webgl2' });
+  const invalidated = registry.query(key37);
+  assert.equal(invalidated.status, 'invalidated');
+  assert.match(invalidated.reason, /Spine export 3\.7 does not match current runtime 4\.2/);
+  assert.match(invalidated.reason, /Pixi runtime pixi7 does not match current runtime pixi8/);
+  assert.match(invalidated.reason, /dependency pin .* does not match current pin/);
+  assert.equal(invalidated.evidence, undefined);
+
+  // A 4.2 proof key is likewise never satisfied by the 3.7 scope.
+  const key42 = { spineExportMajorMinor: '4.2', pixiRuntimeId: 'pixi8', dependencyPin: BASELINE_42_PIN, assetId: 'spine-4.2-baseline.json', backend: 'webgl2', fixtureId: 'loader-json-4.2', proofRevision: 'b'.repeat(40) };
+  registry.setScope(adapter.proofScope('webgl2'));
+  registry.register(key42, { checkId: 'VC-02', status: 'PASS' });
+  assert.equal(registry.query(key42).status, 'invalidated');
+});
+
+test('absent profile fails closed instead of falling back to the 4.2 runtime', { skip: status.installed ? 'profile is installed; the absence path is exercised by temporarily removing node_modules' : false }, () => {
+  for (const call of [() => adapter.detectRuntime(), () => adapter.loadSkeletonJson(fixture('spine-3.7-baseline.json')), () => adapter.loadSkeletonBinary(new Uint8Array())]) {
+    const error = capture(call);
+    assert.equal(error.code, 'ERR_SPINE37_NOT_INSTALLED');
+    assert.match(error.message, /No fallback|no baseline fallback/);
+  }
+  assert.equal(capture(() => adapter.createProofRegistry()).code, 'ERR_SPINE37_NOT_INSTALLED');
+  // The baseline guard still resolves 4.2, proving the adapter never borrowed it.
+  assert.equal(guard.resolvePair({ pixiMajor: 8, spineVersion: '4.2' }).pairId, 'pixi8-spine4.2');
+});

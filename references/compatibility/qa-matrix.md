@@ -99,3 +99,30 @@ Limitations and NOT RUN status:
 
 Run `node --test scripts/test_compat_proof_matrix.cjs` for this slice.
 
+## Spine 3.7 isolated profile and adapter (#55 pilot)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/spine-3.7/` is an isolated npm profile with `@pixi-spine/runtime-3.7@4.0.6`, `@pixi-spine/base@4.0.6` and `pixi.js@7.4.3` (the `@pixi/core ^7` peer). It maps to catalog pair `pixi7-spine3.7` (experimental). Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/spine-3.7-adapter.cjs` loads the 3.7 runtime only from the profile, detects the runtime family, gates exports to the 3.7 family before parsing, parses JSON with the real `SkeletonJson`, summarizes skeleton data (bones, slots, skins, animations, events), and derives proof-registry scope/keys from the installed exact versions (`pixi7`, dependency pin `@pixi-spine/runtime-3.7@4.0.6+@pixi-spine/base@4.0.6+pixi.js@7.4.3+adapter@rev1`).
+- `scripts/fixtures/compatibility/spine-3.7-baseline.json`: synthetic 3.7-shaped JSON (declares 3.7.18; bones, slot, region attachment, event, rotate animation). It is a parser fixture, not an editor export.
+- `scripts/test_compat_spine37.cjs`: 8 focused Node tests.
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 3.7 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real 3.7 profile (`SkeletonJson.readSkeletonData`) | parsed: version 3.7.18, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the 3.7 adapter | rejected before parse, `ERR_SPINE37_EXPORT_VERSION`; the raw 3.7 parser also fails structurally on the 4.2 sample |
+| Proof registry: 3.7 key under the 3.7 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Proof registry: 4.2 key under the 3.7 scope | `invalidated` |
+| Guard: `pixi7-spine3.7` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_SPINE37_NOT_INSTALLED`; it never falls back to the 4.2 baseline. The RED header-guard, profile-status and guard tests still run without the profile.
+
+Limitations: JSON only (the 3.7 package ships no `SkeletonBinary`, so binary loading is `ERR_SPINE37_BINARY_UNAVAILABLE`); region attachments only (other attachment types are feature-gated); no renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
+
+Run `node --test scripts/test_compat_spine37.cjs` (from the repository root, after `npm install` in the profile).
+
+
