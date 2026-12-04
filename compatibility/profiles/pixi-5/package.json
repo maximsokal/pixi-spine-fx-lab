@@ -1,0 +1,13 @@
+{
+  "name": "pixi-spine-fx-lab-compat-profile-pixi-5",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Isolated PixiJS 5 engine profile for compatibility adapter #61. Never imported by the shipped baseline editor.",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "pixi-spine": "2.1.2",
+    "pixi.js": "5.3.12"
+  }
+}

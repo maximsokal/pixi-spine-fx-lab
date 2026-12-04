@@ -241,3 +241,106 @@ Honest NOT RUN behavior: when the profile is not installed, the runtime tests ar
 Limitations: JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN (only the family gate and fail-closed behavior are proven). Region attachments only; 4.3 computes sequence UVs against a real atlas region during parsing, so the no-atlas stub loader skips that texture-dependent step and **sequence attachments are NOT RUN** (never claimed as passing). The official 4.3 `SkeletonJson` does not validate the export header itself; only the adapter family gate does. No renderer, atlas, shader, bake or pixel claim. VC-01..VC-16 are not certified for this pair; only the loader-level RED→GREEN above is evidence.
 
 Run `node --test scripts/test_compat_spine43.cjs` (from the repository root, after `npm install` in the profile).
+
+## PixiJS 5 isolated profile and adapter (#61)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/pixi-5/` is an isolated npm profile with `pixi.js@5.3.12` and `pixi-spine@2.1.2` (the community package published for PixiJS 5, bundling the Spine 3.8 core). It maps to catalog pair `pixi5-spine3.8` (experimental). The manifest's `pixi-spine@3.x` candidate hint is **not installable on Pixi 5**: the `@pixi-spine/*` 3.1.x packages peer on `@pixi/core ^6.1.0`. The profile README records that correction instead of forcing an incompatible pin. Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline (Pixi 8.22.0 + spine-pixi-v8 4.2.120) is unchanged and is never imported by the profile.
+- `scripts/adapters/pixi-5-adapter.cjs` loads PixiJS 5 and the bundled Spine 3.8 core only from the profile, installs the minimal headless DOM shim Pixi 5 needs at import time, sets the legacy global `PIXI` namespace that `pixi-spine@2` reads, detects the Pixi major from the real `PIXI.VERSION` constant, asserts the reviewed capability profile (`assets:false`, `textureSource:false`, `baseTexture:true`, `extensions:false`, `webgpu:false`, `app.view`, no `app.canvas`), gates those APIs with `ERR_PIXI5_CAPABILITY`, gates Spine exports to the 3.8 family before parsing, parses JSON and binary with the real `SkeletonJson`/`SkeletonBinary`, and derives proof-registry scope/keys from the installed exact versions (`pixi5`, dependency pin `pixi.js@5.3.12+pixi-spine@2.1.2+adapter@rev1`).
+- `scripts/test_compat_pixi5.cjs`: 9 focused Node tests (8 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 3.8 fixture through the 4.2 baseline header guard (`assertHeader(text, '4.2', 'json')`) | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real PixiJS 5 + pixi-spine profile | parsed: Pixi `5.3.12` from `PIXI.VERSION`, Spine 3.8 runtime `pixi-spine@2.1.2`, version 3.8.75, 2 bones, 1 slot, skin `default`, animation `wave`, event `ping`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the Pixi 5 adapter | rejected before parse, `ERR_PIXI5_EXPORT_VERSION` |
+| Capability gates | `applicationView` present; `assets`, `textureSource`, `extensions`, `webgpu` rejected with `ERR_PIXI5_CAPABILITY`; unknown capability rejected |
+| Binary: 4.2 `.skel` header through the Pixi 5 adapter | rejected from the header, `ERR_PIXI5_EXPORT_VERSION` |
+| Binary: 3.8 `.skel` header + truncated payload | reaches the real `SkeletonBinary` and fails closed (DataView bounds); never a JSON fallback |
+| Proof registry: Pixi 5 key under the Pixi 5 scope | `valid`; switching the scope to the 4.2 baseline pin (`pixi8`, 4.2) returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Guard: `pixi5-spine3.8` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: when the profile is not installed, the runtime tests are reported as **NOT RUN** (node:test skip with the reason) and every adapter entry point throws `ERR_PIXI5_NOT_INSTALLED`; it never falls back to the 4.2 baseline. Proven by temporarily renaming the profile's `node_modules`: 5 tests NOT RUN, the header-guard/guard tests pass and the absent-profile test asserts the fail-closed errors; `node_modules` was restored afterwards.
+
+Limitations: PixiJS 5 needs a headless DOM shim and the legacy global `PIXI` namespace (documented, not hidden). JSON and binary parsing are wired to the real parsers, but no real `.skel` export is available, so binary success is NOT RUN. Region attachments only. No renderer, atlas, shader, bake or pixel claim; VC-01..VC-16 are not certified for this pair.
+
+Run `node --test scripts/test_compat_pixi5.cjs` (from the repository root, after `npm install` in the profile).
+
+## PixiJS 6 isolated profile and adapter (#62)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/pixi-6/` is an isolated npm profile with `pixi.js@6.5.10`, `@pixi-spine/runtime-3.8@3.1.2` and `@pixi-spine/base@3.1.2` (peers on `@pixi/* ^6.1.0`). It maps to catalog pair `pixi6-spine3.8` (experimental). Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline is unchanged and never imported.
+- `scripts/adapters/pixi-6-adapter.cjs` loads PixiJS 6 and the Spine 3.8 runtime only from the profile, detects the Pixi major from the real `PIXI.VERSION` constant, asserts the reviewed capability profile (`assets:false`, `textureSource:false`, `baseTexture:true`, `extensions:true`, `webgpu:false`, `app.view`, no `app.canvas`), gates those APIs with `ERR_PIXI6_CAPABILITY`, gates Spine exports to the 3.8 family, parses JSON/binary with the real parsers, and derives proof scope/keys from the installed exact versions (`pixi6`, dependency pin `pixi.js@6.5.10+@pixi-spine/runtime-3.8@3.1.2+@pixi-spine/base@3.1.2+adapter@rev1`).
+- `scripts/test_compat_pixi6.cjs`: 9 focused Node tests (8 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 3.8 fixture through the 4.2 baseline header guard | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real PixiJS 6 + @pixi-spine profile | parsed: Pixi `6.5.10` from `PIXI.VERSION`, runtime/base `3.1.2`, version 3.8.75, 2 bones, 1 slot, animation `wave`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the Pixi 6 adapter | rejected before parse, `ERR_PIXI6_EXPORT_VERSION` |
+| Capability gates | `applicationView` and `extensions` present; `assets`, `textureSource`, `webgpu` rejected with `ERR_PIXI6_CAPABILITY` |
+| Binary: 4.2 `.skel` header / truncated 3.8 payload | `ERR_PIXI6_EXPORT_VERSION` / real parser fails closed; no JSON fallback |
+| Proof registry: Pixi 6 key under the Pixi 6 scope | `valid`; the 4.2 baseline scope returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Guard: `pixi6-spine3.8` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: proven by temporarily renaming the profile's `node_modules`: 5 tests NOT RUN with the reason, 4 pass (header guard, guard, status, fail-closed); `node_modules` was restored afterwards. Every adapter entry point throws `ERR_PIXI6_NOT_INSTALLED` instead of falling back.
+
+Limitations: JSON/binary parsing is wired to the real parsers but no real `.skel` export exists, so binary success is NOT RUN. Region attachments only. The 3.8 runtime logs a deprecation warning for 3.8.75 exports. No renderer, atlas, shader, bake or pixel claim.
+
+Run `node --test scripts/test_compat_pixi6.cjs` (from the repository root, after `npm install` in the profile).
+
+## PixiJS 7 isolated profile and adapter (#63)
+
+Implemented in this checkout:
+
+- `compatibility/profiles/pixi-7/` is an isolated npm profile with `pixi.js@7.4.3`, `@pixi-spine/runtime-3.8@4.0.6` and `@pixi-spine/base@4.0.6` (peers on `@pixi/core ^7.0.0`). It maps to catalog pair `pixi7-spine3.8` (experimental). Issue #63 also allows the official `@esotericsoftware/spine-pixi-v7` for 4.2/4.3; this profile pins the community family for Spine 3.8 so the same fixture runs across the Pixi 5/6/7 axis. Its `node_modules/` is gitignored; only `package.json`, `package-lock.json`, the profile README and the adapter/test code are committed. The shipped root baseline is unchanged and never imported.
+- `scripts/adapters/pixi-7-adapter.cjs` loads PixiJS 7 and the Spine 3.8 runtime only from the profile, detects the Pixi major from the real `PIXI.VERSION` constant, asserts the reviewed capability profile (`assets:true`, `textureSource:false`, `baseTexture:true`, `extensions:true`, `webgpu:false`, `app.view`, no `app.canvas`), gates those APIs with `ERR_PIXI7_CAPABILITY`, gates Spine exports to the 3.8 family, parses JSON/binary with the real parsers, and derives proof scope/keys from the installed exact versions (`pixi7`, dependency pin `pixi.js@7.4.3+@pixi-spine/runtime-3.8@4.0.6+@pixi-spine/base@4.0.6+adapter@rev1`).
+- `scripts/test_compat_pixi7.cjs`: 9 focused Node tests (8 pass + 1 skip when the profile is installed).
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| RED: 3.8 fixture through the 4.2 baseline header guard | rejected, `ERR_SPINE_EXPORT_VERSION` |
+| GREEN: same fixture through the real PixiJS 7 + @pixi-spine profile | parsed: Pixi `7.4.3` from `PIXI.VERSION`, runtime/base `4.0.6`, version 3.8.75, 2 bones, 1 slot, animation `wave`, region attachment 32×16 |
+| Negative: synthetic 4.2 fixture and real `Doctor_head.json` through the Pixi 7 adapter | rejected before parse, `ERR_PIXI7_EXPORT_VERSION` |
+| Capability gates | `applicationView`, `extensions` and bundled `assets` present; `textureSource`, `webgpu` rejected with `ERR_PIXI7_CAPABILITY` |
+| Binary: 4.2 `.skel` header / truncated 3.8 payload | `ERR_PIXI7_EXPORT_VERSION` / real parser fails closed; no JSON fallback |
+| Proof registry: Pixi 7 key under the Pixi 7 scope | `valid`; the 4.2 baseline scope returns `invalidated` with version/pin/runtime reasons and no stale evidence |
+| Guard: `pixi7-spine3.8` | `experimental`, `usable: false`; `assertSupportedPair` rejects |
+
+Honest NOT RUN behavior: proven by temporarily renaming the profile's `node_modules`: 5 tests NOT RUN with the reason, 4 pass; `node_modules` was restored afterwards. Every adapter entry point throws `ERR_PIXI7_NOT_INSTALLED` instead of falling back.
+
+Limitations: JSON/binary parsing is wired to the real parsers but no real `.skel` export exists, so binary success is NOT RUN. Region attachments only. Pixi 7 is WebGL-only; a WebGPU request is rejected. No renderer, atlas, shader, bake or pixel claim.
+
+Run `node --test scripts/test_compat_pixi7.cjs` (from the repository root, after `npm install` in the profile).
+
+## PixiJS 8 shipped baseline assertion (#64 baseline)
+
+Implemented in this checkout:
+
+- `scripts/test_compat_pixi8.cjs`: 8 focused Node tests (7 pass + 1 skip). No profile or new install: the shipped baseline is the pinned vendor bundle pair in `assets/template/vendor` (`pixi-8.22.0.min.js`, `spine-pixi-v8-4.2.120.min.js`).
+- The root npm project (`package.json`) declares **no** PixiJS/Spine dependency in this checkout, so a root `node_modules` install assertion has nothing to check: that single test is **NOT RUN** with the reason, never a fake PASS. When the root project does install the pair, the test asserts exactly `pixi.js@8.22.0` and `@esotericsoftware/spine-pixi-v8@4.2.120`.
+
+RED→GREEN evidence:
+
+| Check | Result |
+|---|---|
+| Baseline pins: manifest, `assets/template/template.json` and vendor filenames | all agree on PixiJS `8.22.0`, spine-pixi-v8 `4.2.120`, export series `4.2.x` |
+| Baseline integrity: SHA256 of the two vendor bundles and both license files | match the declared `template.json` protected-file hashes (real bytes re-hashed) |
+| GREEN: shipped vendor pair loads | `PIXI.VERSION === '8.22.0'`; the official 4.2 bundle exports no VERSION constant, so its identity is the pinned vendor filename + template pin, and it parses the 4.2 fixture (version 4.2.43, bone `root`) |
+| Capability profile | `assets:true`, `textureSource:true`, `baseTexture:false`, `extensions:true`, `webgpu:true`, `app.view` and `app.canvas` getters |
+| Negative: 4.2 baseline header guard | rejects the 3.8 fixture (`ERR_SPINE_EXPORT_VERSION`) and accepts the 4.2 fixture |
+| Root npm install | **NOT RUN**: the root npm project does not install pixi.js / spine-pixi-v8; the shipped baseline is the vendor pair |
+| Proof registry: baseline scope | 4.2 key `valid`; a Pixi 5 key is `invalidated` with Pixi-runtime and Spine-family reasons, no stale evidence |
+| Guard | `pixi8-spine4.2` is the only `supported` pair, `usable: true`; Pixi 7 + 4.2 is rejected |
+
+Limitations: the vendor bundle is executed in Node with a minimal DOM object, not a browser; no WebGL/WebGPU context, filter, bake or pixel result is exercised here. The WebGPU capability is the presence of `PIXI.WebGPURenderer` in the bundle, not a working GPU adapter. VC-08/09/10/13/14 remain NOT RUN for the baseline in this test.
+
+Run `node --test scripts/test_compat_pixi8.cjs`.
