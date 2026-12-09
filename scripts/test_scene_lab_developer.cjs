@@ -25,10 +25,10 @@ test('developer ZIP is a complete offline Vite project over the same document',a
  for(const name of D.FILES)A.ok(z.has('public/'+name),name);
  A.equal(z.get('public/scene-core.js').toString(),read('assets/template/src/scene-core.js'));
  A.equal(z.get('public/scene-lab-core.js').toString(),read('assets/scene-lab/src/scene-lab-core.js'));
- A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('public/index.html'));
+ A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('index.html'));
  const pkg=JSON.parse(z.get('package.json'));
  A.equal(pkg.devDependencies.vite,'7.1.12');A.equal(D.PINS.vite,'7.1.12');A.equal(pkg.dependencies,undefined);
- const index=z.get('public/index.html').toString();
+ const index=z.get('index.html').toString();
  A.ok(!index.includes('https://'));A.ok(!index.includes('http://'));
  for(const name of D.FILES)A.ok(index.includes('/'+name),name);
  const demo=z.get('src/main.js').toString();

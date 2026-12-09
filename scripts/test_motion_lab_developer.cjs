@@ -20,12 +20,12 @@ test('both targets are Vite projects pinned to the repo runtime and share one pl
   A.deepEqual(preset.settings,H.compile(settings()).settings);A.deepEqual(preset.plan,H.compile(settings()).meta);
   for(const name of D.FILES)A.ok(z.has('public/'+name),name);
   A.equal(z.get('public/motion-core.js').toString(),'// motion-core.js');
-  A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('public/index.html'));
+  A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('index.html'));
   const pkg=JSON.parse(z.get('package.json'));
   A.equal(pkg.dependencies['pixi.js'],'8.22.0');A.equal(pkg.dependencies['@esotericsoftware/spine-pixi-v8'],'4.2.120');A.equal(pkg.devDependencies.vite,'7.1.12');
   A.equal(D.PINS.pixi,'8.22.0');A.equal(D.PINS.spine,'4.2.120');A.equal(D.PINS.vite,'7.1.12');
   for(const s of ['FxMotionLab.compile(preset.settings)','FxMotionLabSession.createSession','preference: preset.rendererPreference'])A.ok(z.get('src/main.js').toString().includes(s),s);
-  A.ok(!z.get('public/index.html').toString().includes('https://'));
+  A.ok(!z.get('index.html').toString().includes('https://'));
  }
 });
 

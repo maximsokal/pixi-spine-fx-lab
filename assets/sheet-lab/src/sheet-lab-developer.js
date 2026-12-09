@@ -64,7 +64,7 @@
   add('public/LICENSES.txt',licenses);
   add('public/sheet.png',new Uint8Array(sheet.bytes));
   add('public/preset.json',JSON.stringify(preset,null,2));
-  add('public/index.html',INDEX);
+  add('index.html',INDEX);
   add('src/main.js',DEMO);
   add('vite.config.js',VITE);
   add('package.json',JSON.stringify({name:'sheet-lab-developer',private:true,type:'module',scripts:{dev:'vite',build:'vite build',preview:'vite preview'},devDependencies:{vite:PINS.vite}},null,2));

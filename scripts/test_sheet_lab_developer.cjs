@@ -35,10 +35,10 @@ test('developer ZIP is a complete offline Vite project over the same document an
  A.equal(z.get('public/sheet-core.js').toString(),read('assets/template/src/sheet-core.js'));
  A.equal(z.get('public/sheet-lab-core.js').toString(),read('assets/sheet-lab/src/sheet-lab-core.js'));
  A.deepEqual([...z.get('public/sheet.png')],[...input.sheet.bytes]);
- A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('public/index.html'));
+ A.ok(z.has('public/LICENSES.txt'));A.ok(z.has('vite.config.js'));A.ok(z.has('src/main.js'));A.ok(z.has('index.html'));
  const pkg=JSON.parse(z.get('package.json'));
  A.equal(pkg.devDependencies.vite,'7.1.12');A.equal(D.PINS.vite,'7.1.12');A.equal(pkg.dependencies,undefined);
- const index=z.get('public/index.html').toString();
+ const index=z.get('index.html').toString();
  A.ok(!index.includes('https://'));A.ok(!index.includes('http://'));
  for(const name of D.FILES)A.ok(index.includes('/'+name),name);
  const demo=z.get('src/main.js').toString();

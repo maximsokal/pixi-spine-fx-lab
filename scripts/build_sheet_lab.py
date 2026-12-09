@@ -21,7 +21,7 @@ def build(root):
     html = text(local(source, 'ui.html'))
 
     def safe(value):
-        return re.sub(r'</script', r'<\\\\/script', value, flags=re.I)
+        return re.sub(r'</script', r'<\\/script', value, flags=re.I)
 
     def tag(base, name):
         return '<script id="' + Path(name).name + '">' + safe(text(local(base, name))) + '</script>'

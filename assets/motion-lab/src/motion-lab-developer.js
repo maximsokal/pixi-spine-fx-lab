@@ -67,7 +67,7 @@
   for(const name of FILES){if(typeof sources?.[name]!=='string'||!sources[name].trim())fail('missing source '+name);add('public/'+name,sources[name]);}
   if(typeof licenses!=='string'||!licenses.trim())fail('missing notices');add('public/LICENSES.txt',licenses);
   add('public/preset.json',JSON.stringify(preset,null,2));
-  add('public/index.html',INDEX);
+  add('index.html',INDEX);
   add('src/main.js',DEMO);
   add('vite.config.js',VITE);
   add('package.json',JSON.stringify({name:'motion-lab-'+target,private:true,type:'module',scripts:{dev:'vite',build:'vite build',preview:'vite preview'},dependencies:{'pixi.js':PINS.pixi,'@esotericsoftware/spine-pixi-v8':PINS.spine},devDependencies:{vite:PINS.vite}},null,2));
