@@ -371,6 +371,7 @@ Water Ripples is **not** the optional ring of Water Splash. It is an independent
       "scripts/test_ripples_core.cjs",
       "scripts/test_ripples_mesh.cjs",
       "scripts/test_ripples_editor.cjs",
+      "scripts/test_ripples_emitter_toggle.cjs",
       "scripts/test_ripples_spine.cjs",
       "scripts/test_ripples_roi.cjs",
       "scripts/test_ripples_lifecycle.cjs",

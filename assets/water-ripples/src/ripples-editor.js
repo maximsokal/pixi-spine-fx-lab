@@ -20,6 +20,12 @@ const RipplesEditor=(()=>{
   particles:['highlightArcGapPx','highlightJitter','exportFrames','seed']
  };
  const selected=()=>cfg.emitters.find(e=>e.id===selectedId)||cfg.emitters[0]||null;
+ // INVARIANT (BUG-018): control handlers must never keep an emitter, layer or
+ // anchor object across redraw(). redraw() replaces cfg with a normalized copy,
+ // so a captured object is detached and every write to it is silently lost.
+ // Handlers resolve their target at event time by stable emitter id / layer name.
+ const emitterById=id=>cfg.emitters.find(e=>e.id===id)||null;
+ const layerById=(id,name)=>emitterById(id)?.layers[name]||null;
  const nice=name=>name.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
  function buildControls(){
   for(const [group,keys] of Object.entries(groups)){
@@ -92,6 +98,7 @@ const RipplesEditor=(()=>{
   });
   root.append(toolbar);
   const e=selected();if(!e){root.append(document.createTextNode('No emitters; click Add.'));return}
+  const emitterId=e.id;
   function control(key,min,max,step,kind='number'){
    const label=document.createElement('label');label.className='control';
    label.textContent=nice(key);
@@ -102,7 +109,9 @@ const RipplesEditor=(()=>{
     const v=kind==='checkbox'?el.checked:kind==='number'?Number(el.value):el.value;
     if(typeof v==='number'&&(!Number.isFinite(v)||v<min||v>max)){
      status('Invalid emitter '+key,true);return}
-    e[key]=v;redraw();
+    const live=emitterById(emitterId);
+    if(!live){status('Emitter '+emitterId+' no longer exists',true);return}
+    live[key]=v;redraw();
    };label.append(el);root.append(label);
   }
   for(const key of ['enabled','visible'])control(key,0,1,1,'checkbox');
@@ -114,12 +123,18 @@ const RipplesEditor=(()=>{
  function buildLayers(){
   const root=$('layerControls');root.replaceChildren();
   const e=selected();if(!e)return;
+  const emitterId=e.id;
+  const mutateLayer=(name,apply)=>{
+   const live=layerById(emitterId,name);
+   if(!live){status('Emitter '+emitterId+' no longer exists',true);return}
+   apply(live);redraw();
+  };
   for(const name of core.LAYERS){
    const box=document.createElement('div');box.className='layer-row';
    const header=document.createElement('div');header.className='row';
    const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=e.layers[name].enabled;
    enabled.id='layer-'+name;enabled.addEventListener('change',()=>{
-    e.layers[name].enabled=enabled.checked;redraw();
+    mutateLayer(name,l=>{l.enabled=enabled.checked});
    });
    const label=document.createElement('label');label.htmlFor=enabled.id;
    label.textContent=nice(name);header.append(label,enabled);box.append(header);
@@ -131,7 +146,7 @@ const RipplesEditor=(()=>{
     value.onchange=()=>{
      const n=Number(value.value);
      if(!Number.isFinite(n)||Math.abs(n)>10000){status('Layer coordinate out of range',true);return}
-     e.layers[name][coordinate]=n;redraw();
+     mutateLayer(name,l=>{l[coordinate]=n});
     };
     l.append(value);controls.append(l);
    }
@@ -147,7 +162,7 @@ const RipplesEditor=(()=>{
      const n=Number(value.value);
      if(!Number.isFinite(n)||n<Number(value.min)||n>Number(value.max)){
       status('Layer '+key+' out of range',true);return}
-     e.layers[name][key]=n;redraw();
+     mutateLayer(name,l=>{l[key]=n});
     };label.append(value);controls.append(label);
    }
    box.append(controls);
@@ -180,7 +195,7 @@ const RipplesEditor=(()=>{
       (!Number.isFinite(v)||v<Number(field.min)||v>Number(field.max))){
       status('Invalid layer anchor '+key,true);return;
      }
-     a[key]=v;redraw();
+     mutateLayer(name,l=>{l.anchor[key]=v});
     };
     label.append(field);anchorBox.append(label);
    }
@@ -192,11 +207,11 @@ const RipplesEditor=(()=>{
    const blend=document.createElement('select');blend.id='layer-'+name+'-blend';
    for(const b of ['normal','add']){
     const option=document.createElement('option');option.value=b;option.textContent=b;blend.append(option)}
-   blend.value=e.layers[name].blend;blend.onchange=()=>{e.layers[name].blend=blend.value;redraw()};
+   blend.value=e.layers[name].blend;blend.onchange=()=>mutateLayer(name,l=>{l.blend=blend.value});
    const vis=document.createElement('label');vis.textContent='Visible ';
    const visible=document.createElement('input');visible.type='checkbox';visible.id='visible-'+name;
    visible.checked=e.layers[name].visible;
-   visible.onchange=()=>{e.layers[name].visible=visible.checked;redraw()};
+   visible.onchange=()=>mutateLayer(name,l=>{l.visible=visible.checked});
    vis.append(visible);modes.append(blend,vis);box.append(modes);root.append(box);
   }
  }

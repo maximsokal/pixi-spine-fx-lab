@@ -1,0 +1,25 @@
+# contract classifier self-test + contract run (2026-12-11)
+$ node scripts/test_emitter_toggle_contract.cjs --self-test
+SELF-TEST OK (9 classifier cases, verdict mapping)
+exit: 0
+
+$ node scripts/test_emitter_toggle_contract.cjs
+PASS               Water_Ripples_Lab.html         expect=FIXED      BUG-018 
+XFAIL              Embers_Sparks_Lab.html         expect=KNOWN_FAIL BUG-020 
+XFAIL              Heat_Haze_Lab.html             expect=KNOWN_FAIL BUG-020 
+XFAIL              Rainfall_Lab.html              expect=KNOWN_FAIL BUG-020 
+XFAIL              Rising_Bubbles_Lab.html        expect=KNOWN_FAIL BUG-020 
+XFAIL              Smoke_Plume_Lab.html           expect=KNOWN_FAIL BUG-020 
+XFAIL              Steam_Jet_Lab.html             expect=KNOWN_FAIL BUG-020 
+XFAIL              Water_Splash_Lab.html          expect=KNOWN_FAIL BUG-020 
+XFAIL              Waterfall_Lab.html             expect=KNOWN_FAIL BUG-020 
+XFAIL              Wind_Gust_Lab.html             expect=KNOWN_FAIL BUG-020 
+NOT_APPLICABLE     Fire_Explosion_Lab.html        expect=NO_CONTROL BUG-020 (not reproduced) 
+NOT_APPLICABLE     Fireball_Projectile_Lab.html   expect=NO_CONTROL BUG-020 (not reproduced) 
+NOT_APPLICABLE     Torch_Flame_Lab.html           expect=NO_CONTROL BUG-020 (not reproduced) 
+CONTRACT RESULT: OK-WITH-KNOWN-FAILURES  fixed=1  known-failing(NOT passing)=9  not-applicable=3  see docs/bugs/BUG-020.md
+exit: 0
+
+$ STRICT=1 node scripts/test_emitter_toggle_contract.cjs | tail -1
+CONTRACT RESULT: FAIL (known failures remain under STRICT=1)
+exit: 1

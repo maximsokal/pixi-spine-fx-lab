@@ -1,0 +1,8 @@
+# RED 2: committed assets/Water_Ripples_Lab.html at HEAD, webgl2 swiftshader
+# date: 2026-12-11T15:37:34+02:00
+AssertionError [ERR_ASSERTION]: enabled: model must follow the checkbox
+
+true !== false
+
+    at run (E:\muse\pixi-spine-fx-lab\scripts\test_ripples_emitter_toggle.cjs:185:6)
+exit: 1

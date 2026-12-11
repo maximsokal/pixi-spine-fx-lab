@@ -1,0 +1,20 @@
+# test_ripples_developer.cjs in the standard Vite environment (2026-12-11)
+# Procedure: node scripts/test_ripples_packages.cjs (builds ZIPs from the final assets/Water_Ripples_Lab.html),
+#            extract Water_Ripples_WEBGL.zip / _WEBGPU.zip into empty directories, `npm install`
+#            (pixi.js 8.22.0, @esotericsoftware/spine-pixi-v8 4.2.120, vite 7.1.12; Node v24.22.3),
+#            `npx vite --host 127.0.0.1 --port <p> --strictPort`, then run the test against it.
+# npm printed an `install-scripts` warning for esbuild@0.25.12 postinstall (not approved); Vite 7.1.12 started
+# normally ("ready in 249 ms") and served HTTP 200. Dev servers were stopped by PID afterwards.
+
+$ FX_SOFTWARE_GPU=1 node scripts/test_ripples_developer.cjs 5191 WebGL
+RESOURCE_DIAGNOSTICS WebGL [] []
+PASS WATER-03 DEVELOPER EXAMPLE WebGL {"url":"http://127.0.0.1:5191/","canvas":{"width":512,"height":512},"network":0, ...}
+exit: 0
+
+$ FX_ENABLE_UNSAFE_WEBGPU=1 node scripts/test_ripples_developer.cjs 5192 WebGPU
+RESOURCE_DIAGNOSTICS WebGPU [] []
+PASS WATER-03 DEVELOPER EXAMPLE WebGPU {"url":"http://127.0.0.1:5192/","canvas":{"width":512,"height":512},"logs":["[vite] connecting...","[vite] connected.","Water Ripples developer example ready 2"],"network":0}
+exit: 0
+# renderer type 2 == WebGPU (asserted by the test); renderer type 1 == WebGL.
+# Note: this test exercises the generic developer example (default settings, emitter enabled). The
+# disabled-emitter behaviour of the exported runtime is covered by test_ripples_emitter_toggle.cjs.
