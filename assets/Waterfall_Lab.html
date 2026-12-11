@@ -2906,18 +2906,38 @@ fn mainFragment(
     if(!['clamp','wrap','mirror'].includes(pathFollow))fail('pathFollow must be clamp, wrap or mirror');
     const length=table.length,first=table.nodes[0];
     if(!(length>0))return {x:first.x,y:first.y,distance:0,tangent:{x:1,y:0},angle:0,segment:0,t:0};
-    let d=distance;
+    let d=distance,reflected=false;
     if(pathFollow==='wrap')d=((d%length)+length)%length;
-    else if(pathFollow==='mirror'){let q=((d%(2*length))+(2*length))%(2*length);d=q>length?2*length-q:q;}
+    else if(pathFollow==='mirror'){let q=((d%(2*length))+(2*length))%(2*length);reflected=q>length;d=reflected?2*length-q:q;}
     else d=clamp(d,0,length);
     if(reverse)d=length-d;
     let lo=0,hi=table.nodes.length-1;
     while(hi-lo>1){const m=(lo+hi)>>1;if(table.nodes[m].s<=d)lo=m;else hi=m;}
     const a=table.nodes[lo],b=table.nodes[hi],f=b.s>a.s?(d-a.s)/(b.s-a.s):0;
     const segment=table.path.segments[b.segment]||table.path.segments.at(-1);
-    const t=a.segment===b.segment?a.t+(b.t-a.t)*f:b.t*f;
+    const startT=a.segment===b.segment?a.t:0,endT=b.t;
+    let t=startT+(endT-startT)*f;
+    // A flat cubic can still have highly nonlinear parameter speed.
+    // Invert the projection onto this arc-table leaf's chord, rather
+    // than interpolating t. The distance error is bounded by the leaf's
+    // control-polygon excess plus the preceding table length error.
+    if(f>0&&f<1){
+      const dx=b.x-a.x,dy=b.y-a.y,chord=Math.hypot(dx,dy);
+      if(chord>0){
+        const ux=dx/chord,uy=dy/chord,target=f*chord;
+        let lower=startT,upper=endT;
+        for(let i=0;i<48;i++){
+          const p=evaluateCubic(segment,t);
+          const residual=(p.x-a.x)*ux+(p.y-a.y)*uy-target;
+          if(Math.abs(residual)<=1e-9)break;
+          if(residual<0)lower=t;else upper=t;
+          t=(lower+upper)/2;
+        }
+      }
+    }
     const point=evaluateCubic(segment,t),tangent=derivative(segment,t);
-    if(reverse){tangent.x=-tangent.x;tangent.y=-tangent.y;}
+    // The reflected leg travels backward; explicit reverse flips it again.
+    if(Boolean(reverse)!==reflected){tangent.x=-tangent.x;tangent.y=-tangent.y;}
     return {x:point.x,y:point.y,distance:d,tangent,angle:Math.atan2(tangent.y,tangent.x),segment:b.segment,t};
   }
   function normalizeSpatial(input){
@@ -2999,15 +3019,19 @@ fn mainFragment(
     }
     const pathLength=placement.table.length;
     const threshold=i=>anchors[i%anchors.length].distance+Math.floor(i/anchors.length)*pathLength;
-    let cumulative=0,next=0,prev=stops[0];
-    const traversed=[{time:stops[0]?.time??0,distance:0}];
+    let cumulative=0,next=0,prev=stops[0],heading=0;
+    const traversed=[{time:stops[0]?.time??0,distance:0,teleport:false,angle:0}];
     for(let i=1;i<stops.length;i++){
       const now=stops[i],distance=Math.hypot(now.x-prev.x,now.y-prev.y);
-      if(!now.teleport&&distance<=teleportThresholdPx) {
+      const teleport=now.teleport||distance>teleportThresholdPx;
+      const angle=teleport?heading:Math.atan2(now.y-prev.y,now.x-prev.x);
+      if(!teleport) {
+        if(distance>0)heading=angle;
         const before=cumulative;
         cumulative+=distance;
         if(mode==='distance'){
-          while(next<MAX_EVENTS && threshold(next)<=cumulative+1e-9){
+          // append enforces the bounded budget and reports an actual dropped event.
+          while(threshold(next)<=cumulative+1e-9){
             const fraction=clamp((threshold(next)-before)/Math.max(distance,1e-12),0,1);
             const point={...chooseAnchor(next),
               x:prev.x+(now.x-prev.x)*fraction,y:prev.y+(now.y-prev.y)*fraction,
@@ -3017,7 +3041,7 @@ fn mainFragment(
           }
         }
       }
-      traversed.push({time:now.time,distance:cumulative});
+      traversed.push({time:now.time,distance:cumulative,teleport,angle});
       prev=now;
       if(capped)break;
     }
@@ -3028,8 +3052,7 @@ fn mainFragment(
         if(stops.length){
           if(e.time>=traversed.at(-1).time){
             d=cumulative;
-            motionPoint={...stops.at(-1),angle:stops.length>1?
-              Math.atan2(stops.at(-1).y-stops.at(-2).y,stops.at(-1).x-stops.at(-2).x):0};
+            motionPoint={...stops.at(-1),angle:traversed.at(-1).angle};
           }else if(e.time>=traversed[0].time){
             let left=0,right=traversed.length-1;
             while(left+1<right){
@@ -3038,9 +3061,15 @@ fn mainFragment(
             }
             const a=traversed[left],b=traversed[right],fraction=clamp((e.time-a.time)/(b.time-a.time),0,1);
             d=a.distance+(b.distance-a.distance)*fraction;
-            const lo=stops[left],hi=stops[right],f=hi.teleport?0:fraction;
-            motionPoint={x:lo.x+(hi.x-lo.x)*f,y:lo.y+(hi.y-lo.y)*f,
-              angle:Math.atan2(hi.y-lo.y,hi.x-lo.x)};
+            const lo=stops[left],hi=stops[right];
+            // A discontinuity is a jump at the destination timestamp, not motion.
+            if(b.teleport){
+              const pose=e.time>=b.time?hi:lo;
+              motionPoint={x:pose.x,y:pose.y,angle:b.angle};
+            }else{
+              motionPoint={x:lo.x+(hi.x-lo.x)*fraction,y:lo.y+(hi.y-lo.y)*fraction,
+                angle:b.angle};
+            }
           }else motionPoint={...stops[0],angle:0};
         }
         if(d+1e-9>=threshold(next)){
@@ -3527,6 +3556,172 @@ fn mainFragment(
     defaultLifetime,normalizeLifetime,sampleLifetime,multiplierCurve,hex,composite,toLinear,toSrgb};
 });
 </script>
+<script id="fxMotionCore">// MOTION-M01: pure absolute-time motion; no renderer, clock or mutable RNG.
+(function(root,make){'use strict';const api=Object.freeze(make());if(typeof module==='object'&&module.exports)module.exports=api;else root.FxMotion=api;})(globalThis,function(){
+ 'use strict';
+ const VERSION=1,FPS=60,TAU=2*Math.PI;
+ const fail=m=>{throw new TypeError('Invalid FX motion: '+m);};
+ const ranges=Object.freeze({spring:{frequencyHz:[.1,20],dampingRatio:[0,4],initialDisplacement:[-10,10],initialVelocity:[-100,100]},bounce:{launchSpeed:[0,1000],gravity:[1,2000],restitution:[0,.95],maxBounces:[0,32]},pulse:{center:[-10,10],amplitude:[0,10],cycles:[1,20],phaseCycles:[0,1]}});
+ function num(v,k,lo,hi){if(!Number.isFinite(v)||v<lo||v>hi)fail(k+' out of range');return v===0?0:v;}
+ function integer(v,k,lo,hi){num(v,k,lo,hi);if(!Number.isSafeInteger(v))fail(k+' must be integer');return v;}
+ function normalize(input){
+  if(!input||typeof input!=='object'||(Object.getPrototypeOf(input)!==Object.prototype&&Object.getPrototypeOf(input)!==null))fail('plain settings object required');
+  if(!Object.hasOwn(input,'type')||typeof input.type!=='string'||!Object.hasOwn(ranges,input.type))fail('type');
+  const fields=ranges[input.type],keys=['schemaVersion','type','durationFrames',...Object.keys(fields)];
+  if(Reflect.ownKeys(input).length!==keys.length||!keys.every(k=>Object.hasOwn(input,k)))fail('unknown or missing settings keys');
+  if(input.schemaVersion!==VERSION)fail('schemaVersion');
+  const c={schemaVersion:VERSION,type:input.type,durationFrames:integer(input.durationFrames,'durationFrames',1,3600)};
+  for(const [k,[lo,hi]] of Object.entries(fields))c[k]=(['maxBounces','cycles'].includes(k)?integer:num)(input[k],k,lo,hi);
+  if(c.phaseCycles===1)fail('phaseCycles must be less than 1');
+  return Object.freeze(c);
+ }
+ const result=(value,velocity)=>({value:value===0?0:value,velocity:velocity===0?0:velocity});
+ const wrap=x=>{const r=x%1;return r<0?r+1:r===0?0:r;};
+ function springResponse(frequencyHz,dampingRatio,x,v){
+  const w=TAU*frequencyHz,z=dampingRatio,a=z*w;
+  const delta=w*Math.sqrt(Math.abs((1-z)*(1+z)));
+  return function physical(t){
+   if(t===0)return result(x,v);
+   let C,S;
+   if(z<1){const decay=Math.exp(-a*t);C=decay*Math.cos(delta*t);S=decay*Math.sin(delta*t)/delta;}
+   else if(z===1){C=Math.exp(-a*t);S=C*t;}
+   else{
+    // Factor the decaying eigenmodes; never multiply cosh(large) by exp(-large).
+    const slow=Math.exp((-w*w/(a+delta))*t),fast=Math.exp((-a-delta)*t);
+    C=(slow+fast)/2;S=slow*(-Math.expm1(-2*delta*t))/(2*delta);
+   }
+   return result(x*C+(v+a*x)*S,v*C-(a*v+w*w*x)*S);
+  };
+ }
+ function spring(c,duration){
+  const physical=springResponse(c.frequencyHz,c.dampingRatio,c.initialDisplacement,c.initialVelocity);
+  const end=physical(duration).value;
+  return t=>t>=duration?result(end,0):physical(t);
+ }
+ function bounce(c,duration){
+  const flights=[];let v=c.launchSpeed,start=0;
+  for(let i=0;i<=c.maxBounces&&v>0;i++){
+   const length=2*v/c.gravity,end=start+length;
+   if(end>duration)fail('durationFrames shorter than natural bounce schedule');
+   if(end===start)break; // a flight too small to advance the representable clock
+   flights.push({start,end,length,v});start=end;v*=c.restitution;
+  }
+  return t=>{
+   const f=flights.find(f=>t<f.end);
+   if(!f)return result(0,0);
+   const age=t-f.start;
+   // Factored height avoids subtracting nearly equal large terms at contact.
+   return result(Math.max(0,.5*c.gravity*age*(f.length-age)),f.v-c.gravity*age);
+  };
+ }
+ function pulse(c,duration){
+  const frequency=c.cycles/duration;
+  return t=>{
+   let phase=t%duration;
+   // Canonical authored cycle seams, consistent with the existing 1 ns clock convention.
+   if(phase<=1e-9||duration-phase<=1e-9)phase=0;
+   const angle=TAU*wrap(c.phaseCycles+c.cycles*(phase/duration));
+   return result(c.center+c.amplitude*Math.cos(angle),-TAU*frequency*c.amplitude*Math.sin(angle));
+  };
+ }
+ function compile(input){
+  const settings=normalize(input),duration=settings.durationFrames/FPS;
+  const evaluate=({spring,bounce,pulse})[settings.type](settings,duration);
+  return Object.freeze({settings,sample(seconds){return evaluate(num(seconds,'seconds',0,Number.MAX_VALUE));}});
+ }
+ function phaseOffset(index,count,offsetCycles=0){integer(count,'count',1,Number.MAX_SAFE_INTEGER);integer(index,'index',0,count-1);num(offsetCycles,'offsetCycles',-Number.MAX_VALUE,Number.MAX_VALUE);return wrap(index/count+wrap(offsetCycles));}
+ function squashStretch(scale,preserveArea=true){num(scale,'scale',.1,10);if(typeof preserveArea!=='boolean')fail('preserveArea');return {x:preserveArea?1/scale:1,y:scale};}
+ // MOTION-M06: analytic primitives. Pure functions of absolute time; no clock, accumulator or mutable RNG.
+ function exact(o,keys){if(!o||typeof o!=='object'||(Object.getPrototypeOf(o)!==Object.prototype&&Object.getPrototypeOf(o)!==null)||Reflect.ownKeys(o).length!==keys.length||!keys.every(k=>Object.hasOwn(o,k)))fail('explicit settings required');}
+ const result3=(value,velocity,phase)=>({value:value===0?0:value,velocity:velocity===0?0:velocity,phase});
+ function springFromPhysics(input){
+  exact(input,['stiffness','damping','mass']);
+  const k=num(input.stiffness,'stiffness',1e-6,1e12),c=num(input.damping,'damping',0,1e12),m=num(input.mass,'mass',1e-6,1e6);
+  return Object.freeze({frequencyHz:Math.sqrt(k/m)/TAU,dampingRatio:c/(2*Math.sqrt(k*m))});
+ }
+ function settlingSeconds(input){
+  exact(input,['frequencyHz','dampingRatio','epsilon','horizonSeconds']);
+  const f=num(input.frequencyHz,'frequencyHz',.1,20),z=num(input.dampingRatio,'dampingRatio',0,4),e=num(input.epsilon,'epsilon',1e-12,1-1e-12),h=num(input.horizonSeconds,'horizonSeconds',1e-9,3600);
+  const w=TAU*f,rate=z===0?0:z<1?z*w:z===1?w:w*(z-Math.sqrt(z*z-1));
+  return rate===0?h:Math.min(h,Math.log(1/e)/rate);
+ }
+ function elastic(input){
+  exact(input,['durationSeconds','cycles','restitution','overshoot']);
+  const duration=num(input.durationSeconds,'durationSeconds',0,3600),cycles=num(input.cycles,'cycles',.25,100),restitution=num(input.restitution,'restitution',.001,1),overshoot=num(input.overshoot,'overshoot',0,2);
+  const attenuation=restitution===1?0:-Math.log(restitution)*cycles,angle=TAU*cycles,offset=1-overshoot;
+  function at(t){
+   if(duration===0)return t<=0?result3(0,0,0):result3(1,0,1);
+   const u=Math.min(1,t/duration),s=1-u,decay=Math.exp(-attenuation*u),osc=offset+overshoot*Math.cos(angle*u),h=decay*osc;
+   const slope=2*s*h-s*s*decay*(-attenuation*osc-overshoot*angle*Math.sin(angle*u));
+   return result3(1-s*s*h,slope/duration,u);
+  }
+  return Object.freeze({durationSeconds:duration,attenuation,sample(t){return at(num(t,'seconds',0,Number.MAX_VALUE));}});
+ }
+ function followThrough(input){
+  exact(input,['durationSeconds','frequencyHz','dampingRatio','amplitude','initialVelocity','fadeFraction']);
+  const duration=num(input.durationSeconds,'durationSeconds',0,3600),frequencyHz=num(input.frequencyHz,'frequencyHz',.1,20),dampingRatio=num(input.dampingRatio,'dampingRatio',0,4),amplitude=num(input.amplitude,'amplitude',-10,10),initialVelocity=num(input.initialVelocity,'initialVelocity',-100,100),fadeFraction=num(input.fadeFraction,'fadeFraction',0,1);
+  const physical=springResponse(frequencyHz,dampingRatio,amplitude,initialVelocity),start=1-fadeFraction;
+  function at(t){
+   if(duration===0)return result3(0,0,0);
+   const u=Math.min(1,t/duration),q=physical(u*duration);
+   if(fadeFraction===0||u<=start)return result3(q.value,q.velocity,u);
+   const v=(u-start)/fadeFraction,fade=(1-v)*(1-v)*(1+2*v),dfade=-6*v*(1-v)/(fadeFraction*duration);
+   return result3(q.value*fade,q.velocity*fade+q.value*dfade,u);
+  }
+  return Object.freeze({durationSeconds:duration,sample(t){return at(num(t,'seconds',0,Number.MAX_VALUE));}});
+ }
+ function hashUnit(seed,key){
+  integer(seed,'seed',-2147483648,2147483647);
+  if(typeof key!=='string'||!key)fail('key must be a nonempty string');
+  const s=seed+':'+key;let h=2166136261;
+  for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  h=(h+0x6d2b79f5)>>>0;
+  let n=Math.imul(h^h>>>15,1|h);
+  n^=n+Math.imul(n^n>>>7,61|n);
+  return ((n^n>>>14)>>>0)/4294967296;
+ }
+ function cascade(input){
+  exact(input,['count','lagSeconds','jitterSeconds','seed']);
+  const count=integer(input.count,'count',1,64),lagSeconds=num(input.lagSeconds,'lagSeconds',0,10),jitterSeconds=num(input.jitterSeconds,'jitterSeconds',0,10),seed=integer(input.seed,'seed',-2147483648,2147483647);
+  const delays=Object.freeze(Array.from({length:count},(_,i)=>lagSeconds*i+jitterSeconds*hashUnit(seed,'cascade:'+i)));
+  return Object.freeze({count,delays,delay(i){return delays[integer(i,'index',0,count-1)];},phase(i,periodSeconds){const d=delays[integer(i,'index',0,count-1)];return wrap(d/num(periodSeconds,'periodSeconds',1e-6,3600));}});
+ }
+ function anticipation(input){
+  exact(input,['durationSeconds','anticipationSeconds','amplitude']);
+  const duration=num(input.durationSeconds,'durationSeconds',0,3600),hold=num(input.anticipationSeconds,'anticipationSeconds',0,duration),amplitude=num(input.amplitude,'amplitude',0,10);
+  if(hold>=duration&&duration>0)fail('anticipationSeconds must be less than durationSeconds');
+  const smooth=u=>u*u*(3-2*u),slope=u=>6*u*(1-u);
+  function at(t){
+   if(duration===0)return t<=0?result3(0,0,0):result3(1,0,1);
+   const u=Math.min(1,t/duration);
+   if(hold===0)return result3(smooth(u),slope(u)/duration,u);
+   if(t<=hold){const q=t/hold;return result3(-amplitude*smooth(q),-amplitude*slope(q)/hold,u);}
+   const q=(Math.min(t,duration)-hold)/(duration-hold);
+   return result3(-amplitude+(1+amplitude)*smooth(q),(1+amplitude)*slope(q)/(duration-hold),u);
+  }
+  return Object.freeze({durationSeconds:duration,sample(t){return at(num(t,'seconds',0,Number.MAX_VALUE));}});
+ }
+ function breathing(input){
+  exact(input,['periodSeconds','center','amplitude','phaseCycles']);
+  const periodSeconds=num(input.periodSeconds,'periodSeconds',1e-6,3600),center=num(input.center,'center',-10,10),amplitude=num(input.amplitude,'amplitude',0,10),phaseCycles=num(input.phaseCycles,'phaseCycles',0,1);
+  if(phaseCycles===1)fail('phaseCycles must be less than 1');
+  const w=TAU/periodSeconds;
+  function at(t){
+   const phase=wrap((t%periodSeconds)/periodSeconds+phaseCycles),angle=TAU*phase;
+   return result3(center+amplitude*Math.cos(angle),-amplitude*w*Math.sin(angle),phase);
+  }
+  return Object.freeze({periodSeconds,sample(t){return at(num(t,'seconds',0,Number.MAX_VALUE));}});
+ }
+ function loopPhase(seconds,periodSeconds,phaseCycles=0){
+  const t=num(seconds,'seconds',-Number.MAX_VALUE,Number.MAX_VALUE),p=num(periodSeconds,'periodSeconds',1e-6,3600),o=num(phaseCycles,'phaseCycles',-1e9,1e9);
+  // Reduce the period first: t/p overflows for huge finite t, while t%p stays bounded.
+  const phase=wrap((t%p)/p+o);
+  // Canonical seam: the authored end of a loop is the same sample as its start.
+  return phase<=1e-9||1-phase<=1e-9?0:phase;
+ }
+ return {VERSION,normalize,compile,phaseOffset,squashStretch,springFromPhysics,settlingSeconds,elastic,followThrough,cascade,anticipation,breathing,loopPhase,hashUnit};
+});
+</script>
 <script id="fxTimelineCore">// FX-CORE-05 — deterministic seconds-based transport, fixed-step replay and PRNG.
 (function(root,factory){
  const api=Object.freeze(factory());
@@ -3561,7 +3756,14 @@ fn mainFragment(
   };
  }
  function createTransport({duration=3,time=0,direction=1,loop=false,playing=false}={}){
-  let length=num(duration,'duration',1/FPS,1e6),t=canonicalSeconds(num(time,'time',0,length));
+  let length=num(duration,'duration',1/FPS,1e6);
+  // Authored endpoint wins over frame snapping; never snap outside duration.
+  const transportSeconds=value=>{
+   if(value===length)return length;
+   const snapped=canonicalSeconds(value);
+   return snapped<=length?snapped:value;
+  };
+  let t=transportSeconds(num(time,'time',0,length));
   if(direction!==1&&direction!==-1)throw new RangeError('direction must be +1 or -1');
   if(typeof loop!=='boolean'||typeof playing!=='boolean')throw new TypeError('loop and playing must be boolean');
   let velocity=direction,looped=loop,active=playing;
@@ -3569,7 +3771,7 @@ fn mainFragment(
    direction:velocity,loop:looped,playing:active});
   return {
    get state(){return snapshot()},
-   seek(value){t=canonicalSeconds(num(value,'seek time',0,length));return snapshot()},
+   seek(value){t=transportSeconds(num(value,'seek time',0,length));return snapshot()},
    play(next=velocity){if(next!==1&&next!==-1)throw new RangeError('direction must be +1 or -1');
     velocity=next;active=true;return snapshot();},
    pause(){active=false;return snapshot()},
@@ -3590,7 +3792,7 @@ fn mainFragment(
      if(next>=length-eps){next=length;active=false;}
      if(next<=eps){next=0;active=false;}
     }
-    t=canonicalSeconds(next);return snapshot();
+    t=transportSeconds(next);return snapshot();
    }
   };
  }
@@ -3623,9 +3825,10 @@ fn mainFragment(
      !Number.isSafeInteger(checkpointEvery)||checkpointEvery<1||
      !Number.isSafeInteger(maxCheckpoints)||maxCheckpoints<2||maxCheckpoints>64)
     throw new RangeError('invalid replay limits');
+  num(maxSeconds,'maxSeconds');
   const clone=state=>structuredClone(state);
   let initial=clone(capture()),frame=0,at=0,fractional=false,whole=null;
-  const checks=new Map([[0,clone(initial)]]);
+  let checks=new Map([[0,clone(initial)]]),broken=false;
   function save(n){
    if(n%checkpointEvery)return;
    checks.set(n,clone(capture()));
@@ -3643,29 +3846,55 @@ fn mainFragment(
    restore(clone(checks.get(n)));frame=n;at=n/fps;fractional=false;
   }
   function seek(seconds){
+   if(broken)throw Error('Replay restore failed; invalidate or rebase before seeking');
    num(seconds,'seek seconds',0,maxSeconds);
-   seconds=canonicalSeconds(seconds);
-   const target=Math.floor(seconds*fps+eps),wholeTime=target/fps;
-   let leftover=seconds-wholeTime;
-   if(Math.abs(leftover)<eps)leftover=0;
-   rollback();
-   if(target<frame)rewind(target);
-   for(let i=frame+1;i<=target;i++){
-    step(1/fps,i/fps,i);frame=i;at=i/fps;save(i);
+   const snapped=canonicalSeconds(seconds);
+   if(snapped<=maxSeconds)seconds=snapped;
+   // Compare actual frame timestamps: multiplying by fps can round in either
+   // direction, and an epsilon in frame units can advance physics too early.
+   let target=Math.floor(seconds*fps);
+   if(target/fps>seconds)target--;
+   else if((target+1)/fps<=seconds)target++;
+   const leftover=seconds-target/fps;
+   return transaction('seek',()=>{
+    rollback();
+    if(target<frame)rewind(target);
+    for(let i=frame+1;i<=target;i++){
+     step(1/fps,i/fps,i);frame=i;at=i/fps;save(i);
+    }
+    whole=clone(capture());
+    if(leftover>0){partial?.(leftover,seconds,target);fractional=true;}
+    at=seconds;
+    render?.(seconds);
+    return Object.freeze({seconds,frame:target,fraction:leftover,checkpointCount:checks.size});
+   });
+  }
+  function transaction(action,run){
+   // Snapshot the caller's CPU state once, and share immutable checkpoint
+   // values in the shallow map copy. Failed callbacks cannot advance replay.
+   const prior={state:clone(capture()),frame,at,fractional,whole,checks:new Map(checks)};
+   try{return run();
+   }catch(error){
+    ({frame,at,fractional,whole,checks}=prior);
+    try{restore(prior.state);}catch(restoreError){
+     broken=true;
+     throw new AggregateError([error,restoreError],'Replay '+action+' and CPU state restoration failed');
+    }
+    throw error;
    }
-   whole=clone(capture());
-   if(leftover>0){partial?.(leftover,seconds,target);fractional=true;}
-   at=seconds;
-   render?.(seconds);
-   return Object.freeze({seconds,frame:target,fraction:leftover,checkpointCount:checks.size});
   }
   function invalidate(){
-   restore(clone(initial));frame=0;at=0;fractional=false;whole=null;checks.clear();
-   checks.set(0,clone(initial));render?.(0);
+   const reset=()=>{
+    restore(clone(initial));frame=0;at=0;fractional=false;whole=null;checks.clear();
+    checks.set(0,clone(initial));render?.(0);broken=false;
+   };
+   // A broken instance has no trustworthy live snapshot to roll back to.
+   if(broken)return reset();
+   return transaction('invalidate',reset);
   }
   function rebase(){
    initial=clone(capture());frame=0;at=0;fractional=false;whole=null;
-   checks.clear();checks.set(0,clone(initial));
+   checks.clear();checks.set(0,clone(initial));broken=false;
   }
   return {seek,invalidate,rebase,get time(){return at;},get frame(){return frame;},
    get checkpointFrames(){return [...checks.keys()].sort((a,b)=>a-b)},
@@ -3780,15 +4009,19 @@ fn mainFragment(
       }
       return data;
     }
-    function commit(data) {
-      if(isLocked?.())return false;
+    function reject(message){draw();status.textContent=message;return false;}
+    function commit(data,nextSelected=selected,nextPreset=presetName) {
+      if(isLocked?.())return reject('Finish baking/loading first.');
+      let next;
       try {
-        const next=C.normalize(sanitize(data));
-        current=next;onChange(next);status.textContent='Curve updated · '+current.keys.length+' keys';draw();return true;
-      } catch(e){status.textContent=e.message;return false;}
+        next=C.normalize(sanitize(data));
+        if(onChange(C.normalize(next))===false)throw Error('Curve change rejected.');
+      } catch(e){return reject(e.message);}
+      current=next;selected=next.keys.some(k=>k.id===nextSelected)?nextSelected:next.keys[0].id;
+      presetName=nextPreset;draw();status.textContent='Curve updated · '+current.keys.length+' keys';return true;
     }
     function draw() {
-      svg.replaceChildren();
+      presets.value=presetName;svg.replaceChildren();
       for(let i=0;i<=4;i++){
         svg.append(svgNode('line',{x1:18,y1:Y(yRange()[0]+i/4*(yRange()[1]-yRange()[0])),x2:302,y2:Y(yRange()[0]+i/4*(yRange()[1]-yRange()[0])),stroke:'#40505b','stroke-width':.8}));
         svg.append(svgNode('line',{x1:X(fromFraction(i/4)),y1:16,x2:X(fromFraction(i/4)),y2:184,stroke:'#40505b','stroke-width':.8}));
@@ -3861,12 +4094,14 @@ fn mainFragment(
       inputUnit:current.inputUnit,valueUnit:current.valueUnit,monotonic:current.monotonic,
       inputRange:current.inputRange,valueRange:current.valueRange,
       defaultValue:current.defaultValue,clamp:current.clamp});
-    presets.onchange=()=>{
-      presetName=presets.value;
-      const data=C.createPreset(presetName,presetConfig());
-      selected='start';commit(data);
-    };
-    buttons.reset.onclick=()=>{selected='start';commit(C.createPreset(presetName,presetConfig()));};
+    function applyPreset(name){
+      if(isLocked?.())return reject('Finish baking/loading first.');
+      let data;
+      try{data=C.createPreset(name,presetConfig());}catch(e){return reject(e.message);}
+      return commit(data,'start',name);
+    }
+    presets.onchange=()=>applyPreset(presets.value);
+    buttons.reset.onclick=()=>applyPreset(presetName);
     buttons.add.onclick=()=>{
       if(current.keys.length>=64)return;
       let at=current.keys.findIndex(k=>k.id===selected);
@@ -3885,26 +4120,26 @@ fn mainFragment(
         const r0=lerp(q0,q1),r1=lerp(q1,q2);
         a.out=q0;newKey.in=r0;newKey.out=r1;b.in=q2;
       }
-      data.keys.splice(at+1,0,newKey);selected=newKey.id;commit(data);
+      data.keys.splice(at+1,0,newKey);commit(data,newKey.id);
     };
     buttons.copy.onclick=()=>{
       const at=index(),a=current.keys[at],b=current.keys[at+1];
       if(!b)return void(status.textContent='Select a key before the final key to copy.');
       const x=snapX(a.x+gridStep());if(x<=a.x||x>=b.x)return void(status.textContent='No free frame after selected key.');
       const data=clone(),copy={id:unique(),x,y:a.y,mode:'linear'};
-      data.keys.splice(at+1,0,copy);selected=copy.id;commit(data);
+      data.keys.splice(at+1,0,copy);commit(data,copy.id);
     };
     buttons.delete.onclick=()=>{
       const at=index();if(at<=0||at>=current.keys.length-1)return;
-      const data=clone();data.keys.splice(at,1);selected=data.keys[at-1].id;
+      const data=clone();data.keys.splice(at,1);
       // Adjacent Bezier segments receive safe, distinct handles.
-      data.keys[at-1].mode='linear';commit(data);
+      data.keys[at-1].mode='linear';commit(data,data.keys[at-1].id);
     };
     function inputValue(){
       const at=index(),data=clone(),k=data.keys[at];
       const frame=Number(controls.Frame.value),y=Number(controls.Value.value);
       if(!controls.Frame.value.trim()||!controls.Value.value.trim()||!Number.isFinite(frame)||!Number.isFinite(y)||!Number.isInteger(frame)){
-        status.textContent='Frame and value must be finite numbers.';return;
+        return reject('Frame and value must be finite numbers.');
       }
       move(k.id,'key',fromFrames(frame),y);
     }
@@ -3917,7 +4152,7 @@ fn mainFragment(
     for(const [name,kind,axis] of [['InX','in',0],['InY','in',1],['OutX','out',0],['OutY','out',1]]){
       controls[name].addEventListener('change',()=>{
         const value=Number(controls[name].value);
-        if(!controls[name].value.trim()||!Number.isFinite(value)){status.textContent='Handle must be finite.';return;}
+        if(!controls[name].value.trim()||!Number.isFinite(value))return reject('Handle must be finite.');
         const data=clone(),k=data.keys[index()];
         if(!k[kind])return;
         k[kind][axis]=axis===0?clamp(value,xRange()[0],xRange()[1]):clamp(value,yRange()[0],yRange()[1]);commit(data);
@@ -4559,7 +4794,11 @@ root.FxColorUi=Object.freeze({mount});
 // and pooled ParticleContainer detached drops / sparse soft foam.
 (function(root){
  'use strict';
- const DEG=Math.PI/180;
+ const DEG=Math.PI/180,M=root.FxMotion;
+ if(!M)throw TypeError('WATER-04 requires shared FxMotion');
+ // Shared breathing primitive instead of a local cosine: five shimmer cycles
+ // across the normalized ribbon width, one cycle per unit of sampled coordinate.
+ const SHIMMER=M.breathing({periodSeconds:1,center:.88,amplitude:.12,phaseCycles:0});
  function createWaterfall({PIXI,app,host,model=null,settings}){
   if(!PIXI||!app?.stage||!host||host.parent!==app.stage||
     host.x!==0||host.y!==0||host.rotation!==0||
@@ -4596,7 +4835,7 @@ root.FxColorUi=Object.freeze({mount});
    return createTexture(256,32,(u,v)=>{
     const color=root.FxColors.sample(c.palette,u);
     const feather=Math.min(1,Math.max(0,Math.min(v/.18,(1-v)/.18)));
-    const shimmer=.88+.12*Math.cos(2*Math.PI*u*5);
+    const shimmer=SHIMMER.sample(5*u).value;
     return color.slice(0,3).map((x,i)=>x*style[i]*shimmer)
       .concat([255*feather*color[3]]);
    });
@@ -4878,27 +5117,44 @@ root.FxColorUi=Object.freeze({mount});
  }
  async function makeZip(entries,checkCancel=()=>{}){
   if(!Array.isArray(entries)||entries.length<1||entries.length>3605)throw Error('Invalid ZIP entry count');
-  const names=new Set(),local=[],central=[];
-  let offset=0;
+  const names=new Set(),directories=new Set(),local=[],central=[];
+  const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+  let offset=0,total=22;
   const rec=n=>{const b=new Uint8Array(n);return [b,new DataView(b.buffer)]};
   for(const entry of entries){
    checkCancel();
-   if(typeof entry.name!=='string'||entry.name.startsWith('/')||/^[a-z]:/i.test(entry.name)||
-    entry.name.split('/').some(x=>x===''||x==='.'||x==='..')||names.has(entry.name))
-    throw Error('Unsafe/duplicate ZIP entry '+entry.name);
-   names.add(entry.name);
-   const name=enc.encode(entry.name);
-   const data=entry.data instanceof Blob?new Uint8Array(await entry.data.arrayBuffer()):
-    typeof entry.data==='string'?enc.encode(entry.data):entry.data;
+   const raw=entry?.name;
+   if(typeof raw!=='string'||!raw||/[\\\x00-\x1f\x7f:<>"|?*]/.test(raw)||
+    raw.split('/').some(x=>!x||x==='.'||x==='..'||/[. ]$/.test(x)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(x)))
+    throw Error('Unsafe ZIP entry name');
+   const name=enc.encode(raw);
+   if(name.length>65535||decoder.decode(name)!==raw)throw Error('Invalid ZIP entry name encoding/length');
+   const key=raw.toLowerCase(),parts=key.split('/');
+   if(names.has(key)||directories.has(key))throw Error('Duplicate/conflicting ZIP entry');
+   let prefix='';
+   for(const part of parts.slice(0,-1)){
+    prefix=prefix?prefix+'/'+part:part;
+    if(names.has(prefix))throw Error('Conflicting ZIP entry directory');
+    directories.add(prefix);
+   }
+   names.add(key);
+   const overhead=30+46+2*name.length;
+   const rawData=entry.data;
+   if(rawData instanceof Blob&&(rawData.size>128*1024*1024||total+overhead+rawData.size>256*1024*1024))throw Error('ZIP entry or package exceeds budget');
+   const data=rawData instanceof Blob?new Uint8Array(await rawData.arrayBuffer()):
+    typeof rawData==='string'?enc.encode(rawData):rawData;
+   checkCancel();
    if(!(data instanceof Uint8Array)||data.length>128*1024*1024||
-    offset+data.length>256*1024*1024)throw Error('ZIP entry or package exceeds budget');
+    total+overhead+data.length>256*1024*1024)throw Error('ZIP entry or package exceeds budget');
+   total+=overhead+data.length;
+   const checksum=crc(data);
    const [lh,lv]=rec(30);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);
-   lv.setUint16(6,0x800,true);lv.setUint32(14,crc(data),true);
+   lv.setUint16(6,0x800,true);lv.setUint32(14,checksum,true);
    lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
    lv.setUint16(26,name.length,true);local.push(lh,name,data);
    const [ch,cv]=rec(46);cv.setUint32(0,0x02014b50,true);
    cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);
-   cv.setUint32(16,crc(data),true);cv.setUint32(20,data.length,true);
+   cv.setUint32(16,checksum,true);cv.setUint32(20,data.length,true);
    cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);
    cv.setUint32(42,offset,true);central.push(ch,name);
    offset+=30+name.length+data.length;
@@ -4907,6 +5163,7 @@ root.FxColorUi=Object.freeze({mount});
   const [end,ed]=rec(22);ed.setUint32(0,0x06054b50,true);
   ed.setUint16(8,entries.length,true);ed.setUint16(10,entries.length,true);
   ed.setUint32(12,size,true);ed.setUint32(16,offset,true);
+  checkCancel();
   return new Blob([...local,...central,end],{type:'application/zip'});
  }
  function download(blob,name){
@@ -5265,8 +5522,8 @@ const WaterfallEditor=(()=>{
   const binary=/\.skel$/i.test(source.skeletonName);
   const raw=binary?new Uint8Array(bytes):new TextDecoder().decode(bytes);
   const data=binary?raw:JSON.parse(raw);
-  const version=binary?binaryVersion(raw):data.skeleton?.spine;
-  if(typeof version!=='string'||!version.startsWith('4.2.'))
+  const version=binary?binaryVersion(raw):data?.skeleton?.spine;
+  if(typeof version!=='string'||!/^4\.2\.(?:0|[1-9]\d*)$/.test(version))
    throw Error('Waterfall requires Spine 4.2 export. Actual: '+version);
   const newAtlas=new spine.TextureAtlas(await source.atlas.text()),newTextures=[];
   let newModel=null;
@@ -5706,7 +5963,7 @@ const WaterfallExports=(()=>{
  'npm install && npm run dev; npm run build (Vite7.1.12).',
  'PixiJS8.22.0 and Spine Pixi 4.2.120 exact pins.',
  'FxWaterfall.mjs + Waterfall.mjs embed BYTE-IDENTICAL source modules.',
- 'FxCurves/FxSpacing/FxPath/FxColors/FxTimeline exact-core dependencies.',
+ 'FxCurves/FxSpacing/FxPath/FxColors/FxMotion/FxTimeline exact-core dependencies.',
  'Continuous 60-frame loop carries prior-cycle detached drops and base',
  'impact events. Optional separate 40-frame transparent-ending shutdown.',
  'Main translucent path ribbons, detached particles, sparse foam.',
@@ -5746,11 +6003,13 @@ const WaterfallExports=(()=>{
     text('fxPathCore')+'\nexport const FxPath=globalThis.FxPath;\n'},
    {name:'FxColors.mjs',data:"import './FxCurves.mjs';\n"+
     text('fxColorCore')+'\nexport const FxColors=globalThis.FxColors;\n'},
+   {name:'FxMotion.mjs',data:text('fxMotionCore')+
+    '\nexport const FxMotion=globalThis.FxMotion;\n'},
    {name:'FxTimeline.mjs',data:text('fxTimelineCore')+
     '\nexport const FxTimeline=globalThis.FxTimeline;\n'},
    {name:'FxWaterfall.mjs',data:"import './FxSpacing.mjs';\nimport './FxPath.mjs';\nimport './FxColors.mjs';\n"+
     text('fxWaterfallCore')+'\nexport const FxWaterfall=globalThis.FxWaterfall;\n'},
-   {name:'Waterfall.mjs',data:"import './FxWaterfall.mjs';\n"+
+   {name:'Waterfall.mjs',data:"import './FxWaterfall.mjs';\nimport './FxMotion.mjs';\n"+
     text('fxWaterfallRuntime')+
     '\nexport const FxWaterfall=globalThis.FxWaterfall;\n'+
     'export const createWaterfall=globalThis.FxWaterfallRuntime.createWaterfall;\n'},

@@ -1,0 +1,4 @@
+PASS FX-CORE-02 temporal scheduling, 30/60/120 FPS, burst/custom/jitter/caps, arc-length, modes, stationary/teleport/reverse/zero
+exit=0
+PASS FX-CORE-08 arc-length ribbons, independent end taper, normal joins, closed curves, branching and caps
+exit=0

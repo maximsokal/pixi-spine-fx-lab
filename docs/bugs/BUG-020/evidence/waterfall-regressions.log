@@ -1,0 +1,16 @@
+# Waterfall regressions on rebuilt assets/Waterfall_Lab.html 2026-12-11T18:20:00+02:00 (WebGL2 swiftshader)
+core: PASS WATER-04 core: 60f exact seam + history, 40f shutdown, 8 moving ribbons, distinct rate/gap, breakup, foam
+mesh: PASS WATER-04 REAL MESH webgl2 {"pixels":[9322,9452,8900,8742,0],"seamDelta":0,"motionDelta":12924,"created":2
+smoke: PASS WATER-04 OFFLINE EDITOR SMOKE {"backend":{"actual":"webgl2","requested":"webgl2","version":"WebGL 2.0 (Op
+editor: PASS WATER-04 REAL EDITOR {"status":"PASS","backend":{"actual":"webgl2","requested":"webgl2","version":"WebGL 
+spine: PASS WATER-04 real Spine 4.2 two-page atlas, animated bone, slot/attachment and missing-source isolation {"spi
+roi: PASS WATER-04 ROI webgl2 {"bounds":{"inside":false,"empty":false,"minX":-37.609474182128906,"minY":62.47839839
+lifecycle: PASS WATER-04 cancellation, no partial ZIP, settings/time/playback restored, reusable renderer
+drag_zoom: PASS WATER-04 independent orange/base and cyan/source drag at 50/100/200% zoom with stable inverse logical-512
+repeat_zip: PASS WATER-04 DOUBLE 60-FRAME PNG ZIP BYTE-REPRODUCIBILITY {"backend":{"actual":"webgl2","requested":"webgl2",
+packages exit=0
+export: PASS WATER-04 developer core ESM parity wfz_W2 webgl pinned Pixi+Spine+Vite; 7 exact source modules
+png_zip: PASS WATER-04 FULL 60 RGBA8 PNG decoded and time-indexed {
+alpha: PASS WATER-04 straight-alpha waterfall RGB { count: 7010, minRed: 16, minGreen: 90, minBlue: 128 }
+evidence: WATER-04 FX-CORE-07 {"backend":"webgl2","checks":49,"phases":3,"parameters":17,"sourceCommit":"a5c11becd58d25f
+developer (Vite WebGL/WebGPU): see waterfall-developer-vite.log
