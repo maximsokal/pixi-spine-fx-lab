@@ -24,6 +24,26 @@ const EmbersEditor=(()=>{
    'spatialSpacing','spatialJitter','streakLength','bloomRadius']
  };
  const selected=()=>cfg.emitters.find(e=>e.id===selectedId)||cfg.emitters[0]||null;
+ // INVARIANT (BUG-020, same class as BUG-018): control handlers must never keep an emitter, layer or
+ // anchor object across redraw(). redraw() replaces cfg with a normalized copy, so a captured object is
+ // detached and every write to it is silently lost. Handlers capture only the emitter id (a string) and
+ // resolve the live target at event time through commit().
+ const emitterById=id=>cfg.emitters.find(e=>e.id===id)||null;
+ const numberOf=el=>el.value.trim()===''?NaN:Number(el.value);
+ const rebuildPanels=()=>{buildEmitters();buildLayers()};
+ const reject=msg=>{status(msg,true);rebuildPanels()};
+ // Commits one control edit to the LIVE model. A control that is no longer part of the current panel (detached,
+ // or its emitter id was re-used) is ignored. The edit is validated with core.normalize BEFORE it is committed,
+ // so rejected input restores the last valid state and never blocks later editing.
+ function commit(el,id,apply,afterApply){
+  const live=emitterById(id);
+  if(!el.isConnected||!live||id!==selected()?.id){status('Control is no longer current; edit ignored',true);return false}
+  const backup=structuredClone(cfg);
+  try{apply(live);core.normalize(cfg)}
+  catch(err){cfg=backup;reject('Rejected: '+err.message);return false}
+  if(afterApply)afterApply();
+  redraw();return true;
+ }
  const nice=name=>name.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
  function buildControls(){
   for(const [group,keys] of Object.entries(groups)){
@@ -109,6 +129,7 @@ const EmbersEditor=(()=>{
   });
   root.append(toolbar);
   const e=selected();if(!e){root.append(document.createTextNode('No emitters; click Add.'));return}
+  const emitterId=e.id;
   function control(key,min,max,step,kind='number'){
    const label=document.createElement('label');label.className='control';
    label.textContent=nice(key);
@@ -116,10 +137,10 @@ const EmbersEditor=(()=>{
    if(kind==='checkbox')el.checked=e[key];
    else{el.value=e[key];el.min=min;el.max=max;el.step=step}
    el.onchange=()=>{
-    const v=kind==='checkbox'?el.checked:kind==='number'?Number(el.value):el.value;
+    const v=kind==='checkbox'?el.checked:kind==='number'?numberOf(el):el.value;
     if(typeof v==='number'&&(!Number.isFinite(v)||v<min||v>max)){
-     status('Invalid emitter '+key,true);return}
-    e[key]=v;redraw();
+     reject('Invalid emitter '+key);return}
+    commit(el,emitterId,live=>{live[key]=v});
    };label.append(el);root.append(label);
   }
   for(const key of ['enabled','visible'])control(key,0,1,1,'checkbox');
@@ -133,7 +154,7 @@ const EmbersEditor=(()=>{
   for(const v of ['stationary','path']){
    const o=document.createElement('option');o.value=v;o.textContent=v;mode.append(o)}
   mode.value=e.motion.mode;mode.onchange=()=>{
-   e.motion.mode=mode.value;buildEmitters();redraw();
+   commit(mode,emitterId,live=>{live.motion.mode=mode.value},buildEmitters);
   };motion.append(mode);root.append(motion);
   const speed=document.createElement('label');speed.className='control';
   speed.textContent='Path travel speed (px/s)';
@@ -141,20 +162,22 @@ const EmbersEditor=(()=>{
   el.min='0';el.max='900';el.step='1';el.value=e.motion.speed;
   el.disabled=e.motion.mode!=='path';
   el.onchange=()=>{
-   const n=Number(el.value);
-   if(!Number.isFinite(n)||n<0||n>900){status('Invalid motion speed',true);return}
-   e.motion.speed=n;redraw();
+   const n=numberOf(el);
+   if(!Number.isFinite(n)||n<0||n>900){reject('Invalid motion speed');return}
+   commit(el,emitterId,live=>{live.motion.speed=n});
   };speed.append(el);root.append(speed);
  }
  function buildLayers(){
   const root=$('layerControls');root.replaceChildren();
   const e=selected();if(!e)return;
+  const emitterId=e.id;
+  const mutateLayer=(el,name,apply)=>commit(el,emitterId,live=>apply(live.layers[name]));
   for(const name of core.LAYERS){
    const box=document.createElement('div');box.className='layer-row';
    const header=document.createElement('div');header.className='row';
    const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=e.layers[name].enabled;
    enabled.id='layer-'+name;enabled.addEventListener('change',()=>{
-    e.layers[name].enabled=enabled.checked;redraw();
+    mutateLayer(enabled,name,l=>{l.enabled=enabled.checked});
    });
    const label=document.createElement('label');label.htmlFor=enabled.id;
    label.textContent=nice(name);header.append(label,enabled);box.append(header);
@@ -164,9 +187,9 @@ const EmbersEditor=(()=>{
     const value=document.createElement('input');value.type='number';value.step=1;
     value.id='layer-'+name+'-'+coordinate;value.value=e.layers[name][coordinate];
     value.onchange=()=>{
-     const n=Number(value.value);
-     if(!Number.isFinite(n)||Math.abs(n)>10000){status('Layer coordinate out of range',true);return}
-     e.layers[name][coordinate]=n;redraw();
+     const n=numberOf(value);
+     if(!Number.isFinite(n)||Math.abs(n)>10000){reject('Layer coordinate out of range');return}
+     mutateLayer(value,name,l=>{l[coordinate]=n});
     };
     l.append(value);controls.append(l);
    }
@@ -179,10 +202,10 @@ const EmbersEditor=(()=>{
     value.max=key==='alpha'?1:key==='rotation'?360:3600;
     value.id='layer-'+name+'-'+key;value.value=e.layers[name][key];
     value.onchange=()=>{
-     const n=Number(value.value);
+     const n=numberOf(value);
      if(!Number.isFinite(n)||n<Number(value.min)||n>Number(value.max)){
-      status('Layer '+key+' out of range',true);return}
-     e.layers[name][key]=n;redraw();
+      reject('Layer '+key+' out of range');return}
+     mutateLayer(value,name,l=>{l[key]=n});
     };label.append(value);controls.append(label);
    }
    box.append(controls);
@@ -190,11 +213,11 @@ const EmbersEditor=(()=>{
    const blend=document.createElement('select');blend.id='layer-'+name+'-blend';
    for(const b of ['normal','add','screen','multiply']){
     const option=document.createElement('option');option.value=b;option.textContent=b;blend.append(option)}
-   blend.value=e.layers[name].blend;blend.onchange=()=>{e.layers[name].blend=blend.value;redraw()};
+   blend.value=e.layers[name].blend;blend.onchange=()=>mutateLayer(blend,name,l=>{l.blend=blend.value});
    const vis=document.createElement('label');vis.textContent='Visible ';
    const visible=document.createElement('input');visible.type='checkbox';visible.id='visible-'+name;
    visible.checked=e.layers[name].visible;
-   visible.onchange=()=>{e.layers[name].visible=visible.checked;redraw()};
+   visible.onchange=()=>mutateLayer(visible,name,l=>{l.visible=visible.checked});
    vis.append(visible);modes.append(blend,vis);box.append(modes);root.append(box);
   }
  }

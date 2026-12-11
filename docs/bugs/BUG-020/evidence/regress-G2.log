@@ -1,0 +1,23 @@
+test_embers_core exit=0
+test_embers_developer SKIP(needs args)
+test_embers_editor exit=0
+test_embers_evidence SKIP(needs args)
+test_embers_export SKIP(needs args)
+test_embers_lifecycle exit=0
+test_smoke_core exit=0
+test_smoke_developer SKIP(needs args)
+test_smoke_editor exit=0
+test_smoke_evidence SKIP(needs args)
+test_smoke_export SKIP(needs args)
+test_smoke_lifecycle exit=0
+test_smoke_zip exit=0
+test_steam_core exit=0
+test_steam_developer exit=1
+test_steam_editor exit=0
+test_steam_evidence exit=0
+test_steam_export exit=0
+test_steam_full_bake exit=0
+test_steam_layers exit=0
+test_steam_particles exit=0
+test_steam_png_zip SKIP(needs args)
+NOTE: steam developer needs Vite deps (Developer-ZIP stage); SKIP entries need CLI args.
