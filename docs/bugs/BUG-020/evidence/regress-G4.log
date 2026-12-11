@@ -1,0 +1,10 @@
+test_haze_background exit=0
+test_haze_core exit=0
+test_haze_developer SKIP(needs args)
+test_haze_editor exit=1
+test_haze_evidence SKIP(needs args)
+test_haze_export SKIP(needs args)
+test_haze_lifecycle exit=0
+test_haze_roi exit=0
+test_haze_spine exit=0
+NOTE: test_haze_editor exit=1 is pre-existing at B0 (see haze-editor-test-drift.log); haze developer/evidence/export need args.

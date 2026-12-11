@@ -1,0 +1,35 @@
+test_haze_editor.cjs line 170 (trajectory handle c1 drag must change emitters[0].path)
+A  (committed HTML)      : exit 0 (PASS)
+B0 (fresh unmodified build): exit 1 - assertion at line 170 (path unchanged after drag)
+B1 (fresh build after BUG-020 fix): exit 1, identical assertion
+=> accumulated A->B0 drift, NOT caused by BUG-020. Not fixed here (out of scope); documented as separate finding.
+
+--- B0 output
+AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:
+
+{
+  closed: false,
+  schemaVersion: 1,
+  segments: [
+    {
+      p0: [
+        0,
+        0
+      ],
+      p1: [
+        -4,
+        -58
+      ],
+      p2: [
+        6,
+        -142
+      ],
+      p3: [
+        0,
+        -200
+      ]
+    }
+  ]
+}
+
+    at run (E:\muse\Spine2D_curve_optimization\promo\PixiSpineFXLab\pixi-spine-fx-lab\scripts\test_haze_editor.cjs:170:10)

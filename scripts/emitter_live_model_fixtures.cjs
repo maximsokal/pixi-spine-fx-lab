@@ -18,7 +18,8 @@ const EDITORS={
   mod:'HeatHaze.mjs',ns:'FxHaze',create:'createHaze',extra:['amplitudeScale'],
   motion:false,anchors:null,defect:24,handles:[],scene:true,
   // Disabled by the product contract: the refraction layer is always 'normal'.
-  disabledByContract:['layer-refraction-blend'],modelOnly:{}},
+  disabledByContract:['layer-refraction-blend'],
+  modelOnly:{'layer-thermalGlow-timeOffset':'thermalGlow layer is disabled by default: its timeOffset has no visible effect (enabling is pixel-verified separately)'}},
  rain:{file:'Rainfall_Lab.html',global:'RainEditor',core:'FxRain',exports:'RainExports',
   mod:'Rainfall.mjs',ns:'FxRain',create:'createRain',extra:[],motion:false,anchors:null,defect:39,
   handles:[],modelOnly:{}},

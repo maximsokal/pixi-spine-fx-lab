@@ -215,7 +215,11 @@ async function runEditor(browser,key,fx){
       else if(ctl.kind==='select')newVal=ctl.value!==undefined&&ctl.value!==curVal?ctl.value:await pickOther(ctl,curVal);
       else newVal=ctl.value;
       if(ctl.kind==='select'&&ctl.id.endsWith('blend'))newVal=await pickOther(ctl,curVal);
-      if(newVal===curVal&&ctl.kind!=='check')newVal=ctl.kind==='number'?curVal+1:newVal+'x';
+      if(newVal===curVal&&ctl.kind==='number'){ // pick a different value that is still inside the control's declared range
+       const lo=Number(await page.locator(ctl.sel).getAttribute('min')),hi=Number(await page.locator(ctl.sel).getAttribute('max'));
+       const cand=[curVal+1,curVal-1,curVal+.25,curVal-.25].find(v=>v!==curVal&&(!Number.isFinite(hi)||v<=hi)&&(!Number.isFinite(lo)||v>=lo));
+       newVal=cand===undefined?curVal+1:cand}
+      else if(newVal===curVal&&ctl.kind!=='check')newVal=newVal+'x';
       expected=clone(before);setAt(expected,id,ctl.path,newVal);
       const disabled=await page.locator(ctl.sel).isDisabled();
       A.equal(disabled,false,'control is disabled');
