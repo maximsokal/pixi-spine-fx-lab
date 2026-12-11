@@ -1,0 +1,14 @@
+EmbersEditor changed/drawn(A) per frame 0:0/32/512 10:0/143/512 20:0/245/512 30:0/287/512 39:0/255/512 55:0/105/512 errs 0
+HazeEditor changed/drawn(A) per frame 0:2155/262144/512 10:2056/262144/512 20:2031/262144/512 30:2663/262144/512 39:2592/262144/512 55:1955/262144/512 errs 0
+RainEditor changed/drawn(A) per frame 0:0/3166/512 10:0/3264/512 20:0/3200/512 30:0/3224/512 39:0/3179/512 55:0/3183/512 errs 0
+BubblesEditor changed/drawn(A) per frame 0:2166/5163/512 10:1819/4973/512 20:2031/5127/512 30:2129/5212/512 39:2091/5147/512 55:1973/5150/512 errs 0
+SmokeEditor changed/drawn(A) per frame 0:0/22867/512 10:0/22259/512 20:0/20130/512 30:0/22125/512 39:0/23792/512 55:0/23912/512 errs 0
+SteamEditor changed/drawn(A) per frame 0:0/9609/512 10:0/9652/512 20:0/9193/512 30:0/9218/512 39:0/9163/512 55:0/9641/512 errs 0
+SplashEditor changed/drawn(A) per frame 0:47/929/512 10:158/1617/512 20:151/1436/512 30:85/1088/512 39:0/0/512 55:0/0/512 errs 0
+WindEditor changed/drawn(A) per frame 0:0/0/512 10:108/200/512 20:251/422/512 30:243/612/512 39:0/0/512 55:0/0/512 errs 0
+# Format: frame:changedPixels/drawnPixels(A)/width, default scene, WebGL2 swiftshader, A = committed HTML, B0 = fresh build of unmodified HEAD sources.
+# Haze: drawn = whole opaque scene (262144), so changed/drawn is not a coverage ratio.
+# Explanation (tools/hyb3.py): B0 with ONLY fxSpacingCore reverted to A's version is pixel-identical to A in
+# Heat Haze, Rising Bubbles, Water Splash and Wind Gust (all frames above) -> the whole delta is the intentional
+# spacing fix fd50e8c (same cause as Waterfall). Embers, Rainfall, Smoke, Steam: 0 changed pixels at the sampled
+# frames of the default scene (their spacing/timeline/curve-editor/zip drift is not visible there).

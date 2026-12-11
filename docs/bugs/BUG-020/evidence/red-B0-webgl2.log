@@ -1,0 +1,41 @@
+# Slice 0 RED: scripts/test_emitter_live_model.cjs all webgl2 on FRESH builds (B0) of unmodified HEAD sources, 2026-12-11T18:35:06+02:00
+# FX_EDITOR_DIR=fresh build dir; sha256 of the nine B0 files below
+ab512f75c764e505874b5bcbfd1945c18bcfd8aa964162ac343ce325712909cc *Embers_Sparks_Lab.html
+964da56d9269202b5c51db8a02a528c8edee6b81687bae91aa744c4f38d042a4 *Heat_Haze_Lab.html
+4cff99ebe6912f59c59afe7377dd655762f209ec603f7bfe0f6aa576f9847803 *Rainfall_Lab.html
+f9a3747fda847af75217041f7e2b197a142f74cee8aa5854a644c4e1cd1bebbd *Rising_Bubbles_Lab.html
+9ef248c338366ee9df6a33ef19d5198b2d10ebd1e7179eea4c1cbda0ed9813d8 *Smoke_Plume_Lab.html
+78ba62b5785f2a7a60c2f699f26429847d0783b88c3ea6cd80536029a8cfa0fa *Steam_Jet_Lab.html
+cdcea38e6e8718d956a2e9c0ffe5d18cd12c334712c32a0673331227cd41e55d *Water_Splash_Lab.html
+6f90d9720394c78a1338efae0f0d51f9485a8da9a416f992366fb6700eb23f81 *Waterfall_Lab.html
+e7333cf989e90967fea5207fd062332d1a7da58fed69138c6933d0bca79d13e5 *Wind_Gust_Lab.html
+FAIL embers    checks=150 failed=134 backend=webgl2 16s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL haze      checks=109 failed=95 backend=webgl2 31s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL rain      checks=163 failed=150 backend=webgl2 14s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL bubbles   checks=197 failed=183 backend=webgl2 18s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL smoke     checks=150 failed=135 backend=webgl2 25s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL steam     checks=194 failed=136 backend=webgl2 15s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL splash    checks=163 failed=150 backend=webgl2 14s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL waterfall checks=197 failed=183 backend=webgl2 16s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+FAIL wind      checks=148 failed=134 backend=webgl2 12s
+   - model [emitter1] emitter-enabled :: Expected values to be strictly deep-equal: | + actual - expected
+RESULT FAIL editors=9 failedEditors=embers,haze,rain,bubbles,smoke,steam,splash,waterfall,wind
+exit=1
+embers    checks=150 failedByClass={"model":70,"bulk":1,"invalid":51,"enabled":11,"handles":1} model(UI->model) failures=70 = 2 x 35 parameters
+haze      checks=109 failedByClass={"model":48,"bulk":1,"invalid":36,"enabled":9,"handles":1} model(UI->model) failures=48 = 2 x 24 parameters
+rain      checks=163 failedByClass={"model":78,"bulk":1,"invalid":56,"enabled":13,"handles":1,"export":1} model(UI->model) failures=78 = 2 x 39 parameters
+bubbles   checks=197 failedByClass={"model":104,"bulk":1,"invalid":64,"enabled":11,"handles":2,"export":1} model(UI->model) failures=104 = 2 x 52 parameters
+smoke     checks=150 failedByClass={"model":70,"bulk":1,"invalid":51,"enabled":11,"handles":1,"export":1} model(UI->model) failures=70 = 2 x 35 parameters
+steam     checks=194 failedByClass={"model":70,"bulk":1,"invalid":51,"enabled":11,"handles":2,"export":1} model(UI->model) failures=70 = 2 x 35 parameters
+splash    checks=163 failedByClass={"model":78,"bulk":1,"invalid":56,"enabled":13,"handles":1,"export":1} model(UI->model) failures=78 = 2 x 39 parameters
+waterfall checks=197 failedByClass={"model":104,"bulk":1,"invalid":64,"enabled":11,"handles":2,"export":1} model(UI->model) failures=104 = 2 x 52 parameters
+wind      checks=148 failedByClass={"model":74,"bulk":1,"invalid":47,"enabled":9,"handles":2,"export":1} model(UI->model) failures=74 = 2 x 37 parameters
+haze (after harness fix: refraction-blend excluded) failedByClass={"model":46,"bulk":1,"invalid":36,"enabled":9,"handles":1} => model failures 46 = 2 x 23 interactive parameters + 1 disabled-by-contract asserted
