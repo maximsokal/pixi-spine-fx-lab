@@ -12,6 +12,8 @@
 //                appears, the run fails until the expectation is reviewed.
 // Any exception, timeout or missing editor global is an ERROR and fails the run.
 // STRICT=1 additionally fails the run while any KNOWN_FAIL editor remains.
+// Status: BUG-018 and BUG-020 are fixed, so every editor row is FIXED or NO_CONTROL; the KNOWN_FAIL
+// mechanism is kept (self-tested) for future documented defects.
 //
 // A KNOWN_FAIL is accepted ONLY for the exact documented signature: for BOTH
 // #emitter-enabled and #emitter-visible the control exists, the click really flipped the
@@ -24,15 +26,15 @@ const root=path.resolve(__dirname,'..');
 const CARD={'BUG-020':'docs/bugs/BUG-020.md'};
 const EDITORS=[
  ['Water_Ripples_Lab.html','RipplesEditor','FIXED','BUG-018'],
- ['Embers_Sparks_Lab.html','EmbersEditor','KNOWN_FAIL','BUG-020'],
- ['Heat_Haze_Lab.html','HazeEditor','KNOWN_FAIL','BUG-020'],
- ['Rainfall_Lab.html','RainEditor','KNOWN_FAIL','BUG-020'],
- ['Rising_Bubbles_Lab.html','BubblesEditor','KNOWN_FAIL','BUG-020'],
- ['Smoke_Plume_Lab.html','SmokeEditor','KNOWN_FAIL','BUG-020'],
- ['Steam_Jet_Lab.html','SteamEditor','KNOWN_FAIL','BUG-020'],
- ['Water_Splash_Lab.html','SplashEditor','KNOWN_FAIL','BUG-020'],
- ['Waterfall_Lab.html','WaterfallEditor','KNOWN_FAIL','BUG-020'],
- ['Wind_Gust_Lab.html','WindEditor','KNOWN_FAIL','BUG-020'],
+ ['Embers_Sparks_Lab.html','EmbersEditor','FIXED','BUG-020'],
+ ['Heat_Haze_Lab.html','HazeEditor','FIXED','BUG-020'],
+ ['Rainfall_Lab.html','RainEditor','FIXED','BUG-020'],
+ ['Rising_Bubbles_Lab.html','BubblesEditor','FIXED','BUG-020'],
+ ['Smoke_Plume_Lab.html','SmokeEditor','FIXED','BUG-020'],
+ ['Steam_Jet_Lab.html','SteamEditor','FIXED','BUG-020'],
+ ['Water_Splash_Lab.html','SplashEditor','FIXED','BUG-020'],
+ ['Waterfall_Lab.html','WaterfallEditor','FIXED','BUG-020'],
+ ['Wind_Gust_Lab.html','WindEditor','FIXED','BUG-020'],
  ['Fire_Explosion_Lab.html','ExplosionEditor','NO_CONTROL','BUG-020 (not reproduced)'],
  ['Fireball_Projectile_Lab.html','ProjectileEditor','NO_CONTROL','BUG-020 (not reproduced)'],
  ['Torch_Flame_Lab.html','TorchEditor','NO_CONTROL','BUG-020 (not reproduced)']
@@ -131,7 +133,7 @@ async function run(){
   console.log('CONTRACT RESULT: FAIL ('+(hard?'unexpected results':'known failures remain under STRICT=1')+')');
   process.exitCode=1;return;
  }
- console.log('CONTRACT RESULT: OK-WITH-KNOWN-FAILURES  fixed='+tally.PASS+
+ console.log('CONTRACT RESULT: '+(tally.XFAIL?'OK-WITH-KNOWN-FAILURES':'OK')+'  fixed='+tally.PASS+
   '  known-failing(NOT passing)='+tally.XFAIL+'  not-applicable='+tally.NOT_APPLICABLE+
   '  see '+Object.values(CARD).join(', '));
 }
