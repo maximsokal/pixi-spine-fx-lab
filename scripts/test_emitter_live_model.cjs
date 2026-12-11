@@ -128,7 +128,7 @@ async function runEditor(browser,key,fx){
   // The status line is also used for non-fatal canvas-bounds diagnostics ("... beyond 512 ... Fit"); those are
   // not input rejections. Anything else in the error class counts.
   const statusErr=()=>page.evaluate(()=>{const s=document.getElementById('status');
-   return s.classList.contains('error')&&!/beyond|extends|outside|crop|Fit to canvas|Use Fit/i.test(s.textContent)});
+   return s.classList.contains('error')&&!/beyond|extends|outside|crop|exceed \d+px|Fit to canvas|Use Fit/i.test(s.textContent)});
   const statusText=()=>page.evaluate(()=>document.getElementById('status').textContent);
   const renderCtl=async s=>{await setS(s);await seekF(FRAME);return shot()};
   const resetAll=async()=>{await page.locator('#defaults').click();await openDetails();await seekF(FRAME)};
@@ -232,7 +232,13 @@ async function runEditor(browser,key,fx){
       await seekF(FRAME);const ui=await shot();
       const api=await renderCtl(expected);
       A.equal(diffPx(ui,api),0,'UI render differs from API-applied control');
-      const sig=diffPx(prevShot,api)>0;
+      let sig=diffPx(prevShot,api)>0;
+      if(!sig){ // the parameter may only be visible at another moment: probe a few frames (API-applied, before vs after)
+       for(const f of [30,40,55]){
+        await setS(before);await seekF(f);const a0=await shot();
+        await setS(expected);await seekF(f);const a1=await shot();
+        if(diffPx(a0,a1)>0){sig=true;break}}
+       await setS(afterUi);await pickEmitter(id);await seekF(FRAME)}
       if(sig){pixelStats.significant++;sigIds.add(ctl.id)}
       else{ // significance is required from at least one emitter per control id
        const reason=fx.modelOnly[ctl.id]||modelOnlyReason(ctl);
@@ -240,6 +246,15 @@ async function runEditor(browser,key,fx){
       }
       await setS(afterUi);await pickEmitter(id);await seekF(FRAME);prevShot=ui;
      });
+     if(ctl.anchor&&/anchor-type$/.test(ctl.id)){ // an unresolved anchor type hides the layer: restore it so later anchor controls stay observable
+      await T('restore ['+id+'] '+ctl.id,async()=>{
+       await act(ctl,getAt(before,id,ctl.path));applied[id+'|'+ctl.id]=getAt(before,id,ctl.path);
+       const after=await get();
+       const exp2=clone(afterUi);setAt(exp2,id,ctl.path,getAt(before,id,ctl.path));
+       A.deepEqual(after,exp2);
+       await seekF(FRAME);prevShot=await shot();
+      });
+     }
      if(ctl.toggle){ // toggle back and verify restoration
       await T('restore ['+id+'] '+ctl.id,async()=>{
        const want2=ctl.leaveOn?true:getAt(before,id,ctl.path);

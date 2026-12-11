@@ -1,0 +1,40 @@
+test_bubbles_alpha exit=1 (needs editor-test output; rerun after test_bubbles_editor: PASS)
+test_bubbles_core exit=0
+test_bubbles_developer SKIP(needs args)
+test_bubbles_drag_zoom exit=0
+test_bubbles_editor exit=0
+test_bubbles_evidence SKIP(needs args)
+test_bubbles_export SKIP(needs args)
+test_bubbles_lifecycle exit=0
+test_bubbles_packages exit=0
+test_bubbles_particles exit=0
+test_bubbles_png_zip SKIP(needs args)
+test_bubbles_repeat_zip exit=0
+test_bubbles_roi exit=0
+test_bubbles_smoke exit=0
+test_bubbles_spine exit=0
+test_waterfall_alpha exit=0
+test_waterfall_core exit=0
+test_waterfall_developer SKIP(needs args)
+test_waterfall_drag_zoom exit=0
+test_waterfall_editor exit=0
+test_waterfall_evidence SKIP(needs args)
+test_waterfall_export SKIP(needs args)
+test_waterfall_lifecycle exit=0
+test_waterfall_mesh exit=0
+test_waterfall_packages exit=0
+test_waterfall_png_zip SKIP(needs args)
+test_waterfall_repeat_zip exit=0
+test_waterfall_roi exit=0
+test_waterfall_smoke exit=0
+test_waterfall_spine exit=0
+test_wind_core exit=0
+test_wind_developer exit=1
+test_wind_editor exit=0
+test_wind_evidence exit=0
+test_wind_export exit=0
+test_wind_full_bake exit=0
+test_wind_gpu exit=0
+test_wind_layers exit=0
+test_wind_png_zip exit=0
+NOTE: wind developer needs Vite deps (Developer-ZIP stage).
