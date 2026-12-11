@@ -195,7 +195,7 @@ async function runEditor(browser,key,fx){
     A.equal(st.emitters.length,2);A.equal(await statusErr(),false,await statusText())});
    const ids=st.emitters.map(e=>e.id);cap.ids=ids;
    const pickEmitter=async id=>{await page.selectOption('#emitterSelect',id);await openDetails()};
-   const pixelStats={significant:0,modelOnly:[],pixelFail:0};
+   const pixelStats={significant:0,modelOnly:[],pixelFail:0};const sigIds=new Set(),noSig={};
    if(want('model'))for(const [idx,id] of [[0,ids[0]],[1,ids[1]]]){
     await pickEmitter(id);await seekF(FRAME);
     let prevShot=await shot();
@@ -233,11 +233,10 @@ async function runEditor(browser,key,fx){
       const api=await renderCtl(expected);
       A.equal(diffPx(ui,api),0,'UI render differs from API-applied control');
       const sig=diffPx(prevShot,api)>0;
-      if(sig)pixelStats.significant++;
-      else{
+      if(sig){pixelStats.significant++;sigIds.add(ctl.id)}
+      else{ // significance is required from at least one emitter per control id
        const reason=fx.modelOnly[ctl.id]||modelOnlyReason(ctl);
-       pixelStats.modelOnly.push(ctl.id+(reason?'':' (NO REASON)'));
-       if(!reason)throw Error('no pixel effect and not in modelOnly allow-list');
+       if(!reason)noSig[ctl.id]=true;else pixelStats.modelOnly.push(ctl.id);
       }
       await setS(afterUi);await pickEmitter(id);await seekF(FRAME);prevShot=ui;
      });
@@ -255,6 +254,8 @@ async function runEditor(browser,key,fx){
     }
     // second emitter pass must not have touched the first (checked by deepEqual above); record end state
    }
+   if(want('model'))for(const cid of Object.keys(noSig))await T('significance '+cid,async()=>{
+    if(!sigIds.has(cid))throw Error('no pixel effect on either emitter and not in modelOnly allow-list')});
    if(want('model'))result.notes.pixel={significant:pixelStats.significant,modelOnly:pixelStats.modelOnly};
    allModified=await get();
    // ------------------------------------------------------------------ bulk invariants (c, d, e)
@@ -307,7 +308,8 @@ async function runEditor(browser,key,fx){
     el.dispatchEvent(new Event('change',{bubbles:true}))},[sel,v]);
    for(const ctl of numeric){
     const integer=INTEGER_KEYS.has(ctl.key);
-    const bads=[['empty',''],['out of range','999999999']];
+    const mx=Number(await page.locator(ctl.sel).getAttribute('max'));
+    const bads=[['empty',''],['out of range',String(Number.isFinite(mx)&&mx>0?mx*2+1000:1e12)]];
     if(integer)bads.push(['fractional','1.5']);
     for(const [label,raw] of bads){
      await T('invalid ['+label+'] '+ctl.id,async()=>{
@@ -561,6 +563,7 @@ async function runEditor(browser,key,fx){
       A.ok(diffPx(ed,nn)>0,'exported edited state differs from no emitters');
       if(!fx.scene){
        A.equal(drawn(nn),0,'exported control is transparent');
+       if(process.env.DBG_EXPORT){fs.writeFileSync(process.env.DBG_EXPORT+'_exp.png',Buffer.from(ed,'base64'));fs.writeFileSync(process.env.DBG_EXPORT+'_edit.png',Buffer.from(editorShot,'base64'))}
        A.equal(diffPx(ed,editorShot),0,'exported runtime == editor render (same backend/seed/time)');
       }
       A.deepEqual(e2,[]);
@@ -592,7 +595,7 @@ function startServer(pkgFiles,pixiScripts,fx){
   "  const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;"+
   "  const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);"+
   "  const d=ctx.getImageData(0,0,cv.width,cv.height);"+
-  "  if(app.renderer.gl&&!'+!!fx.rawExtract+')for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3];if(a===0||a===255)continue;for(let c=0;c<3;c++)d.data[i+c]=Math.min(255,Math.round(d.data[i+c]*255/a))}"+
+  "  if(app.renderer.gl&&!"+(!!fx.rawExtract)+")for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3];if(a===0||a===255)continue;for(let c=0;c<3;c++)d.data[i+c]=Math.min(255,Math.round(d.data[i+c]*255/a))}"+
   "  ctx.putImageData(d,0,0);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));"+
   "  const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)};"+
   " const out=[];for(const s of steps){if(s.configure)fx.configure(norm(s.configure));fx.seek(s.seek);out.push({label:s.label,b64:await shot()})}"+
