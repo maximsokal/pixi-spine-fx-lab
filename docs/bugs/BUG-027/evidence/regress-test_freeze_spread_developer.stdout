@@ -1,0 +1,10 @@
+✔ developer ZIP ships every real module, the mirrored preset, pinned dependencies and the demo (4.4995ms)
+✔ demo source needs no embedded asset; invalid inputs fail closed (2.2434ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.2233

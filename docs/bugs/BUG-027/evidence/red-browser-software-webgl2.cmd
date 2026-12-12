@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_pointer_browser.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red27/freeze.html --backend webgl2 --json docs/bugs/BUG-027/evidence/red-browser-software-webgl2.json

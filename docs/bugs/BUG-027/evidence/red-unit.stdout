@@ -1,0 +1,15 @@
+✔ timeline and origin helpers clamp to the forty authored frames (2.1041ms)
+✔ pointerToRaster maps a visible surface onto an explicit raster size and validates both (0.4372ms)
+✔ export UI maps signed center offsets onto the source raster and validates fields (0.3007ms)
+✔ single export controller reports, downloads and cancels exactly once (1.5859ms)
+✔ editor is offline, references the shared plan and every DOM id exists in ui.html (0.2977ms)
+✔ demo silhouette is deterministic, hollow and bounded; preview draws exact plan frames (2.1324ms)
+✔ every Freeze Spread module is a strict UMD file with a distinct global (1.5036ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.9927

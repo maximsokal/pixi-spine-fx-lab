@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_pointer_browser.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green27/freeze.html --backend webgpu --json docs/bugs/BUG-027/evidence/green-browser-hardware-webgpu.json

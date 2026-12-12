@@ -1,0 +1,23 @@
+PASS   hardware adapter {"webgpu": {"vendor": "nvidia", "architecture": "blackwell", "isFallbackAdapter": false}, "webgl": {"renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+PASS   webgpu square 512x512 drag x2 @960x640 960x640 (296, 286) -> (226, 341)
+PASS   webgpu square 512x512 drag x2 @1280x800 1280x800 (296, 286) -> (226, 341)
+PASS   webgpu square 512x512 drag x2 @1920x1080 1920x1080 (296, 286) -> (226, 341)
+PASS   webgpu zoom 50% drag x2 zoom 50 surface 256 px: (316, 296) -> (291, 311)
+PASS   webgpu zoom 100% drag x2 zoom 100 surface 512 px: (286, 276) -> (261, 291)
+PASS   webgpu zoom 150% drag x2 zoom 150 surface 768 px: (276, 269) -> (251, 284)
+PASS   webgpu zoom 200% drag x2 zoom 200 surface 1024 px: (271, 266) -> (246, 281)
+PASS   webgpu rectangular 320x160 drag 320x160: (191, 97) (171, 86) (179, 106)
+PASS   webgpu rectangular 160x320 drag 160x320: (111, 177) (91, 166) (99, 186)
+PASS   webgpu drag to the raster edges clamps [["bottom-right", [511, 511]], ["top-left", [0, 0]], ["far", [511, 511]]]
+PASS   webgpu drag moves only the selected layer mist -> (289, 235)
+PASS   webgpu press without move and cancelled drag events ['pointerdown:touch', 'pointercancel:touch', 'lostpointercapture:touch']
+PASS   webgpu arrow keys step and clamp ok
+PASS   webgpu drag after window resizes [[[1280, 800], 512, [273, 267]], [[960, 640], 512, [290, 278]], [[700, 700], 274, [322, 299]], [[1920, 1080], 512, [339, 310]], [[560, 700], 134, [404, 352]]]
+PASS   webgpu drag across backend switches webgpu -> webgl1 -> webgpu: (276, 270) (258, 292) (267, 283)
+FAIL   webgpu zoom 50% survives edits and drags after a parameter edit: surface 512.0x512.0 px, expected 256.0x256.0 at zoom 50
+FAIL   webgpu zoom 150% survives edits and drags after a parameter edit: surface 512.0x512.0 px, expected 768.0x768.0 at zoom 150
+FAIL   webgpu zoom 200% survives edits and drags after a parameter edit: surface 512.0x512.0 px, expected 1024.0x1024.0 at zoom 200
+FAIL   webgpu rectangular 320x160 keeps zoom 200% rectangular after Apply of a preset: surface 320.0x160.0 px, expected 640.0x320.0 at zoom 200
+PASS   webgpu initial fit and loading a source are unchanged fit and source loading unchanged
+PASS   webgpu frame changes at the dragged layer and matches the preset reference changed 4129 px, box (232, 232, 320, 310), reference mismatch 0, sha256 d86d0856146c978d
+{"summary": {"PASS": 18, "FAIL": 4, "ERROR": 0, "NOT_RUN": 0}, "exitCode": 1, "htmlSha256": "aedfad7e567a635ffaf6a5a764cf1134965b0b5d9c9920b07e322acad3d17f22", "backend": "webgpu", "gpuMode": "hardware"}

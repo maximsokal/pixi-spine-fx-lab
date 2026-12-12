@@ -414,6 +414,105 @@ def scenarios(browser, html, backend, rep):
                 s.close()
         rep.run('%s drag across backend switches' % backend, switch)
 
+    # 11. BUG-027: an applied edit keeps the chosen Zoom (the real surface size is measured, not the slider).
+    def surface_wh(sess):
+        r = sess.state()['surface']
+        return r['width'], r['height']
+
+    def expect_size(sess, z, label):
+        w, h = sess.raster()
+        sw, sh = surface_wh(sess)
+        need(abs(sw - w * z / 100) <= 0.5 and abs(sh - h * z / 100) <= 0.5, '%s: surface %.1fx%.1f px, expected %.1fx%.1f at zoom %s' % (label, sw, sh, w * z / 100, h * z / 100, z))
+        need(sess.state()['zoom'] == str(z), '%s: slider is %s' % (label, sess.state()['zoom']))
+
+    for z in (50, 150, 200):
+        def keeps(z=z):
+            s = open_session((1280, 800))
+            try:
+                s.zoom(z)
+                expect_size(s, z, 'after setting the slider')
+                field = s.page.locator('#globalControls input[data-key="growthRadius"]')
+                field.fill('61')
+                field.press('Tab')
+                s.settle()
+                need(json.loads(s.page.input_value('#preset'))['growthRadius'] == 61, 'parameter edit was not applied')
+                expect_size(s, z, 'after a parameter edit')
+                s.page.locator('#layerEnabled').uncheck()
+                s.settle()
+                s.page.locator('#layerEnabled').check()
+                s.settle()
+                expect_size(s, z, 'after toggling a layer')
+                check_drag(s, D(12, 9), 'drag')
+                expect_size(s, z, 'after a drag')
+                check_drag(s, D(-8, 6), 'second drag')
+                expect_size(s, z, 'after a second drag')
+                s.page.locator('#handle').focus()
+                s.page.keyboard.press('ArrowRight')
+                s.settle()
+                expect_size(s, z, 'after an arrow key')
+                s.page.click('#apply')
+                s.settle()
+                expect_size(s, z, 'after Apply JSON')
+                s.page.click('#defaults')
+                s.settle()
+                expect_size(s, z, 'after Reset settings')
+                s.zoom(100 if z != 100 else 150)
+                s.page.locator('#layerEnabled').uncheck()
+                s.settle()
+                expect_size(s, 100, 'zoom changed after an edit, then edited again')
+                no_errors(s)
+                return 'zoom %d kept through 8 operations' % z
+            finally:
+                s.close()
+        rep.run('%s zoom %d%% survives edits and drags' % (backend, z), keeps)
+
+    def rect_zoom():
+        s = open_session((1280, 800), ('rect', 320, 160))
+        try:
+            s.zoom(200)
+            expect_size(s, 200, 'rectangular before the edit')
+            s.set_layers(frost=(100, 60))
+            expect_size(s, 200, 'rectangular after Apply of a preset')
+            return 'surface %s' % (surface_wh(s),)
+        finally:
+            s.close()
+    rep.run('%s rectangular 320x160 keeps zoom 200%%' % backend, rect_zoom)
+
+    # Initial fit and loading a new source keep their current behaviour (controls, expected to pass before and after).
+    def fit_unchanged():
+        s = open_session((1280, 800), ('big', 1024, 512))
+        try:
+            sw, sh = surface_wh(s)
+            need(abs(sw - 512) <= 0.5 and abs(sh - 256) <= 0.5, 'initial fit of a 1024x512 source is %.1fx%.1f, expected 512x256' % (sw, sh))
+            field = s.page.locator('#globalControls input[data-key="growthRadius"]')
+            field.fill('59')
+            field.press('Tab')
+            s.settle()
+            sw, sh = surface_wh(s)
+            need(abs(sw - 512) <= 0.5, 'an edit changed the fit width to %.1f' % sw)
+            s.load_source(('small', 640, 320))
+            s.zoom(150)
+            expect_size(s, 150, 'zoom 150 on a 640x320 source')
+            s.load_source(('other', 480, 480))
+            sw, sh = surface_wh(s)
+            need(abs(sw - 480) <= 0.5 and abs(sh - 480) <= 0.5, 'loading a new source gave %.1fx%.1f, the existing behaviour is the fit 480x480' % (sw, sh))
+            field = s.page.locator('#globalControls input[data-key="growthRadius"]')
+            field.fill('58')
+            field.press('Tab')
+            s.settle()
+            sw, sh = surface_wh(s)
+            need(abs(sw - 480) <= 0.5, 'an edit after loading a source jumped back to the old zoom: %.1f' % sw)
+            s.page.click('#demo')
+            s.page.wait_for_function("document.getElementById('assetLabel').textContent.startsWith('Demo')")
+            s.settle()
+            sw, sh = surface_wh(s)
+            need(abs(sw - 512) <= 0.5, 'demo silhouette fit is %.1f, expected 512' % sw)
+            no_errors(s)
+            return 'fit and source loading unchanged'
+        finally:
+            s.close()
+    rep.run('%s initial fit and loading a source are unchanged' % backend, fit_unchanged)
+
     # 10. The rendered frame changes where the dragged layer is visible, and equals the JSON-preset reference.
     def pixels():
         src = ('opaque', 512, 512)

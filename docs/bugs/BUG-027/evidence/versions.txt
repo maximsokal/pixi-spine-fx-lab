@@ -1,0 +1,6 @@
+base: 672c98d2835ad5174fd9381f96ab6a47604ae526 (RED HTML built before the fix from this commit's sources)
+v24.22.3
+Python 3.13.7
+playwright 1.65.3 Pillow 12.2.0
+MINGW64_NT-10.0-22631 DESKTOP-KMAFCG8 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+Chromium 159.0.8154.6

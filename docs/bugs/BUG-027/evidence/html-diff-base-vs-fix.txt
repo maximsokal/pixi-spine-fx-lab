@@ -1,0 +1,19 @@
+3744c3744
+<  let cfg=S.defaults(),plan=null,preview=null,gpu=null,sourceBytes=null,sourceName='demo',time=0,playing=false,direction=1,previous=null,busy=false,controller=null,drag=null;
+---
+>  let cfg=S.defaults(),plan=null,preview=null,gpu=null,sourceBytes=null,sourceName='demo',time=0,playing=false,direction=1,previous=null,busy=false,controller=null,drag=null,zoomed=false;
+3754c3754,3757
+<  function resize(){const surface=$('surface');surface.style.width=Math.min(plan.width,512)+'px';surface.style.aspectRatio=plan.width+' / '+plan.height;}
+---
+>  function applyZoom(){const surface=$('surface');surface.style.width=(plan?plan.width:512)*Number($('zoom').value)/100+'px';surface.style.maxWidth='none';}
+>  // Fit the surface for a newly compiled plan. An applied edit (keepZoom) keeps a Zoom the artist chose; a new source or the
+>  // first start fits the surface as before and forgets the chosen zoom.
+>  function resize(keepZoom=false){const surface=$('surface');surface.style.aspectRatio=plan.width+' / '+plan.height;if(keepZoom&&zoomed){applyZoom();return;}zoomed=false;surface.style.width=Math.min(plan.width,512)+'px';}
+3797c3800
+<    cfg=compiled.settings;plan=compiled;preview=R.createPreview({canvas:$('canvas'),plan});resize();await initGpu($('backend').value);show(index());
+---
+>    cfg=compiled.settings;plan=compiled;preview=R.createPreview({canvas:$('canvas'),plan});resize(true);await initGpu($('backend').value);show(index());
+3854c3857
+<  $('zoom').oninput=()=>{$('surface').style.width=(plan?plan.width:512)*Number($('zoom').value)/100+'px';$('surface').style.maxWidth='none';};
+---
+>  $('zoom').oninput=()=>{zoomed=true;applyZoom();};

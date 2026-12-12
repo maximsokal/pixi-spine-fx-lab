@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id),S=FxFreezeSpread,U=FxFreezeSpreadAuthoring,R=FxFreezeSpreadRuntime,X=FxFreezeSpreadExport,E=FxFreezeSpreadExportUi,D=FxFreezeSpreadDeveloper,Codec=FxShieldExport,P=globalThis.PIXI;
  const clone=v=>JSON.parse(JSON.stringify(v)),LAYERS=['frost','branches','mist'];
  const IDS=['backend','background','zoom','play','reverse','reset','demo','files','load','layer','layerEnabled','curveKey','apply','defaults','cropX','cropY','cropWidth','cropHeight','exportFrames'];
- let cfg=S.defaults(),plan=null,preview=null,gpu=null,sourceBytes=null,sourceName='demo',time=0,playing=false,direction=1,previous=null,busy=false,controller=null,drag=null;
+ let cfg=S.defaults(),plan=null,preview=null,gpu=null,sourceBytes=null,sourceName='demo',time=0,playing=false,direction=1,previous=null,busy=false,controller=null,drag=null,zoomed=false;
  const status=(m,error=false)=>{$('status').textContent=m;$('status').dataset.error=String(error);};
  const layer=()=>$('layer').value,index=()=>Math.min(39,Math.max(0,Math.round(time*60)));
  function play(v){playing=v;previous=null;$('play').textContent=v?'Pause':'Play';}
@@ -15,7 +15,10 @@
   $('cancelExport').disabled=!v;$('exportPng').disabled=$('exportWebgl').disabled=$('exportWebgpu').disabled=v||!plan;
  }
  function download(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');try{a.href=url;a.download=name;a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}
- function resize(){const surface=$('surface');surface.style.width=Math.min(plan.width,512)+'px';surface.style.aspectRatio=plan.width+' / '+plan.height;}
+ function applyZoom(){const surface=$('surface');surface.style.width=(plan?plan.width:512)*Number($('zoom').value)/100+'px';surface.style.maxWidth='none';}
+ // Fit the surface for a newly compiled plan. An applied edit (keepZoom) keeps a Zoom the artist chose; a new source or the
+ // first start fits the surface as before and forgets the chosen zoom.
+ function resize(keepZoom=false){const surface=$('surface');surface.style.aspectRatio=plan.width+' / '+plan.height;if(keepZoom&&zoomed){applyZoom();return;}zoomed=false;surface.style.width=Math.min(plan.width,512)+'px';}
  function handle(){
   const h=$('handle'),l=cfg.layers[layer()];h.hidden=!plan;if(!plan)return;
   h.style.left=Math.max(0,Math.min(plan.width-1,l.x))/plan.width*100+'%';h.style.top=Math.max(0,Math.min(plan.height-1,l.y))/plan.height*100+'%';
@@ -58,7 +61,7 @@
   return operation(async()=>{
    if(!sourceBytes)sourceBytes=await demoPng();
    const compiled=await S.compile(sourceBytes,S.normalize(next));
-   cfg=compiled.settings;plan=compiled;preview=R.createPreview({canvas:$('canvas'),plan});resize();await initGpu($('backend').value);show(index());
+   cfg=compiled.settings;plan=compiled;preview=R.createPreview({canvas:$('canvas'),plan});resize(true);await initGpu($('backend').value);show(index());
   },message);
  }
  const edit=fn=>{const next=clone(cfg);fn(next);return applySettings(next);};
@@ -115,7 +118,7 @@
  $('layer').onchange=()=>{controls();handle();};
  $('curveKey').onchange=curves;
  $('background').onchange=()=>{$('surface').className=$('background').value;};
- $('zoom').oninput=()=>{$('surface').style.width=(plan?plan.width:512)*Number($('zoom').value)/100+'px';$('surface').style.maxWidth='none';};
+ $('zoom').oninput=()=>{zoomed=true;applyZoom();};
  $('demo').onclick=()=>{sourceBytes=null;sourceName='demo';$('assetLabel').textContent='Demo silhouette · 512×512';rebuild('Demo silhouette loaded');};
  $('files').onchange=()=>{};
  $('load').onclick=()=>{

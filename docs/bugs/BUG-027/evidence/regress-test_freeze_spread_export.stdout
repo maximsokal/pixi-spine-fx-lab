@@ -1,0 +1,11 @@
+✔ forty deterministic PNG frames equal plan samples and the manifest mirrors the preset (80.0013ms)
+✔ crop, held extra frames, cancellation and byte budgets fail closed (38.8179ms)
+✔ cropPixels is exact and rejects invalid rasters (0.5325ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.0424

@@ -1,0 +1,13 @@
+✔ all ternary 3x2 grids and four topologies match independent shortest-path relaxation (52.8725ms)
+✔ destination cost, cutoff, alternate cheap detour and input isolation (0.3623ms)
+✔ zero roughness exactly preserves legacy sample; nonzero seed changes front without alpha drift (7.2699ms)
+✔ additional explicit nuclei freeze disconnected islands but never transparent pixels (0.5572ms)
+✔ maximum weighted grid stays bounded and uniform weights retain exact Manhattan distance (69.9782ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.1063

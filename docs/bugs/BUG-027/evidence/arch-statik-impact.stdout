@@ -1,0 +1,4 @@
+
+> arch:statik:impact
+> node scripts/run-statik.cjs impact assets/freeze-spread/src/freeze-spread-editor.js
+

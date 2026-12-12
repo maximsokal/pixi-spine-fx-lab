@@ -1,0 +1,128 @@
+{
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\green27\\freeze.html",
+ "htmlSha256": "51073313e5a6ec2448fd9ca57771f23f3667ec141d89d04046d01ad3d44cc005",
+ "backendRequested": "cpu",
+ "gpuMode": "software",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "browser": "159.0.8154.6",
+ "adapter": {
+  "webgpu": null,
+  "webgl": {
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ },
+ "checks": [
+  {
+   "name": "cpu square 512x512 drag x2 @960x640",
+   "status": "PASS",
+   "detail": "960x640 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "cpu square 512x512 drag x2 @1280x800",
+   "status": "PASS",
+   "detail": "1280x800 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "cpu square 512x512 drag x2 @1920x1080",
+   "status": "PASS",
+   "detail": "1920x1080 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "cpu zoom 50% drag x2",
+   "status": "PASS",
+   "detail": "zoom 50 surface 256 px: (316, 296) -> (266, 326)"
+  },
+  {
+   "name": "cpu zoom 100% drag x2",
+   "status": "PASS",
+   "detail": "zoom 100 surface 512 px: (286, 276) -> (261, 291)"
+  },
+  {
+   "name": "cpu zoom 150% drag x2",
+   "status": "PASS",
+   "detail": "zoom 150 surface 768 px: (276, 269) -> (259, 279)"
+  },
+  {
+   "name": "cpu zoom 200% drag x2",
+   "status": "PASS",
+   "detail": "zoom 200 surface 1024 px: (271, 266) -> (259, 274)"
+  },
+  {
+   "name": "cpu rectangular 320x160 drag",
+   "status": "PASS",
+   "detail": "320x160: (191, 97) (171, 86) (179, 106)"
+  },
+  {
+   "name": "cpu rectangular 160x320 drag",
+   "status": "PASS",
+   "detail": "160x320: (111, 177) (91, 166) (99, 186)"
+  },
+  {
+   "name": "cpu drag to the raster edges clamps",
+   "status": "PASS",
+   "detail": "[[\"bottom-right\", [511, 511]], [\"top-left\", [0, 0]], [\"far\", [511, 511]]]"
+  },
+  {
+   "name": "cpu drag moves only the selected layer",
+   "status": "PASS",
+   "detail": "mist -> (289, 235)"
+  },
+  {
+   "name": "cpu press without move and cancelled drag",
+   "status": "PASS",
+   "detail": "events ['pointerdown:touch', 'pointercancel:touch', 'lostpointercapture:touch']"
+  },
+  {
+   "name": "cpu arrow keys step and clamp",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "name": "cpu drag after window resizes",
+   "status": "PASS",
+   "detail": "[[[1280, 800], 512, [273, 267]], [[960, 640], 512, [290, 278]], [[700, 700], 274, [322, 299]], [[1920, 1080], 512, [339, 310]], [[560, 700], 134, [404, 352]]]"
+  },
+  {
+   "name": "cpu zoom 50% survives edits and drags",
+   "status": "PASS",
+   "detail": "zoom 50 kept through 8 operations"
+  },
+  {
+   "name": "cpu zoom 150% survives edits and drags",
+   "status": "PASS",
+   "detail": "zoom 150 kept through 8 operations"
+  },
+  {
+   "name": "cpu zoom 200% survives edits and drags",
+   "status": "PASS",
+   "detail": "zoom 200 kept through 8 operations"
+  },
+  {
+   "name": "cpu rectangular 320x160 keeps zoom 200%",
+   "status": "PASS",
+   "detail": "surface (640, 320)"
+  },
+  {
+   "name": "cpu initial fit and loading a source are unchanged",
+   "status": "PASS",
+   "detail": "fit and source loading unchanged"
+  },
+  {
+   "name": "cpu frame changes at the dragged layer and matches the preset reference",
+   "status": "PASS",
+   "detail": "changed 4129 px, box (232, 232, 320, 310), reference mismatch 0, sha256 d86d0856146c978d"
+  }
+ ],
+ "summary": {
+  "PASS": 20,
+  "FAIL": 0,
+  "ERROR": 0,
+  "NOT_RUN": 0
+ },
+ "exitCode": 0
+}
