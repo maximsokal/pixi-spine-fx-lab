@@ -1,0 +1,3 @@
+FAIL embers-webgpu exported canvas != editor render of the edited state at t=0.336s: 364 px differ by more than 16/255 (allowed 160)
+RESULT FAIL mode=hardware cases=1 failed=1
+exit 1

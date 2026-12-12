@@ -1,0 +1,20 @@
+PASS embers-webgl 7.605s renderer=1 t=0.3350s diff=0px vsUnedited=383 vsNone=182
+FAIL embers-webgpu exported canvas is indistinguishable from an effect with no emitters (162 px, need >188)
+PASS haze-webgl 9.031s renderer=1 t=0.3330s diff=0px vsUnedited=5734 vsNone=3336
+PASS haze-webgpu 11.724s renderer=2 t=0.3360s diff=25px vsUnedited=5730 vsNone=3339
+PASS rain-webgl 7.747s renderer=1 t=0.3160s diff=0px vsUnedited=2621 vsNone=2131
+FAIL rain-webgpu exported canvas != editor render of the edited state at t=0.336s: 582 px differ by more than 16/255 (allowed 160)
+PASS bubbles-webgl 6.806s renderer=1 t=0.3350s diff=0px vsUnedited=3353 vsNone=1717
+PASS bubbles-webgpu 7.034s renderer=2 t=0.3360s diff=0px vsUnedited=3368 vsNone=1717
+PASS smoke-webgl 6.733s renderer=1 t=0.3350s diff=0px vsUnedited=7049 vsNone=8604
+PASS smoke-webgpu 6.988s renderer=2 t=0.3360s diff=0px vsUnedited=7067 vsNone=8604
+PASS steam-webgl 6.807s renderer=1 t=0.3350s diff=0px vsUnedited=8343 vsNone=5822
+PASS steam-webgpu 7.281s renderer=2 t=0.3360s diff=0px vsUnedited=8338 vsNone=5822
+PASS splash-webgl 7.105s renderer=1 t=0.3330s diff=0px vsUnedited=1898 vsNone=1149
+PASS splash-webgpu 6.967s renderer=2 t=0.3360s diff=36px vsUnedited=1890 vsNone=1138
+PASS waterfall-webgl 7.082s renderer=1 t=0.3350s diff=0px vsUnedited=11063 vsNone=7408
+PASS waterfall-webgpu 7.725s renderer=2 t=0.3360s diff=119px vsUnedited=11006 vsNone=7408
+PASS wind-webgl 8.727s renderer=1 t=0.3320s diff=0px vsUnedited=543 vsNone=263
+PASS wind-webgpu 7.17s renderer=2 t=0.3200s diff=1px vsUnedited=471 vsNone=220
+RESULT FAIL mode=hardware cases=18 failed=2
+exit 1

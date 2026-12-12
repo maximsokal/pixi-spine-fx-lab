@@ -29,11 +29,15 @@ No production code was changed. Only test scripts and documentation.
 | NVIDIA Blackwell hardware, 9 editors × WebGL + WebGPU = **18** | **18/18 PASS in three consecutive runs**; WebGL 0 px, WebGPU renderer type 2 | `evidence/dev-zip-v2/hardware-all18-run{1,2,3}.log`, `…run3.results.json` |
 | Sensitivity self-check | 4/4 mutations detected | `evidence/dev-zip-v2/F-mutation-*.log` |
 
+**Scope of the claim.** The adaptive budget and "one successful launch out of up to three" confirm acceptable visual parity within this oracle; they do not guarantee that every individual hardware WebGPU launch matches. All attempts, including the unsuccessful ones, are kept in `evidence/dev-zip-v2/attempt-history/` (see its README).
+
 Honest history: before the adaptive WebGPU budget and the "launch up to 3 times" rule, the same hardware run passed 17/18 or 16/18 with a different WebGPU editor failing each time (rain 582 px, embers control margin, bubbles 1039 px) —
 `evidence/dev-zip-v2/hardware-all18-flaky-before-adaptive-budget.log`. That is hardware WebGPU rasterisation noise, not a state difference (a wrong state differs by thousands of pixels). The final budget is a statement about this machine's GPU noise; a different GPU may need a larger cap.
 WebGPU is only run by default on real hardware (see F-2).
 
-## Findings recorded separately (not fixed, no BUG numbers assigned)
+## Findings recorded separately (not fixed)
+
+Registered as: F-1 = [BUG-022](../BUG-022.md), F-2 = [BUG-023](../BUG-023.md), F-3 = [BUG-021](../BUG-021.md), F-4 = [RESEARCH-001](../RESEARCH-001.md) (research only, not a confirmed defect), F-5 is documented here and in `evidence/dev-zip-v2/attempt-history/README.md`.
 
 * **F-1 — Developer example vs editor antialiasing (WebGL).** All editors create the WebGL 2 canvas with `antialias:true` (`*-editor.js`, `antialias:which==='webgl2'`); the generated `example.js` calls `app.init` without `antialias`. Same preset, same time: edge pixels differ (2000–8000 px on rain/steam/smoke at tolerance 2, max delta ≤ 13 on smooth areas but large on streak edges). Probably acceptable for a demo, but the Developer ZIP does not reproduce the editor look pixel for pixel on WebGL. Needs a maintainer decision.
 * **F-2 — Software WebGPU editor page error.** With `--enable-unsafe-webgpu` + swiftshader Vulkan, every editor raises `[BindGroup] the resource bound as 'textureSource17' was destroyed while a shader still uses it` right after load/backend switch, without any user action. Also reproduced on the a5c11be HTML (Embers, Rainfall, Smoke) — pre-existing, not caused by BUG-020, absent on NVIDIA hardware. The new `errs` assertion is what exposed it.

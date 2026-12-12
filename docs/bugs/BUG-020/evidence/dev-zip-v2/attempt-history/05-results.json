@@ -1,0 +1,1853 @@
+[
+ {
+  "tag": "embers-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   304,
+   320,
+   320
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.318,
+   "rafTicksAfterReady": 40,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 324,
+   "vsNoEmitters": 156,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "embers-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   15
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   144,
+   144,
+   160
+  ],
+  "rafTail": [
+   432,
+   448,
+   448
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.32,
+   "rafTicksAfterReady": 40,
+   "diffPixelsAboveChannelTol": 15,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.00604248046875,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 331,
+   "vsNoEmitters": 157,
+   "requiredDifference": 60
+  },
+  "ok": true
+ },
+ {
+  "tag": "haze-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "background",
+   "rendering",
+   "timing",
+   "compatibility",
+   "asset",
+   "warnings"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.334,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 5738,
+   "vsNoEmitters": 3337,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "haze-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "background",
+   "rendering",
+   "timing",
+   "compatibility",
+   "asset",
+   "warnings"
+  ],
+  "attempts": [
+   25
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   144,
+   144,
+   160
+  ],
+  "rafTail": [
+   448,
+   464,
+   464
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 25,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.0028829574584960938,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 5730,
+   "vsNoEmitters": 3339,
+   "requiredDifference": 100
+  },
+  "ok": true
+ },
+ {
+  "tag": "rain-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.335,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 2470,
+   "vsNoEmitters": 2125,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "rain-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   917,
+   90
+  ],
+  "rafHead": [
+   112,
+   128,
+   144,
+   160,
+   160,
+   176
+  ],
+  "rafTail": [
+   464,
+   480,
+   480
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 90,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.029073715209960938,
+   "allowedPixels": 160,
+   "attempt": 2
+  },
+  "controls": {
+   "vsUnedited": 2498,
+   "vsNoEmitters": 2125,
+   "requiredDifference": 360
+  },
+  "ok": true
+ },
+ {
+  "tag": "bubbles-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.335,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 3353,
+   "vsNoEmitters": 1717,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "bubbles-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   144,
+   144,
+   160
+  ],
+  "rafTail": [
+   432,
+   448,
+   448
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.32,
+   "rafTicksAfterReady": 40,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 3368,
+   "vsNoEmitters": 1744,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "smoke-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.335,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 7049,
+   "vsNoEmitters": 8604,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "smoke-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   192,
+   208,
+   224,
+   240,
+   240,
+   256
+  ],
+  "rafTail": [
+   544,
+   560,
+   560
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.042906761169433594,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 7126,
+   "vsNoEmitters": 8640,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "steam-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   112,
+   112,
+   128,
+   128,
+   144,
+   144
+  ],
+  "rafTail": [
+   416,
+   432,
+   432
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.324,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 8209,
+   "vsNoEmitters": 5864,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "steam-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   206,
+   0
+  ],
+  "rafHead": [
+   112,
+   128,
+   144,
+   160,
+   160,
+   176
+  ],
+  "rafTail": [
+   464,
+   480,
+   480
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.012761116027832031,
+   "allowedPixels": 160,
+   "attempt": 2
+  },
+  "controls": {
+   "vsUnedited": 8338,
+   "vsNoEmitters": 5822,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "splash-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.333,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 1898,
+   "vsNoEmitters": 1149,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "splash-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   364,
+   36
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   128,
+   144,
+   144
+  ],
+  "rafTail": [
+   432,
+   448,
+   448
+  ],
+  "at": 2,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 36,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.014748573303222656,
+   "allowedPixels": 160,
+   "attempt": 2
+  },
+  "controls": {
+   "vsUnedited": 1890,
+   "vsNoEmitters": 1138,
+   "requiredDifference": 144
+  },
+  "ok": true
+ },
+ {
+  "tag": "waterfall-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.334,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 11095,
+   "vsNoEmitters": 7431,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "waterfall-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   119
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   144,
+   144,
+   160
+  ],
+  "rafTail": [
+   448,
+   464,
+   464
+  ],
+  "at": 3,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 119,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.019484519958496094,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 11006,
+   "vsNoEmitters": 7408,
+   "requiredDifference": 476
+  },
+  "ok": true
+ },
+ {
+  "tag": "wind-webgl",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "rafHead": [
+   16,
+   16,
+   32,
+   32,
+   48,
+   48
+  ],
+  "rafTail": [
+   320,
+   336,
+   336
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.335,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 16,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 535,
+   "vsNoEmitters": 257,
+   "requiredDifference": 50
+  },
+  "ok": true
+ },
+ {
+  "tag": "wind-webgpu",
+  "mode": "hardware",
+  "editorBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   1
+  ],
+  "rafHead": [
+   96,
+   112,
+   128,
+   128,
+   144,
+   144
+  ],
+  "rafTail": [
+   432,
+   448,
+   448
+  ],
+  "at": 2,
+  "renderer": 2,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgpu",
+    "ok": true
+   }
+  ],
+  "adapter": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "probe": {
+   "webgpu": true,
+   "webgl2": false,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [],
+  "referenceBackend": {
+   "actual": "webgpu",
+   "requested": "webgpu",
+   "version": null,
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.336,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 1,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0.00110626220703125,
+   "allowedPixels": 160,
+   "attempt": 1
+  },
+  "controls": {
+   "vsUnedited": 537,
+   "vsNoEmitters": 257,
+   "requiredDifference": 50
+  },
+  "ok": true
+ }
+]

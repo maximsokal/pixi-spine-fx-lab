@@ -1,0 +1,20 @@
+PASS embers-webgl 10.687s renderer=1 t=0.3300s diff=0px vsUnedited=388 vsNone=186
+PASS embers-webgpu 6.954s renderer=2 t=0.3360s diff=25px vsUnedited=386 vsNone=184
+PASS haze-webgl 7.422s renderer=1 t=0.3350s diff=0px vsUnedited=5735 vsNone=3339
+PASS haze-webgpu 6.93s renderer=2 t=0.3360s diff=25px vsUnedited=5730 vsNone=3339
+PASS rain-webgl 5.74s renderer=1 t=0.3350s diff=0px vsUnedited=2470 vsNone=2125
+FAIL rain-webgpu exported canvas != editor render of the edited state at t=0.336s: 917 px differ by more than 16/255 (allowed 160)
+PASS bubbles-webgl 6.782s renderer=1 t=0.3350s diff=0px vsUnedited=3353 vsNone=1717
+PASS bubbles-webgpu 6.125s renderer=2 t=0.3360s diff=0px vsUnedited=3368 vsNone=1717
+PASS smoke-webgl 5.539s renderer=1 t=0.3340s diff=0px vsUnedited=7040 vsNone=8606
+PASS smoke-webgpu 5.918s renderer=2 t=0.3360s diff=0px vsUnedited=7067 vsNone=8604
+PASS steam-webgl 5.343s renderer=1 t=0.3350s diff=0px vsUnedited=8343 vsNone=5822
+PASS steam-webgpu 6.242s renderer=2 t=0.3360s diff=0px vsUnedited=8338 vsNone=5822
+PASS splash-webgl 5.324s renderer=1 t=0.3350s diff=0px vsUnedited=1894 vsNone=1138
+PASS splash-webgpu 5.899s renderer=2 t=0.3200s diff=97px vsUnedited=1925 vsNone=1156
+PASS waterfall-webgl 5.334s renderer=1 t=0.3340s diff=0px vsUnedited=11095 vsNone=7431
+PASS waterfall-webgpu 5.382s renderer=2 t=0.3360s diff=119px vsUnedited=11006 vsNone=7408
+PASS wind-webgl 5.411s renderer=1 t=0.3350s diff=0px vsUnedited=535 vsNone=257
+PASS wind-webgpu 5.76s renderer=2 t=0.3360s diff=32px vsUnedited=537 vsNone=257
+RESULT FAIL mode=hardware cases=18 failed=1
+exit 1
