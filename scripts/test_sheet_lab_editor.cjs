@@ -4,6 +4,9 @@
 const {test}=require('node:test'),A=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const H=require('../assets/sheet-lab/src/sheet-lab-core.js');
+const Shield=require('../assets/magic-shield/src/shield-export.js');
+const Z=require('node:zlib'),crypto=require('node:crypto');
+const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const Ed=require('../assets/sheet-lab/src/sheet-lab-editor.js');
 const ids=[...fs.readFileSync(path.join(__dirname,'../assets/sheet-lab/src/ui.html'),'utf8').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const fixtureBytes=new Uint8Array(fs.readFileSync(path.join(__dirname,'fixtures','sheet-intake','png_rgba_2x2.png')));
@@ -27,7 +30,7 @@ class Element{
   return this._ctx;
  }
 }
-function fixture(){
+function fixture(overrides={}){
  const nodes=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
  Object.assign(nodes.preview,{width:64,height:64});
  Object.assign(nodes.sheetPreview,{width:64,height:64});
@@ -48,9 +51,9 @@ function fixture(){
  const downloads=[],exportArgs=[];
  const env={document,Blob:class{constructor(parts){this.parts=parts;}},URL:{createObjectURL:()=>'blob:x',revokeObjectURL(){}},
   addEventListener(){},setTimeout:f=>{f();return 0;},
-  FxShieldExport:{encodePng:async()=>Uint8Array.of(1,2,3),makeZip:()=>Uint8Array.of(4,5,6)},
-  sheetLabDeflate:async b=>b,
-  FxSheetLabDeveloper:{developer:async a=>{exportArgs.push(a);return {zip:Uint8Array.of(7,8,9)};}}};
+  FxShieldExport:Shield,
+  sheetLabDeflate:async b=>Z.deflateSync(b),
+  FxSheetLabDeveloper:{developer:async a=>{exportArgs.push(a);return {zip:Uint8Array.of(7,8,9)};}},...overrides};
  const editor=Ed.mount(env,{download:(bytes,name)=>downloads.push([name,[...bytes]])});
  const byId=id=>all().find(node=>node.id===id);
  const rule=index=>all().find(node=>node.dataset&&node.dataset.ruleIndex===String(index));
@@ -160,7 +163,9 @@ test('JSON, PNG and developer exports use the live document and sheet',async()=>
  A.equal(payload.digest,H.digest(f.editor.document));
  A.deepEqual(payload.document,H.documentParts(f.editor.document));
  A.equal(await f.nodes.exportPng.onclick(),true);
- A.equal(f.downloads[1][0],'sheet-lab-frames.png');A.deepEqual(f.downloads[1][1],[1,2,3]);
+ A.equal(f.downloads[1][0],'sheet-lab-frames.png');
+ const contact=await H.ingestSheet({bytes:new Uint8Array(f.downloads[1][1]),name:'contact.png'});
+ A.equal(contact.file.format,'png','the exported contact sheet is a real decodable PNG');
  A.equal(await f.nodes.exportFramePng.onclick(),true);
  A.equal(f.downloads[2][0],'sheet-lab-frame.png');
  A.equal(await f.nodes.exportDeveloper.onclick(),true);
@@ -179,4 +184,141 @@ test('exportDeveloper reports a missing handoff instead of throwing',async()=>{
  A.equal(await f.editor.exportDeveloper(),false);
  A.ok(f.nodes.status.textContent.includes('unavailable'));
  f.editor.destroy();
+});
+
+
+// ---- BUG-004: the demo sheet is materialised as a real encoded PNG at the editor boundary ----
+const deferredCodec=()=>{
+ const waiting=[];
+ const codec={...Shield,encodePng:(image,deflate)=>new Promise((resolve,reject)=>waiting.push({release:()=>Shield.encodePng(image,deflate).then(resolve,reject),fail:error=>reject(error)}))};
+ return {codec,waiting,releaseAll:async()=>{while(waiting.length)waiting.shift().release();await new Promise(resolve=>setImmediate(resolve));}};
+};
+const pixelsOf=(document,sheet)=>H.variantFrames(document,sheet.pixels).frames.map(frame=>sha256(frame.pixels));
+
+test('first open materialises the demo: real PNG bytes, digest, manifest and all eight frames agree',async()=>{
+ const f=fixture();A.equal(await f.editor.ready,true);
+ const {sheet,document}=f.editor.session;
+ A.ok(sheet.bytes instanceof Uint8Array&&sheet.bytes.length>0,'encoded demo bytes exist');
+ A.equal(sheet.digest,sha256(sheet.bytes),'sheet digest is the SHA-256 of the encoded PNG');
+ A.equal(document.source.digest,sha256(sheet.bytes),'document.source.digest is the SHA-256 of the encoded PNG');
+ A.equal(document.source.fileSize,sheet.bytes.length);
+ A.equal(sheet.file.format,'png');
+ const synthetic=H.demo();
+ A.deepEqual([...sheet.pixels],[...synthetic.sheet.pixels],'decoded pixels equal the synthetic demo pixels');
+ A.equal(document.metadata.frameCount,8);
+ A.deepEqual(pixelsOf(document,sheet),pixelsOf(synthetic.document,synthetic.sheet),'all eight frames are pixel-identical to the synchronous demo');
+ A.deepEqual(H.documentParts(document).metadata,H.documentParts(synthetic.document).metadata);
+ A.equal(H.manifest(document,sheet).sourceFileDigest,sha256(sheet.bytes),'manifest digest is the encoded-file digest');
+ A.equal(H.manifest(synthetic.document,synthetic.sheet).sourceFileDigest,synthetic.sheet.digest,'the synchronous demo still declares its pixel digest');
+ A.notEqual(synthetic.sheet.digest,sha256(sheet.bytes),'the two identities are deliberately different');
+ f.editor.destroy();
+});
+
+test('manifest and recolor recipe carry the encoded-file digest of the materialised demo',async()=>{
+ const f=fixture();await f.editor.ready;
+ f.swatch(0).onclick();f.nodes.addRule.onclick();
+ const {sheet,document}=f.editor.session;
+ A.ok(document.recolor,'recolor recipe created');
+ A.equal(document.recolor.source.sourceFileDigest,sha256(sheet.bytes));
+ const manifest=H.manifest(document,sheet);
+ A.equal(manifest.sourceFileDigest,sha256(sheet.bytes),'manifest names the encoded-file digest');
+ A.equal(JSON.stringify(manifest).includes('DIGEST_DECLARED_NOT_REHASHED'),false,'digest is re-hashed from real bytes, not merely declared');
+ f.editor.destroy();
+});
+
+test('Developer ZIP from the first screen receives the encoded demo bytes (real button path)',async()=>{
+ const f=fixture();await f.editor.ready;
+ A.equal(await f.nodes.exportDeveloper.onclick(),true);
+ const args=f.exportArgs[0];
+ A.ok(args.sheet.bytes&&args.sheet.bytes.length>0);
+ A.equal(sha256(args.sheet.bytes),args.document.source.digest);
+ f.editor.destroy();
+});
+
+test('Load Demo again returns to an identical materialised demo and drops edits',async()=>{
+ const f=fixture();await f.editor.ready;
+ const first=H.digest(f.editor.document),bytes=sha256(f.editor.session.sheet.bytes);
+ f.nodes.clipId.value='walk';f.nodes.clipFrames.value='0-3';f.nodes.addClip.onclick();
+ A.equal(f.editor.document.clips.length,1);
+ A.equal(await f.editor.loadDemo(),true);
+ A.equal(f.editor.document.clips.length,0);
+ A.equal(H.digest(f.editor.document),first,'deterministic document digest');
+ A.equal(sha256(f.editor.session.sheet.bytes),bytes,'deterministic PNG bytes');
+ A.equal(f.nodes.status.textContent,'Loaded demo sheet');
+ A.equal(await f.nodes.exportDeveloper.onclick(),true);
+ A.ok(f.exportArgs[0].sheet.bytes);
+ f.editor.destroy();
+});
+
+test('a user PNG loaded while the demo is materialising wins; the late demo result is discarded',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ A.equal(d.waiting.length,1,'startup encode in flight');
+ await f.editor.loadSheet(fixtureBytes,'png_rgba_2x2.png');
+ const after=f.editor.session;
+ A.equal(after.sheet.name,'png_rgba_2x2.png');
+ await d.releaseAll();
+ A.equal(await f.editor.ready,true,'startup demo superseded, editor usable');
+ A.equal(f.editor.session,after,'late demo result did not replace the newer user sheet');
+ A.equal(f.editor.document.source.name,'png_rgba_2x2.png');
+ A.equal(f.nodes.status.textContent,'Loaded png_rgba_2x2.png');
+ f.editor.destroy();
+});
+
+test('two quick Load Demo calls: only the newest result applies, once',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ d.waiting.shift().release();await new Promise(r=>setImmediate(r));await f.editor.ready;
+ const before=f.editor.session;
+ const a=f.editor.loadDemo(),b=f.editor.loadDemo();
+ A.equal(d.waiting.length,2);
+ d.waiting[1].release();const second=await b;            // the newer call finishes first
+ const applied=f.editor.session;
+ A.notEqual(applied,before);
+ d.waiting[0].release();const first=await a;               // the older call finishes late
+ A.equal(second,true);A.equal(first,'superseded');
+ A.equal(f.editor.session,applied,'late older result did not overwrite the newer state');
+ f.editor.destroy();
+});
+
+test('edits and exports are refused (not lost) until the demo is ready',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const document=f.editor.document;
+ f.nodes.clipId.value='walk';f.nodes.clipFrames.value='0-3';f.nodes.addClip.onclick();
+ A.equal(f.editor.document,document,'no edit applied while loading');
+ A.equal(f.nodes.status.dataset.error,'true');A.ok(f.nodes.status.textContent.includes('loading'));
+ A.equal(f.editor.exportJson(),null);
+ A.equal(await f.nodes.exportDeveloper.onclick(),false);
+ A.equal(f.exportArgs.length,0,'developer export did not run with a bytes-less sheet');
+ A.equal(f.downloads.length,0);
+ await d.releaseAll();A.equal(await f.editor.ready,true);
+ f.nodes.addClip.onclick();
+ A.equal(f.editor.document.clips.length,1,'edit works once ready');
+ f.editor.destroy();
+});
+
+test('an encoding failure leaves a usable synthetic demo and reports the error',async()=>{
+ const f=fixture({FxShieldExport:{...Shield,encodePng:async()=>{throw Error('encoder exploded');}}});
+ A.equal(await f.editor.ready,false);
+ A.equal(f.nodes.status.dataset.error,'true');
+ A.ok(f.nodes.status.textContent.includes('Demo sheet could not be prepared')&&f.nodes.status.textContent.includes('encoder exploded'));
+ A.equal(f.editor.session.sheet.bytes,null,'still the synchronous demo');
+ f.nodes.clipId.value='walk';f.nodes.clipFrames.value='0-3';f.nodes.addClip.onclick();
+ A.equal(f.editor.document.clips.length,1,'editing is not blocked forever');
+ f.editor.destroy();
+});
+
+test('a decoding failure is reported the same way',async()=>{
+ const f=fixture({FxShieldExport:{...Shield,encodePng:async()=>Uint8Array.of(1,2,3)}});
+ A.equal(await f.editor.ready,false);
+ A.ok(f.nodes.status.textContent.includes('Demo sheet could not be prepared'));
+ A.equal(f.editor.session.sheet.bytes,null);
+ f.editor.destroy();
+});
+
+test('destroy() before the async result: nothing is applied, rendered or reported',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const session=f.editor.session,status=f.nodes.status.textContent;
+ f.editor.destroy();
+ await d.releaseAll();
+ A.equal(await f.editor.ready,false);
+ A.equal(f.editor.session,session);A.equal(f.nodes.status.textContent,status);
 });

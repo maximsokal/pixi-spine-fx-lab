@@ -18,6 +18,9 @@
   const doc=env.document,$=name=>doc.getElementById(name);
   let session=H.createSession(H.demo());
   let selectedClip=null,selectedSwatch=null,previewIndex=0,busy=false,dead=false;
+  // Session replacements (demo materialisation, file loads) are asynchronous. Each one takes a ticket; only the newest
+  // ticket may apply its result, and edits/exports are refused while any replacement is still in flight.
+  let epoch=0,loading=0;
   let memo={doc:null,sheet:null,variant:null,palette:null};
   let fixtures={};
   try{fixtures=JSON.parse($('fixtureData').textContent||'{}');}catch{fixtures={};}
@@ -38,8 +41,12 @@
    syncInputs();
    renderAll();
   }
+  function waiting(){
+   if(loading>0){status('Sheet is still loading; try again in a moment',true);return true;}
+   return false;
+  }
   function run(label,fn,options){
-   if(dead)return null;
+   if(dead||waiting())return null;
    try{
     const next=fn(session.document);
     session.apply(label,next,options);
@@ -245,11 +252,13 @@
    return run('detect-grid',document=>H.detectGrid(document,session.sheet.pixels));
   }
   function undo(){
+   if(dead||waiting())return;
    const document=session.undo();
    if(!document){status('Nothing to undo');return;}
    refresh();status('Undo');
   }
   function redo(){
+   if(dead||waiting())return;
    const document=session.redo();
    if(!document){status('Nothing to redo');return;}
    refresh();status('Redo');
@@ -264,11 +273,12 @@
    }
   }
   function exportJson(){
+   if(waiting())return null;
    try{const result=X.exportJson(session.document);save(result.bytes,result.name);status('Exported '+result.name);return result;}
    catch(e){status(e.message,true);return null;}
   }
   async function exportPng(){
-   if(busy)return false;
+   if(busy||waiting())return false;
    busy=true;$('exportProgress').textContent='Baking frames…';
    try{
     const result=await X.bakeSheet({document:session.document,pixels:session.sheet.pixels,codec:env.FxShieldExport,deflate:env.sheetLabDeflate});
@@ -277,7 +287,7 @@
    finally{busy=false;$('exportProgress').textContent='';}
   }
   async function exportFramePng(){
-   if(busy)return false;
+   if(busy||waiting())return false;
    busy=true;$('exportProgress').textContent='Baking preview…';
    try{
     const result=await X.bakeFrame({document:session.document,pixels:session.sheet.pixels,frameIndex:previewIndex,
@@ -293,7 +303,7 @@
    return {width,height};
   }
   async function exportDeveloper(){
-   if(busy)return false;
+   if(busy||waiting())return false;
    let width,height;
    try{
     ({width,height}=readExportSize());
@@ -308,12 +318,22 @@
    }catch(e){status(e.message,true);return false;}
    finally{busy=false;}
   }
+  // Applies `produce()` as the new session unless the editor was destroyed or a newer replacement started meanwhile.
+  // Resolves to the produced value, or null when the result was discarded; errors propagate to the caller.
+  async function replaceSession(produce,message){
+   const ticket=++epoch;loading++;
+   try{
+    const next=await produce();
+    if(dead||ticket!==epoch)return null;
+    session=H.createSession(next);
+    selectedClip=null;previewIndex=0;memo={doc:null,sheet:null,variant:null,palette:null};
+    refresh();status(message(next));
+    return next;
+   }finally{loading--;}
+  }
   async function loadSheet(bytes,name){
-   const sheet=await H.ingestSheet({bytes,name});
-   session=H.createSession({sheet,document:H.createDocument({sheet})});
-   selectedClip=null;previewIndex=0;memo={doc:null,sheet:null,variant:null,palette:null};
-   refresh();status('Loaded '+name);
-   return sheet;
+   const next=await replaceSession(async()=>{const sheet=await H.ingestSheet({bytes,name});return {sheet,document:H.createDocument({sheet})};},()=>'Loaded '+name);
+   return next&&next.sheet;
   }
   function renderFixtures(){
    const host=$('fixtureSelect');host.replaceChildren();
@@ -328,10 +348,23 @@
    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
    return loadSheet(bytes,key);
   }
-  function loadDemo(){
-   session=H.createSession(H.demo());
-   selectedClip=null;previewIndex=0;memo={doc:null,sheet:null,variant:null,palette:null};
-   refresh();status('Loaded demo sheet');
+  // The demo sheet is materialised as a real encoded PNG (existing FxShieldExport.encodePng with a deterministic stored
+  // deflate -> ingestSheet -> demo parameters), so its source digest is the SHA-256 of the file a Developer ZIP ships.
+  async function materialisedDemo(){
+   if(!env.FxShieldExport||typeof env.FxShieldExport.encodePng!=='function')throw Error('PNG encoder unavailable');
+   const synthetic=H.syntheticSheet();
+   const bytes=await env.FxShieldExport.encodePng({pixels:synthetic.pixels,width:synthetic.file.width,height:synthetic.file.height,alpha:'straight'},async raw=>X.storedDeflate(raw));
+   return H.demoFor(await H.ingestSheet({bytes,name:synthetic.name}));
+  }
+  // true = applied, 'superseded' = a newer load owns the editor now, false = failed or destroyed.
+  async function loadDemo(message='Loaded demo sheet'){
+   try{
+    const next=await replaceSession(materialisedDemo,()=>message);
+    return next?true:(dead?false:'superseded');
+   }catch(e){
+    if(!dead)status('Demo sheet could not be prepared: '+e.message,true);
+    return false;
+   }
   }
   function setPreview(index){
    const count=session.document.metadata.frameCount;
@@ -352,7 +385,7 @@
    })();
   };
   $('loadFixture').onclick=()=>{loadFixture().catch(e=>status(e.message,true));};
-  $('loadDemo').onclick=loadDemo;
+  $('loadDemo').onclick=()=>{loadDemo();};
   $('detectGrid').onclick=detectGrid;
   $('applyGrid').onclick=applyGrid;
   $('addClip').onclick=addClip;
@@ -369,9 +402,10 @@
   $('pitch').oninput=()=>run('turntable',document=>H.setTurntable(document,{pitch:Number($('pitch').value)}),{merge:true});
   $('turntableOn').onchange=()=>{paintPreview();renderTurntable();};
 
-  renderFixtures();refresh();status('Ready');
+  renderFixtures();refresh();status('Preparing demo sheet…');
+  const ready=loadDemo('Ready').then(result=>result===true||result==='superseded');
   return Object.freeze({
-   ready:Promise.resolve(true),destroy,loadSheet,loadFixture,loadDemo,detectGrid,applyGrid,addClip,addRule,clearRules,undo,redo,
+   ready,destroy,loadSheet,loadFixture,loadDemo,detectGrid,applyGrid,addClip,addRule,clearRules,undo,redo,
    setPreview,exportJson,exportPng,exportFramePng,exportDeveloper,
    get document(){return session.document;},get session(){return session;},get selection(){return selectedClip;},
    get previewIndex(){return previewIndex;}

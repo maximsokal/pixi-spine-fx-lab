@@ -80,3 +80,27 @@ test('invalid codec, frame index and pixel data reject before packaging',async()
  await A.rejects(X.bakeFrame({document,pixels:sheet.pixels,frameIndex:9,codec,deflate}),/frame index/);
  await A.rejects(X.bakeSheet({document,pixels:new Uint8Array(3),codec,deflate}),/pixels must match/);
 });
+
+
+// ---- BUG-004: deterministic stored-block zlib for the demo sheet PNG (existing encodePng, injected deflate) ----
+test('storedDeflate is a valid, deterministic zlib stream for every block boundary',()=>{
+ for(const size of [0,1,255,65534,65535,65536,131070,200001]){
+  const raw=new Uint8Array(size);for(let i=0;i<size;i++)raw[i]=(i*31+7)&255;
+  const out=X.storedDeflate(raw);
+  A.equal(out[0],0x78);A.equal(out[1],0x01);A.equal(((out[0]<<8)|out[1])%31,0,'valid zlib header check bits');
+  A.deepEqual([...Z.inflateSync(Buffer.from(out))],[...raw],'inflates to the input at size '+size);
+  A.deepEqual([...X.storedDeflate(raw)],[...out],'deterministic');
+ }
+});
+test('storedDeflate rejects non-byte input',()=>{
+ for(const bad of [null,undefined,'abc',[1,2,3],{}])A.throws(()=>X.storedDeflate(bad),/bytes/);
+});
+test('existing encodePng with storedDeflate yields decodable PNG with a stable hash',async()=>{
+ const sheet=H.syntheticSheet();
+ const png=await codec.encodePng({pixels:sheet.pixels,width:sheet.file.width,height:sheet.file.height,alpha:'straight'},async raw=>X.storedDeflate(raw));
+ const again=await codec.encodePng({pixels:sheet.pixels,width:sheet.file.width,height:sheet.file.height,alpha:'straight'},async raw=>X.storedDeflate(raw));
+ A.deepEqual([...png],[...again]);
+ const ingested=await H.ingestSheet({bytes:png,name:'demo-sheet'});
+ A.deepEqual([...ingested.pixels],[...sheet.pixels]);
+ A.equal(ingested.file.fileSize,png.length);
+});

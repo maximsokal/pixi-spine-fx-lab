@@ -1,0 +1,80 @@
+{
+ "status": "PASS",
+ "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+ "flows": [
+  {
+   "flow": "first-screen",
+   "consumerInfo": "16 x 16 frame 5 / 8",
+   "identity": {
+    "sheetPngSha256": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "sourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "presetSourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "sheetDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "manifestDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "recipeDigest": null
+   },
+   "allEightFramesDiffPx": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "consumerVsEditorDiffPx": 0,
+   "consumerPageErrors": 0,
+   "externalRequests": 0,
+   "recolor": false,
+   "pngBytes": 14896,
+   "independentReferenceDiffPx": 0,
+   "shiftedCropControlDiffPx": 30,
+   "oracleCanFail": true,
+   "visiblePx": 100,
+   "status": "PASS"
+  },
+  {
+   "flow": "load-demo",
+   "consumerInfo": "16 x 16 frame 3 / 8",
+   "identity": {
+    "sheetPngSha256": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "sourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "presetSourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "sheetDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "manifestDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+    "recipeDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e"
+   },
+   "allEightFramesDiffPx": null,
+   "consumerVsEditorDiffPx": 0,
+   "consumerPageErrors": 0,
+   "externalRequests": 0,
+   "recolor": true,
+   "pngBytes": 14896,
+   "status": "PASS"
+  },
+  {
+   "flow": "user-png",
+   "consumerInfo": "32 x 32 frame 2 / 4",
+   "identity": {
+    "sheetPngSha256": "481afc5d72f718237f2490ea1f100d9e7085b85432fb73afcbf4f954e0dd3ae3",
+    "sourceDigest": "481afc5d72f718237f2490ea1f100d9e7085b85432fb73afcbf4f954e0dd3ae3",
+    "presetSourceDigest": "481afc5d72f718237f2490ea1f100d9e7085b85432fb73afcbf4f954e0dd3ae3",
+    "sheetDigest": "481afc5d72f718237f2490ea1f100d9e7085b85432fb73afcbf4f954e0dd3ae3",
+    "manifestDigest": "481afc5d72f718237f2490ea1f100d9e7085b85432fb73afcbf4f954e0dd3ae3",
+    "recipeDigest": null
+   },
+   "allEightFramesDiffPx": null,
+   "consumerVsEditorDiffPx": 0,
+   "consumerPageErrors": 0,
+   "externalRequests": 0,
+   "recolor": false,
+   "pngBytes": 236,
+   "independentReferenceDiffPx": 0,
+   "shiftedCropControlDiffPx": 59,
+   "oracleCanFail": true,
+   "visiblePx": 900,
+   "status": "PASS"
+  }
+ ]
+}

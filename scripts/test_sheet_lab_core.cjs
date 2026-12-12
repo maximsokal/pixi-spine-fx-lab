@@ -167,3 +167,19 @@ test('standalone browser global matches CommonJS without DOM dependencies',()=>{
  const demo=H.demo();
  A.deepEqual(actual,JSON.parse(JSON.stringify({digest:H.digest(demo.document),summary:H.summary(demo.document),cells:demo.document.cells})));
 });
+
+
+// ---- BUG-004: demoFor(sheet) = the demo parameters bound to any sheet; demo() stays synchronous and unchanged ----
+test('demoFor(syntheticSheet) equals demo() and keeps the synchronous contract',()=>{
+ const demo=H.demo(),again=H.demoFor(H.syntheticSheet());
+ A.equal(H.digest(again.document),H.digest(demo.document));
+ A.equal(demo.sheet.bytes,null);A.equal(typeof demo.sheet.then,'undefined');
+ A.deepEqual(H.documentParts(again.document),H.documentParts(demo.document));
+});
+test('demoFor binds the demo parameters to an encoded sheet and changes only the source identity',async()=>{
+  const encoded=await H.ingestSheet({bytes:new Uint8Array(require('node:fs').readFileSync(require('node:path').join(__dirname,'fixtures','sheet-intake','png_rgba_2x2.png'))),name:'x'});
+ const bound=H.demoFor(encoded);
+ A.equal(bound.document.source.digest,encoded.digest);
+ A.equal(bound.document.metadata.fps,12);A.equal(bound.document.metadata.loop,true);
+ A.throws(()=>H.demoFor(null));
+});

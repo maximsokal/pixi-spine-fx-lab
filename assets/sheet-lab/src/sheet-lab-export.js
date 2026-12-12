@@ -62,5 +62,22 @@
   const bytes=await encode({pixels:out,width:outWidth,height:outHeight,codec,deflate});
   return Object.freeze({name:'sheet-lab-frames.png',bytes,width:outWidth,height:outHeight,frameCount:frames.length});
  }
- return {VERSION,CAP,exportJson,bakeFrame,bakeSheet};
+// Deterministic zlib container with stored (uncompressed) deflate blocks. It is injected into the EXISTING PNG encoder
+ // (FxShieldExport.encodePng) so the demo sheet PNG, and therefore its SHA-256 identity, is byte-stable across engines.
+ function storedDeflate(raw){
+  if(!(raw instanceof Uint8Array))fail('storedDeflate needs bytes');
+  const blocks=Math.max(1,Math.ceil(raw.length/65535)),out=new Uint8Array(2+blocks*5+raw.length+4);
+  out[0]=0x78;out[1]=0x01;
+  let offset=2,position=0,a=1,b=0;
+  for(let index=0;index<blocks;index++){
+   const length=Math.min(65535,raw.length-position);
+   out[offset++]=index===blocks-1?1:0;
+   out[offset++]=length&255;out[offset++]=length>>>8;out[offset++]=(~length)&255;out[offset++]=((~length)>>>8)&255;
+   out.set(raw.subarray(position,position+length),offset);offset+=length;position+=length;
+  }
+  for(let i=0;i<raw.length;i++){a=(a+raw[i])%65521;b=(b+a)%65521;}
+  out[offset++]=b>>>8;out[offset++]=b&255;out[offset++]=a>>>8;out[offset++]=a&255;
+  return out;
+ }
+ return {VERSION,CAP,exportJson,bakeFrame,bakeSheet,storedDeflate};
 });

@@ -139,10 +139,13 @@
    alphaMode:sheet.pixels?S.detectAlphaMode({width:sheet.file.width,height:sheet.file.height,pixels:sheet.pixels}):null,
    clips:EMPTY,recolor:null,turntable:Object.freeze({yaw:0,pitch:0})});
  }
- function demo(){
-  const sheet=syntheticSheet();
+ // The demo parameters bound to any sheet: synchronous demo() uses the synthetic pixels, the editor binds the same
+ // parameters to the encoded PNG of those pixels so that the source identity is a real file identity.
+ function demoFor(sheet){
+  object(sheet,'demo sheet');
   return Object.freeze({sheet,document:createDocument({sheet,columns:4,rows:2,frameWidth:16,frameHeight:16,fps:12,loop:true})});
  }
+ function demo(){return demoFor(syntheticSheet());}
  function useDocument(document){
   object(document,'document');
   if(document.schemaVersion!==VERSION)fail('unsupported document version');
@@ -438,7 +441,7 @@
   return Object.freeze(api);
  }
 
- return {VERSION,LAB_ID,LIMITS,ingestSheet,syntheticSheet,createDocument,demo,normalizeDocument,serializeDocument,
+ return {VERSION,LAB_ID,LIMITS,ingestSheet,syntheticSheet,createDocument,demo,demoFor,normalizeDocument,serializeDocument,
   deserializeDocument,documentParts,digest,summary,detectGrid,setMetadata,setIdentity,addClip,updateClip,removeClip,
   setRecolor,clearRecolor,setTurntable,cellFrames,normalizeFrames,variantFrames,paletteEntries,turntableFrame,
   sampleClip,clipPlayer,manifest,createSession};
