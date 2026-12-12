@@ -1,0 +1,7 @@
+browser force-b-webgl-fail forced={"webgl":"FAIL"} exit=PROCESS_EXIT 1
+browser force-b-webgpu-notrun forced={"webgpu":"NOT RUN"} exit=PROCESS_EXIT 2
+browser force-b-mixed forced={"webgl":"FAIL","webgpu":"NOT RUN"} exit=PROCESS_EXIT 1
+release rel-natural-chrome forced={} exit=PROCESS_EXIT 0
+release rel-mixed forced={"webgl":"FAIL","webgpu":"NOT RUN"} exit=PROCESS_EXIT 1
+release rel-webgpu-notrun forced={"webgpu":"NOT RUN"} exit=PROCESS_EXIT 2
+done

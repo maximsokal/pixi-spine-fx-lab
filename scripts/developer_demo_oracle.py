@@ -1,0 +1,233 @@
+"""Developer-demo animation oracle shared by the Sandstorm browser and release gates (BUG-028).
+
+It replaces "two screenshots after a fixed delay, compare compressed bytes" with a bounded, deterministic check:
+  1. the demo really ticks (its own seek+render ticks, distinct from service GPU calls), within a bounded wait;
+  2. the page clock is paused, an idle control proves the canvas is stable, then the clock advances by a step that
+     is not a multiple of the period and the DECODED pixels must change while the demo's displayed phase changed;
+  3. the loop period comes from the settings the demo actually runs (durationFrames, mode), and after one full
+     period the demo must show the same phase again with ZERO differing pixels (enforced);
+  4. page errors and device loss are evaluated before AND after the pixel comparisons;
+  5. a verdict is PASS / FAIL / NOT RUN; NOT RUN only for the concrete known software-WebGPU signature
+     (classify) or when the caller proves the backend is unavailable; everything else is FAIL.
+Verdict aggregation (combine/backend_status) never turns an empty, partial or unknown result set into PASS.
+"""
+import io
+import os
+import re
+import time
+from collections import namedtuple
+
+from PIL import Image
+
+PASS, FAIL, NOT_RUN = 'PASS', 'FAIL', 'NOT RUN'
+STATUSES = (PASS, FAIL, NOT_RUN)
+SOFTWARE = re.compile(r'swiftshader|llvmpipe|software|lavapipe', re.I)
+LOST_KNOWN = re.compile(r'A valid external Instance reference no longer exists')
+COPY_KNOWN = re.compile(r'copyExternalImageToTexture.*Failed to copy content from external image', re.S)
+MIN_TICKS = 3
+MIN_FRAMES = 8
+SETTLE_MS = 20
+FRAME_MS = 17
+Image_ = namedtuple('Image_', 'size data')
+
+
+class Verdict(Exception):
+    def __init__(self, status, reason, evidence=None):
+        super().__init__(reason)
+        self.status, self.reason, self.evidence = status, reason, evidence
+
+
+def combine(statuses):
+    """FAIL beats NOT RUN beats PASS. An empty set, a non-string or an unknown status (ERROR, UNKNOWN, None) is FAIL."""
+    values = list(statuses.values()) if isinstance(statuses, dict) else list(statuses)
+    if not values or any(s not in STATUSES for s in values):
+        return FAIL
+    if FAIL in values:
+        return FAIL
+    return NOT_RUN if NOT_RUN in values else PASS
+
+
+def backend_status(results, required):
+    """Combine per-backend statuses; every required backend must have reported."""
+    if not isinstance(results, dict) or any(name not in results for name in required):
+        return FAIL
+    return combine([results[name] for name in required] + [v for k, v in results.items() if k not in required])
+
+
+def exit_code(status):
+    """Repository convention: PASS=0, NOT RUN=2, everything else (FAIL, unknown) = 1."""
+    return {PASS: 0, NOT_RUN: 2}.get(status, 1)
+
+
+def classify(target, device, events, renders=0):
+    """Pure. An application problem is FAIL unless it is the known software-WebGPU environment signature.
+
+    device: facts of the adapter that produced the app's own device (never a separate requestAdapter()).
+    events: [{'t','kind':'lost'|'pageerror'|'uncaptured','msg','ticks'?}]; renders: demo ticks that completed (seek+render),
+    NOT service GPU submits. NOT RUN needs ALL of: WebGPU, software adapter, device lost with the known reason, the
+    demo had not rendered a frame (neither at loss time nor since) and no error other than the known
+    copyExternalImageToTexture failure that follows the loss."""
+    errs = [e for e in events if e['kind'] != 'lost']
+    lost = [e for e in events if e['kind'] == 'lost']
+    if target != 'webgpu' or not device:
+        return FAIL, 'application error on a non-WebGPU or unidentified device', events
+    software = device.get('isFallbackAdapter') is True or bool(
+        SOFTWARE.search(' '.join(str(device.get(k, '')) for k in ('vendor', 'architecture', 'device', 'description'))))
+    if not software:
+        return FAIL, 'application error on a hardware WebGPU adapter', events
+    if not lost:
+        return FAIL, 'software adapter but no device loss was observed', events
+    if not all(LOST_KNOWN.search(e['msg']) for e in lost):
+        return FAIL, 'software adapter, device lost with an UNKNOWN reason', events
+    if renders > 0 or any(e.get('ticks', 0) > 0 for e in lost):
+        return FAIL, 'device lost although the demo had rendered frames (not the init-time software-adapter signature)', events
+    if not all(COPY_KNOWN.search(e['msg']) for e in errs):
+        return FAIL, 'software adapter with device loss but an UNKNOWN error signature', events
+    if errs and min(e['t'] for e in lost) > min(e['t'] for e in errs):
+        return FAIL, 'known error signature appeared BEFORE the device was lost', events
+    return NOT_RUN, 'known software-WebGPU environment signature: init-time device loss on a software adapter, no demo frame rendered', events
+
+
+def loop_geometry(settings):
+    """Period and step from the settings the demo really runs."""
+    if not isinstance(settings, dict):
+        raise Verdict(FAIL, 'developer demo settings were not observed')
+    if settings.get('mode') != 'loop':
+        raise Verdict(FAIL, 'developer demo does not run a loop preset (mode=%r)' % (settings.get('mode'),))
+    frames = settings.get('durationFrames')
+    if not isinstance(frames, int) or isinstance(frames, bool) or frames < MIN_FRAMES:
+        raise Verdict(FAIL, 'developer demo durationFrames is not a usable loop length: %r' % (frames,))
+    step = max(1, frames // 4)
+    if step % frames == 0:
+        step += 1
+    return {'frames': frames, 'periodMs': round(frames * 1000 / 60), 'stepFrames': step, 'stepMs': round(step * 1000 / 60)}
+
+
+def decoded(png):
+    with Image.open(io.BytesIO(png)) as im:
+        im = im.convert('RGBA')
+        return Image_(im.size, im.tobytes())
+
+
+def changed_pixels(a, b):
+    """Differing RGBA pixels. Different dimensions or inconsistent buffers are a FAIL, never an equal/partial compare."""
+    if a.size != b.size:
+        raise Verdict(FAIL, 'canvas size changed between samples: %r -> %r' % (tuple(a.size), tuple(b.size)))
+    expected = a.size[0] * a.size[1] * 4
+    if len(a.data) != expected or len(b.data) != expected:
+        raise Verdict(FAIL, 'decoded buffer length does not match the image size (%d / %d vs %d)' % (len(a.data), len(b.data), expected))
+    pa, pb = a.data, b.data
+    return sum(1 for i in range(0, expected, 4) if pa[i:i + 4] != pb[i:i + 4])
+
+
+PROBE = r"""(()=>{
+ const S=window.__fxProbe={submits:0,rendered:0,phases:[],settings:null,device:null,events:[],ignoreSeek:false,frozen:false};
+ const T=()=>Math.round(performance.now());
+ const raf=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=cb=>raf(t=>{if(S.frozen)return;cb(t);});
+ addEventListener('error',e=>S.events.push({t:T(),kind:'pageerror',msg:String(e.message)}));
+ addEventListener('unhandledrejection',e=>S.events.push({t:T(),kind:'pageerror',msg:String(e.reason)}));
+ if(window.GPUQueue){const o=GPUQueue.prototype.submit;GPUQueue.prototype.submit=function(...a){S.submits++;return o.apply(this,a);};}
+ for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){if(!C)continue;
+  for(const fn of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const o=C.prototype[fn];if(o)C.prototype[fn]=function(...a){S.submits++;return o.apply(this,a);};}}
+ if(window.GPUAdapter){const rd=GPUAdapter.prototype.requestDevice;GPUAdapter.prototype.requestDevice=async function(...a){
+   const i=this.info||{};const d=await rd.apply(this,a);   // 'this' IS the adapter that produced the app's device
+   S.device={isFallbackAdapter:this.isFallbackAdapter===true,vendor:i.vendor||'',architecture:i.architecture||'',device:i.device||'',description:i.description||''};
+   d.lost.then(l=>S.events.push({t:T(),kind:'lost',msg:l.reason+': '+l.message,ticks:S.rendered}));
+   d.addEventListener('uncapturederror',e=>S.events.push({t:T(),kind:'uncaptured',msg:String(e.error&&e.error.message)}));
+   return d;};}
+ // ignoreSeek is a negative-control knob only: ticks and render calls continue, the scene content does not.
+ // The demo's own tick = runtime.seek(frame/60) followed synchronously by app.render(): that is the displayed phase.
+ let real;Object.defineProperty(globalThis,'FxSandstormRuntime',{configurable:true,get(){return real;},set(v){
+   real=Object.freeze({...v,createSandstorm(...a){const fx=v.createSandstorm(...a);const w=Object.create(fx);
+     const st=a[0]&&a[0].settings;if(st)S.settings={mode:st.mode,durationFrames:st.durationFrames};
+     Object.defineProperty(w,'seek',{value(sec){S.phases.push(Math.round(sec*60));if(!S.ignoreSeek)fx.seek(sec);S.rendered++;}});return w;}});}});
+ let realPose;Object.defineProperty(globalThis,'FxSandstormPose',{configurable:true,get(){return realPose;},set(v){
+   realPose=Object.freeze({...v,seek(...a){if(S.ignoreSeek)return;return v.seek(...a);}});}});
+})();"""
+
+
+class Oracle:
+    """Attach BEFORE navigation: the Playwright clock must be installed first so the probe's rAF wrapper sits on top."""
+
+    def __init__(self, page, progress_timeout_ms=None):
+        self.page = page
+        self.timeout = int(progress_timeout_ms or os.environ.get('DEMO_PROGRESS_TIMEOUT_MS', '8000'))
+        self.pyerr, self.origin = [], None
+        page.on('pageerror', lambda e: self.pyerr.append((time.time() * 1000, str(e))))
+        page.clock.install()
+        page.add_init_script(PROBE)
+
+    def snapshot(self):
+        s = self.page.evaluate('({submits:__fxProbe.submits,rendered:__fxProbe.rendered,phases:__fxProbe.phases.slice(),'
+                               'settings:__fxProbe.settings,device:__fxProbe.device,events:__fxProbe.events.slice()})')
+        if self.origin is None:
+            self.origin = self.page.evaluate('performance.timeOrigin')
+        seen = {e['msg'] for e in s['events'] if e['kind'] == 'pageerror'}
+        for t, m in self.pyerr:                     # Playwright's pageerror stream on the page's time axis
+            if m not in seen:
+                s['events'].append({'t': round(t - self.origin), 'kind': 'pageerror', 'msg': m})
+        s['events'].sort(key=lambda e: e['t'])
+        return s
+
+    def check_environment(self, target, where):
+        s = self.snapshot()
+        if s['events']:
+            status, why, ev = classify(target, s['device'], s['events'], s['rendered'])
+            raise Verdict(status, '%s: %s' % (where, why), {'device': s['device'], 'events': ev})
+        return s
+
+    def assert_animating(self, canvas, target):
+        base = self.snapshot()
+        try:
+            self.page.wait_for_function('b=>window.__fxProbe.rendered>=b+%d' % MIN_TICKS, arg=base['rendered'],
+                                        timeout=self.timeout, polling=250)
+        except Exception:
+            self.check_environment(target, 'no demo frames within %d ms' % self.timeout)
+            now = self.snapshot()
+            raise Verdict(FAIL, 'no demo render progress within %d ms (ticks %d -> %d, GPU calls %d -> %d)' %
+                          (self.timeout, base['rendered'], now['rendered'], base['submits'], now['submits']))
+        self.check_environment(target, 'before pixel comparison')
+        geo = loop_geometry(self.snapshot()['settings'])
+        self.page.clock.pause_at(int(time.time() * 1000) + 5000)
+        self.page.clock.run_for(SETTLE_MS)        # let the demo tick (seek+render) at the paused time before sampling
+        d0, d0b = decoded(canvas.screenshot()), decoded(canvas.screenshot())
+        idle = changed_pixels(d0, d0b)
+        if idle:
+            raise Verdict(FAIL, 'canvas unstable while time is paused (%d px)' % idle)
+        frames = geo['frames']
+        ph0 = self.snapshot()['phases'][-1:]
+        self.page.clock.run_for(geo['stepMs'])
+        s1 = self.snapshot()
+        d1, ph1 = decoded(canvas.screenshot()), s1['phases'][-1:]
+        if not ph0 or not ph1 or ph1[0] % frames == ph0[0] % frames:
+            raise Verdict(FAIL, 'animation time did not advance: displayed phase %s -> %s after %d ms of clock time' %
+                          (ph0[:1], ph1[:1], geo['stepMs']))
+        moved = changed_pixels(d0, d1)
+        if moved == 0:
+            raise Verdict(FAIL, 'developer example is frozen: phase %s -> %s but 0 decoded pixels changed (ticks=%d, GPU calls=%d)' %
+                          (ph0[0], ph1[0], s1['rendered'], s1['submits']))
+        self.page.clock.run_for(geo['periodMs'] - geo['stepMs'])
+        same = None
+        for _ in range(6):                          # bounded search for the SAME phase (rAF granularity)
+            d2, s2 = decoded(canvas.screenshot()), self.snapshot()
+            ph2 = s2['phases'][-1:]
+            if ph2 and ph2[0] % frames == ph0[0] % frames:
+                same = changed_pixels(d0, d2)
+                break
+            self.page.clock.run_for(FRAME_MS)
+        if same is None:
+            raise Verdict(FAIL, 'loop did not return to phase %s after one full period of %d frames (last phase %s)' % (ph0[0], frames, ph2[:1]))
+        if same != 0:
+            raise Verdict(FAIL, 'same phase %s after a full period but %d decoded pixels differ (stale or non-deterministic frame)' % (ph0[0], same))
+        end = self.check_environment(target, 'after pixel comparison')
+        return {'ticksGrewBy': end['rendered'] - base['rendered'], 'gpuCallsGrewBy': end['submits'] - base['submits'],
+                'idleChangedPx': idle, 'loop': geo, 'phaseStart': ph0[0], 'phaseAfterStep': ph1[0],
+                'stepChangedPx': moved, 'samePhaseChangedPx': same, 'device': end['device']}
+
+    def verdict(self, canvas, target):
+        """{'status','reason','evidence'} — never raises for an animation/environment problem."""
+        try:
+            return {'status': PASS, 'reason': None, 'evidence': self.assert_animating(canvas, target)}
+        except Verdict as v:
+            return {'status': v.status, 'reason': v.reason, 'evidence': v.evidence}

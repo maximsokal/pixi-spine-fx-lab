@@ -1,0 +1,56 @@
+{
+  "target": "webgl",
+  "controls": {
+    "rendering-stopped": {
+      "status": "FAIL",
+      "reason": "no demo render progress within 3000 ms (ticks 0 -> 0, GPU calls 1 -> 1)",
+      "evidence": null,
+      "precondition": {
+        "ticksBefore": 0,
+        "ticksAfter2.5s": 0,
+        "reallyStopped": true
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": true
+    },
+    "no-time-advance": {
+      "status": "FAIL",
+      "reason": "animation time did not advance: displayed phase [46] -> [46] after 500 ms of clock time",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'did not advance'",
+      "ok": true
+    },
+    "unchanged-image": {
+      "status": "FAIL",
+      "reason": "developer example is frozen: phase 90 -> 0 but 0 decoded pixels changed (ticks=49, GPU calls=50)",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'frozen'",
+      "ok": true
+    }
+  },
+  "browser": "159.0.8154.6",
+  "normal": {
+    "status": "PASS",
+    "reason": null,
+    "evidence": {
+      "ticksGrewBy": 128,
+      "gpuCallsGrewBy": 236,
+      "idleChangedPx": 0,
+      "loop": {
+        "frames": 120,
+        "periodMs": 2000,
+        "stepFrames": 30,
+        "stepMs": 500
+      },
+      "phaseStart": 72,
+      "phaseAfterStep": 103,
+      "stepChangedPx": 51249,
+      "samePhaseChangedPx": 0,
+      "device": null
+    },
+    "precondition": {}
+  },
+  "status": "PASS"
+}

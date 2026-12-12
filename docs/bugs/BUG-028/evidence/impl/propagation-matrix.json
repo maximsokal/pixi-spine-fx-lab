@@ -1,0 +1,122 @@
+[
+ {
+  "run": "shell-webgl2",
+  "kind": "browser",
+  "candidate-browser.json": "NOT RUN",
+  "candidate-report.json": "NOT RUN",
+  "developer.offline": "NOT RUN",
+  "perBackend": {
+   "webgl": "PASS",
+   "webgpu": "NOT RUN"
+  },
+  "expectedExit": 2
+ },
+ {
+  "run": "chrome-webgl2",
+  "kind": "browser",
+  "candidate-browser.json": "PASS",
+  "candidate-report.json": "PASS",
+  "developer.offline": "PASS",
+  "perBackend": {
+   "webgl": "PASS",
+   "webgpu": "PASS"
+  },
+  "expectedExit": 0
+ },
+ {
+  "run": "chrome-webgpu",
+  "kind": "browser",
+  "candidate-browser.json": "PASS",
+  "candidate-report.json": "PASS",
+  "developer.offline": "PASS",
+  "perBackend": {
+   "webgl": "PASS",
+   "webgpu": "PASS"
+  },
+  "expectedExit": 0
+ },
+ {
+  "run": "nogpu-webgl2",
+  "kind": "browser",
+  "candidate-browser.json": "NOT RUN",
+  "candidate-report.json": "NOT RUN",
+  "developer.offline": "NOT RUN",
+  "perBackend": {
+   "webgl": "PASS",
+   "webgpu": "NOT RUN"
+  },
+  "expectedExit": 2
+ },
+ {
+  "run": "force-b-webgl-fail",
+  "kind": "browser",
+  "candidate-browser.json": "FAIL",
+  "candidate-report.json": "FAIL",
+  "developer.offline": "FAIL",
+  "perBackend": {
+   "webgl": "FAIL",
+   "webgpu": "PASS"
+  },
+  "expectedExit": 1
+ },
+ {
+  "run": "force-b-webgpu-notrun",
+  "kind": "browser",
+  "candidate-browser.json": "NOT RUN",
+  "candidate-report.json": "NOT RUN",
+  "developer.offline": "NOT RUN",
+  "perBackend": {
+   "webgl": "PASS",
+   "webgpu": "NOT RUN"
+  },
+  "expectedExit": 2
+ },
+ {
+  "run": "force-b-mixed",
+  "kind": "browser",
+  "candidate-browser.json": "FAIL",
+  "candidate-report.json": "FAIL",
+  "developer.offline": "FAIL",
+  "perBackend": {
+   "webgl": "FAIL",
+   "webgpu": "NOT RUN"
+  },
+  "expectedExit": 1
+ },
+ {
+  "run": "rel-natural-chrome",
+  "kind": "release",
+  "release-report.json": "PASS",
+  "export.vite": "PASS",
+  "perTarget": {
+   "webgl": "PASS",
+   "webgpu": "PASS"
+  },
+  "reason": "",
+  "expectedExit": 0
+ },
+ {
+  "run": "rel-mixed",
+  "kind": "release",
+  "release-report.json": "FAIL",
+  "export.vite": "FAIL",
+  "perTarget": {
+   "webgl": "FAIL",
+   "webgpu": "NOT RUN"
+  },
+  "reason": "webgl: forced FAIL; webgpu: forced NOT RUN",
+  "expectedExit": 1
+ },
+ {
+  "run": "rel-webgpu-notrun",
+  "kind": "release",
+  "release-report.json": "NOT RUN",
+  "export.vite": "NOT RUN",
+  "perTarget": {
+   "webgl": "PASS",
+   "webgpu": "NOT RUN"
+  },
+  "reason": "webgpu: forced NOT RUN",
+  "expectedExit": 2
+ }
+]

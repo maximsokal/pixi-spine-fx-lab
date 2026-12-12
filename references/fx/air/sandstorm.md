@@ -387,6 +387,9 @@ Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse 
       "scripts/test_sandstorm_developer.cjs",
       "scripts/test_sandstorm_browser.py",
       "scripts/test_sandstorm_release.py",
+      "scripts/developer_demo_oracle.py",
+      "scripts/test_developer_demo_oracle.py",
+      "scripts/test_developer_demo_controls.py",
       "scripts/test_sandstorm_builder.py"
     ],
     "required": [

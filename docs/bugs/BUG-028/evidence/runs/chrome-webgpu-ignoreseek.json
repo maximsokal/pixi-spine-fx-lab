@@ -1,9 +1,0 @@
-{
- "target": "webgpu",
- "scenario": "ignoreseek",
- "browser": "158.0.8127.108",
- "backend_text": "webgpu / cpu-rgba",
- "verdict": "FAIL",
- "reason": "developer example is frozen: phase 116->25 but 0 decoded pixels changed (renders=100)",
- "evidence": null
-}

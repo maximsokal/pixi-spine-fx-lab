@@ -1,0 +1,62 @@
+{
+  "target": "webgpu",
+  "controls": {
+    "rendering-stopped": {
+      "status": "FAIL",
+      "reason": "no demo render progress within 3000 ms (ticks 1 -> 1, GPU calls 4 -> 4)",
+      "evidence": null,
+      "precondition": {
+        "ticksBefore": 1,
+        "ticksAfter2.5s": 1,
+        "reallyStopped": true
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": true
+    },
+    "no-time-advance": {
+      "status": "FAIL",
+      "reason": "animation time did not advance: displayed phase [74] -> [74] after 500 ms of clock time",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'did not advance'",
+      "ok": true
+    },
+    "unchanged-image": {
+      "status": "FAIL",
+      "reason": "developer example is frozen: phase 82 -> 112 but 0 decoded pixels changed (ticks=49, GPU calls=100)",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'frozen'",
+      "ok": true
+    }
+  },
+  "browser": "158.0.8127.108",
+  "normal": {
+    "status": "PASS",
+    "reason": null,
+    "evidence": {
+      "ticksGrewBy": 126,
+      "gpuCallsGrewBy": 252,
+      "idleChangedPx": 0,
+      "loop": {
+        "frames": 120,
+        "periodMs": 2000,
+        "stepFrames": 30,
+        "stepMs": 500
+      },
+      "phaseStart": 25,
+      "phaseAfterStep": 56,
+      "stepChangedPx": 38014,
+      "samePhaseChangedPx": 0,
+      "device": {
+        "isFallbackAdapter": false,
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "",
+        "description": ""
+      }
+    },
+    "precondition": {}
+  },
+  "status": "PASS"
+}

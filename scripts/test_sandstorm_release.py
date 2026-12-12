@@ -30,6 +30,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import developer_demo_oracle as oracle
+
 ROOT = Path(__file__).resolve().parents[1]
 VITE_ID = 'export.vite'
 ARCH_ID = 'architecture.gate'
@@ -129,6 +131,7 @@ def developer_vite(zip_path, target, evidence_dir):
                                            args=['--disable-dev-shm-usage', '--enable-unsafe-webgpu'])
                 try:
                     page = browser.new_page(viewport={'width': 720, 'height': 720})
+                    demo_oracle = oracle.Oracle(page)
                     errors = []
                     page.on('pageerror', lambda e: errors.append(str(e)[:300]))
                     external = []
@@ -139,28 +142,35 @@ def developer_vite(zip_path, target, evidence_dir):
                     page.wait_for_function("['ready','error'].includes(document.getElementById('backend').dataset.state)", timeout=30000)
                     state = page.locator('#backend').get_attribute('data-state')
                     text = page.locator('#backend').inner_text()
+                    base = {'target': target, 'vite': '7.1.12'}
                     if state == 'error':
-                        check(target == 'webgpu' and not probe(page, 'webgpu'),
-                              target + ' developer demo failed: ' + text)
-                        return {'target': target, 'vite': '7.1.12', 'backend': None, 'demo': 'NOT RUN',
-                                'reason': 'WebGPU unavailable: ' + text}
+                        if target == 'webgpu' and not probe(page, 'webgpu'):
+                            return dict(base, backend=None, demo='NOT RUN', status=oracle.NOT_RUN,
+                                        reason='WebGPU unavailable: ' + text)
+                        return dict(base, backend=None, demo='FAIL', status=oracle.FAIL,
+                                    reason=target + ' developer demo failed: ' + text)
                     backend = text.split(' ')[0]
                     check(backend in ('webgl', 'webgl1', 'webgl2', 'webgpu'), target + ' developer demo failed: ' + text)
                     check((target == 'webgpu') == (backend == 'webgpu'), target + ' developer demo fell back to ' + backend)
-                    metrics, first = canvas_metrics(page, evidence_dir / ('vite-canvas-' + target + '.png'))
-                    page.wait_for_timeout(120)
-                    later, second = canvas_metrics(page, evidence_dir / ('vite-canvas-' + target + '-later.png'))
-                    changed = sum(1 for a, b in zip(first, second) if a != b)
-                    check(metrics['nonBackgroundPixels'] > 0, target + ' developer canvas is blank')
-                    check(changed > 0 and metrics != later, target + ' developer example is frozen')
-                    check(not errors, target + ' developer page errors: ' + str(errors))
-                    check(not external, target + ' developer example contacted external hosts: ' + str(external[:3]))
-                    return {'target': target, 'vite': '7.1.12', 'backend': backend,
-                            'canvas': metrics['canvas'],
-                            'nonBackgroundPixels': metrics['nonBackgroundPixels'],
-                            'visiblePixels': metrics['visiblePixels'],
-                            'animated': True, 'changedScreenshotBytes': changed,
-                            'pageErrors': 0, 'externalRequests': 0}
+                    metrics, _first = canvas_metrics(page, evidence_dir / ('vite-canvas-' + target + '.png'))
+                    verdict = demo_oracle.verdict(page.locator('canvas'), target)
+                    result = dict(base, backend=backend, canvas=metrics['canvas'],
+                                  nonBackgroundPixels=metrics['nonBackgroundPixels'], visiblePixels=metrics['visiblePixels'],
+                                  status=verdict['status'], reason=verdict['reason'], animation=verdict['evidence'])
+                    if verdict['status'] == oracle.NOT_RUN:
+                        return dict(result, demo='NOT RUN')
+                    if verdict['status'] != oracle.PASS:
+                        return dict(result, demo='FAIL')
+                    problems = []
+                    if metrics['nonBackgroundPixels'] <= 0:
+                        problems.append('developer canvas is blank')
+                    if errors:
+                        problems.append('developer page errors: ' + str(errors))
+                    if external:
+                        problems.append('developer example contacted external hosts: ' + str(external[:3]))
+                    if problems:
+                        return dict(result, demo='FAIL', status=oracle.FAIL, reason=target + ' ' + '; '.join(problems))
+                    return dict(result, demo='ready', animated=True, pageErrors=0, externalRequests=0)
                 finally:
                     browser.close()
         finally:
@@ -209,19 +219,23 @@ def main():
                              'actual': None, 'tolerance': {}, 'status': 'NOT RUN', 'evidence': [],
                              'reason': 'Skipped by --skip-vite'}
     else:
-        try:
-            vite = {}
-            for target in BACKENDS:
+        vite = {}
+        for target in BACKENDS:
+            try:
                 zip_path = evidence_dir / ('developer-' + target + '.zip')
                 check(zip_path.exists(), 'missing developer ZIP ' + str(zip_path))
                 vite[target] = developer_vite(zip_path, target, evidence_dir)
-            replaced[VITE_ID] = {'id': VITE_ID, 'kind': 'export',
-                                 'expected': 'Both extracted developer projects install, build with Vite 7.1.12 and render offline',
-                                 'actual': vite, 'tolerance': {}, 'status': 'PASS',
-                                 'evidence': [evidence(evidence_dir, 'vite-canvas-' + t + '.png') for t in vite]}
-        except Exception as exc:
-            replaced[VITE_ID] = {'id': VITE_ID, 'kind': 'export', 'expected': 'Vite gate executes',
-                                 'actual': {'error': str(exc)[:500]}, 'tolerance': {}, 'status': 'FAIL', 'evidence': []}
+            except Exception as exc:                    # one failing target never hides the other one
+                vite[target] = {'target': target, 'status': oracle.FAIL, 'reason': str(exc)[:500]}
+        vite_status = oracle.backend_status({t: r.get('status') for t, r in vite.items()}, BACKENDS)
+        replaced[VITE_ID] = {'id': VITE_ID, 'kind': 'export',
+                             'expected': 'Both extracted developer projects install, build with Vite 7.1.12 and render offline',
+                             'actual': vite, 'tolerance': {}, 'status': vite_status,
+                             'evidence': [evidence(evidence_dir, 'vite-canvas-' + t + '.png') for t in vite
+                                          if (evidence_dir / ('vite-canvas-' + t + '.png')).exists()]}
+        if vite_status != oracle.PASS:
+            failed = [t + ': ' + str(r.get('reason')) for t, r in vite.items() if r.get('status') != oracle.PASS]
+            replaced[VITE_ID]['reason'] = '; '.join(failed)[:500]
     try:
         replaced[ARCH_ID] = {'id': ARCH_ID, 'kind': 'lifecycle',
                              'expected': 'dependency-cruiser clean; Knip and Statik findings recorded verbatim for Sandstorm',
@@ -230,11 +244,10 @@ def main():
         replaced[ARCH_ID] = {'id': ARCH_ID, 'kind': 'lifecycle', 'expected': 'Architecture gate executes',
                              'actual': {'error': str(exc)[:500]}, 'tolerance': {}, 'status': 'FAIL', 'evidence': []}
     report['checks'] = [c for c in checks if c['id'] not in replaced] + list(replaced.values())
-    statuses = [c['status'] for c in report['checks']]
-    report['status'] = 'FAIL' if 'FAIL' in statuses else 'NOT RUN' if 'NOT RUN' in statuses else 'PASS'
+    report['status'] = oracle.combine(c.get('status') for c in report['checks'])
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False), encoding='utf-8')
     print(json.dumps({'status': report['status'], 'checks': {k: v['status'] for k, v in replaced.items()}}))
-    return 0 if report['status'] == 'PASS' else 2
+    return oracle.exit_code(report['status'])
 
 
 if __name__ == '__main__':

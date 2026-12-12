@@ -18,6 +18,8 @@ from urllib.parse import unquote, urlsplit
 import zipfile
 from PIL import Image
 
+import developer_demo_oracle as oracle
+
 EFFECT = 'fx.air.sandstorm'
 LAYERS = ('grains', 'haze', 'streaks')
 MODULES = ('curve-core', 'spacing-core', 'color-core', 'sandstorm-field', 'sandstorm-particles',
@@ -183,10 +185,15 @@ def demo_response(z, url):
 
 
 def run_demo(browser, data, target):
+    """One developer demo. Every outcome is a per-backend verdict dict (status PASS / FAIL / NOT RUN); a failing
+    backend never aborts the other one, and NOT RUN is only returned for a proven-unavailable backend or the
+    concrete known environment signature (developer_demo_oracle.classify)."""
     errors, blocked = [], []
+    result = {'target': target, 'backend': None, 'demo': 'FAIL', 'status': oracle.FAIL, 'reason': None}
     with archive(data) as z:
         page = browser.new_page(service_workers='block')
         try:
+            demo_oracle = oracle.Oracle(page)
             page.on('pageerror', lambda e: errors.append(str(e)))
 
             def serve(route):
@@ -203,23 +210,36 @@ def run_demo(browser, data, target):
             state = page.locator('#backend').get_attribute('data-state')
             text = page.locator('#backend').inner_text()
             if state == 'error':
-                # The developer demo is strict about the requested renderer; an
-                # unavailable WebGPU adapter is a NOT RUN, never a fabricated PASS.
-                check(target == 'webgpu' and not probe(page, 'webgpu'), target + ' developer demo failed: ' + text)
-                return {'target': target, 'backend': None, 'demo': 'NOT RUN', 'reason': 'WebGPU unavailable: ' + text}
+                # The developer demo is strict about the requested renderer; only a WebGPU adapter that really
+                # does not exist is a NOT RUN, never a fabricated PASS and never a hidden application error.
+                if target == 'webgpu' and not probe(page, 'webgpu'):
+                    result.update(demo='NOT RUN', status=oracle.NOT_RUN, reason='WebGPU unavailable: ' + text)
+                else:
+                    result['reason'] = target + ' developer demo failed: ' + text
+                return result
             actual = text.split(' ')[0]
-            check(actual == target, target + ' developer demo rendered ' + actual)
+            result['backend'] = actual
+            if actual != target:
+                result['reason'] = target + ' developer demo rendered ' + actual
+                return result
             canvas = page.locator('canvas')
-            check(canvas.count() == 1, 'developer canvas')
-            first = canvas.screenshot()
-            page.wait_for_timeout(150)
-            second = canvas.screenshot()
-            changed = sum(1 for a, b in zip(first, second) if a != b)
-            check(changed > 0, 'developer example is frozen')
-            check(not errors and not blocked, 'developer page/network error: ' + str(errors + blocked))
-            return {'target': target, 'backend': actual, 'demo': 'ready',
-                    'canvas': [canvas.get_attribute('width'), canvas.get_attribute('height')],
-                    'changedScreenshotBytes': changed, 'pageErrors': 0, 'blockedRequests': 0}
+            if canvas.count() != 1:
+                result['reason'] = 'developer canvas'
+                return result
+            verdict = demo_oracle.verdict(canvas, target)
+            result.update(status=verdict['status'], reason=verdict['reason'], animation=verdict['evidence'])
+            if verdict['status'] == oracle.PASS:
+                if errors or blocked:
+                    result.update(status=oracle.FAIL, reason='developer page/network error: ' + str(errors + blocked))
+                else:
+                    result.update(demo='ready', canvas=[canvas.get_attribute('width'), canvas.get_attribute('height')],
+                                  pageErrors=0, blockedRequests=0)
+            elif verdict['status'] == oracle.NOT_RUN:
+                result['demo'] = 'NOT RUN'
+            return result
+        except Exception as e:
+            result.update(status=oracle.FAIL, reason=target + ' developer demo error: ' + str(e)[:300])
+            return result
         finally:
             page.close()
 
@@ -575,9 +595,11 @@ def run(html, backend, output):
                                           'straightAlphaEvidence': max(x['straightAlphaEvidence'] for x in export_metrics),
                                           'visibleFrames': len(visible_frames)},
                                'tolerance': {}, 'status': 'PASS', 'evidence': [evidence('export-frame-10.png')]})
+                demo_status = oracle.backend_status({k: v.get('status') for k, v in report['developerBackends'].items()},
+                                                    ('webgl', 'webgpu'))
                 checks.append({'id': 'developer.offline', 'kind': 'export',
                                'expected': 'Both developer ZIPs carry the exact modules, pins, preset and asset identities',
-                               'actual': report['developerBackends'], 'tolerance': {}, 'status': 'PASS', 'evidence': []})
+                               'actual': report['developerBackends'], 'tolerance': {}, 'status': demo_status, 'evidence': []})
                 wmap = {w['id']: w for w in witnesses}
                 layers_ok = all(wmap['layer.' + k]['status'] == 'PASS' for k in LAYERS)
                 checks.append({'id': 'layers.independent', 'kind': 'numeric',
@@ -585,16 +607,18 @@ def run(html, backend, output):
                                'actual': {'layers': [*LAYERS, 'none'],
                                           'witnesses': {k: wmap['layer.' + k]['status'] for k in LAYERS}},
                                'tolerance': {}, 'status': 'PASS' if layers_ok else 'FAIL', 'evidence': []})
+                check(not report['pageErrors'] and not report['network'], 'final page/network error')
                 fx['checks'] = checks
-                fx['status'] = 'PASS' if all(c['status'] == 'PASS' for c in checks) else ('NOT RUN' if any(c['status'] == 'NOT RUN' for c in checks) else 'FAIL')
+                fx['status'] = oracle.combine(c['status'] for c in checks)
                 fx['sourceCommit'] = source_commit()
                 report['status'] = fx['status']
                 report['limitations'] = ['Developer ESM is exercised by the separate Vite release gate; screenshots require visual review.']
-                check(not report['pageErrors'] and not report['network'], 'final page/network error')
             finally:
                 browser.close()
     except Exception as e:
         report['error'] = str(e)
+        report['status'] = oracle.FAIL     # an exception can never leave a PASS/NOT RUN computed earlier
+        fx['status'] = oracle.FAIL
     finally:
         if fx['checks']:
             (output / 'candidate-report.json').write_text(json.dumps(fx, indent=2, allow_nan=False), encoding='utf-8')
@@ -613,4 +637,4 @@ if __name__ == '__main__':
     args = ap.parse_args()
     result = run(args.html, args.backend, args.output)
     print(json.dumps(result))
-    raise SystemExit(0 if result['status'] == 'PASS' else 2 if result['status'] == 'NOT RUN' else 1)
+    raise SystemExit(oracle.exit_code(result['status']))
