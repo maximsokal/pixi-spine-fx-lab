@@ -1,0 +1,12 @@
+{
+ "fc87c8a": {
+  "covered_button_reported_by_CONTROLS": [],
+  "TABS_ok_for_covered_focus": true
+ },
+ "current": {
+  "covered_button_reported_by_CONTROLS": [
+   "play covered by DIV"
+  ],
+  "TABS_ok_for_covered_focus": false
+ }
+}

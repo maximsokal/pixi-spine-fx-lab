@@ -1,0 +1,1 @@
+python scripts/test_air_layout_browser.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green3/sandstorm.html --editor sandstorm --baseline C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red2/sandstorm.html --json docs/bugs/BUG-002/evidence/fix2-red-layout-sandstorm.json

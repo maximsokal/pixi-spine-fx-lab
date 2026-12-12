@@ -1,0 +1,14 @@
+✔ seeded field is independent of sample order and immutable input (4.3397ms)
+✔ exact loop seam and near-seam continuity for arbitrary authored periods (1.0844ms)
+✔ frame rate does not change common sample times (2.7297ms)
+✔ alpha stays bounded and fades to transparent at vertical edges (5.4434ms)
+✔ zero flow is stationary and zero alpha is transparent (0.3338ms)
+✔ invalid settings and sample inputs fail closed (0.6838ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.5987

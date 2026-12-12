@@ -1,0 +1,13 @@
+✔ authored boundaries, long durations, invalid fractional times (1.4223ms)
+✔ fixed steps replay identically on rewind and loop seam (0.4372ms)
+✔ seek does not double-step; asset selection and mode reset state (0.183ms)
+✔ reject unknown selection and auto-update; recover after pose fault (0.9171ms)
+✔ PNG bake captures animated anchors per frame without modifying live pose (3.0297ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.698

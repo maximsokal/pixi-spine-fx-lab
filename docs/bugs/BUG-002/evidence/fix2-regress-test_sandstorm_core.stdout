@@ -1,0 +1,10 @@
+✔ AIR-06 Blueprint parameter keys, defaults, ranges and export paths mirror the editor preset exactly (10.7621ms)
+✔ Blueprint curves, palettes, phases and layer metadata mirror the editor defaults (1.5167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22.3762

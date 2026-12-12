@@ -1,0 +1,18 @@
+✔ four default layers, optional tendril and bounded immutable settings (12.2568ms)
+✔ layer seeds, offsets, ordering and visibility never perturb siblings (3.0765ms)
+✔ loop samples repeat exactly at authored times and seek order is independent (3.8094ms)
+✔ nonworld anchors are resolved once per frame; missing and disabled anchors hide only owned layers (1.154ms)
+✔ one-shot is causal and transparent at final authored sample even with negative offsets (0.6839ms)
+✔ straight RGBA composition agrees with independent source-over oracle (0.5323ms)
+✔ bounded raster is deterministic straight RGBA with no hidden RGB at zero alpha (6.925ms)
+✔ strict validation rejects malformed presets and duplicate stable IDs (1.997ms)
+✔ browser-global loading gives identical CPU output without Node imports (9.6648ms)
+✔ eight layers are supported and ordering affects composition but not individual samples (1.0291ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.6147

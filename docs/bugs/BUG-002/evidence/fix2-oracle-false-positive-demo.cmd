@@ -1,0 +1,1 @@
+python docs/bugs/BUG-002/evidence/tools/oracle_false_positive_demo.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/old_oracle.py scripts/test_air_layout_browser.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green4/fog.html

@@ -33,10 +33,15 @@ CONTROLS = '''()=>{const root=document.getElementById('controls');
  const list=[...root.querySelectorAll('input,select,button,textarea,summary')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])')||e.tagName==='SUMMARY');
  const bad=[];let n=0;
  for(const e of list){e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();n++;
+  // scrollIntoView also scrolls overflow:hidden containers, which a user cannot do: such a control is not reachable.
+  let hiddenScroll=null;for(let a=e.parentElement;a;a=a.parentElement){const cs=getComputedStyle(a);if(/hidden|clip/.test(cs.overflowX+' '+cs.overflowY)&&(a.scrollTop>0||a.scrollLeft>0)){hiddenScroll=a;break;}}
+  if(hiddenScroll){bad.push((e.id||e.tagName)+' is only reachable by scrolling an overflow:hidden ancestor ('+(hiddenScroll.id||hiddenScroll.tagName)+')');continue;}
   const x=r.left+r.width/2,y=r.top+r.height/2;
   if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight)){bad.push((e.id||e.tagName)+' outside the window');continue;}
-  const t=document.elementFromPoint(x,y);if(!(t&&(t===e||e.contains(t)||t.contains(e)||t.closest('label')===e.closest('label'))))bad.push((e.id||e.tagName)+' covered by '+(t&&(t.id||t.tagName)));}
+  const t=document.elementFromPoint(x,y);if(!(t&&(t===e||e.contains(t))))bad.push((e.id||e.tagName)+' covered by '+(t?(t.id||t.tagName):'nothing'));}
  return {count:n,bad};}'''
+
+RESET_SCROLL = "()=>{window.scrollTo(0,0);const s=document.querySelector('section.viewport');s.scrollLeft=0;s.scrollTop=0;}"
 
 CORNER = '''c=>{const el=document.getElementById('preview'),cv=el.querySelector('canvas');
  const [b,i]=({tl:['start','start'],tr:['start','end'],bl:['end','start'],br:['end','end']})[c];
@@ -48,7 +53,7 @@ CORNER = '''c=>{const el=document.getElementById('preview'),cv=el.querySelector(
 TABS = '''()=>{const e=document.activeElement;if(!e||e===document.body)return {ok:true,id:'body'};const r=e.getBoundingClientRect();
  const x=r.left+r.width/2,y=r.top+r.height/2;const inside=x>=0&&y>=0&&x<innerWidth&&y<innerHeight;
  const t=inside?document.elementFromPoint(x,y):null;
- return {ok:inside&&!!t&&(t===e||e.contains(t)||t.contains(e)||t.closest('label')===e.closest('label')),id:e.id||e.tagName,rect:[r.left,r.top,r.width,r.height]};}'''
+ return {ok:inside&&!!t&&(t===e||e.contains(t)),id:e.id||e.tagName,rect:[r.left,r.top,r.width,r.height],top:t?(t.id||t.tagName):'nothing'};}'''
 
 
 class Report:
@@ -132,31 +137,67 @@ def scenarios(browser, html, baseline, rep):
                 page.close()
         rep.run('window %dx%d' % size, window)
 
-    # Zoom: normal scale is visible at once, an enlarged preview stays reachable at every corner.
-    def zoom():
-        size = (960, 640)
-        page, errors = open_page(browser, html, size)
+    # Zoom: normal scale is visible at once, an enlarged preview stays reachable at all four corners (no negative overflow).
+    for size in ((700, 900), (780, 900), (781, 900), (960, 640)):
+        def zoom(size=size):
+            page, errors = open_page(browser, html, size)
+            try:
+                out = []
+                for z in ('.5', '1', '1.5'):
+                    page.select_option('#zoom', z)
+                    page.wait_for_timeout(150)
+                    width = page.evaluate("()=>document.getElementById('preview').getBoundingClientRect().width")
+                    need(abs(width - 512 * float(z)) < 1 or z == '1', 'zoom %s changed the preview size to %.0f px (the zoom keeps 512 x factor)' % (z, width))
+                    if z != '1.5':
+                        check_visible(page, size, 'zoom %s' % z)
+                        out.append('zoom %s fully visible' % z)
+                    else:
+                        left = page.evaluate("()=>{const s=document.querySelector('section.viewport');s.scrollLeft=0;return [document.getElementById('preview').getBoundingClientRect().left,s.getBoundingClientRect().left]}")
+                        need(left[0] >= left[1] - 0.5, 'zoom 1.5: the preview starts at x=%.1f, left of its container (x=%.1f) at scrollLeft=0' % (left[0], left[1]))
+                        for corner in ('tl', 'tr', 'bl', 'br'):
+                            page.evaluate(RESET_SCROLL)
+                            bad = page.evaluate(CORNER, corner)
+                            need(bad is None, 'zoom 1.5 at %dx%d: %s' % (size[0], size[1], bad))
+                        out.append('zoom 1.5 width %.0f px, 4 corners reachable' % width)
+                need(not errors, 'page errors: %s' % errors)
+                return '; '.join(out)
+            finally:
+                page.close()
+        rep.run('zoom 50%%/100%%/150%% corners at %dx%d' % size, zoom)
+
+    # Negative controls: each oracle must reject a control that is deliberately covered, clipped or off-screen,
+    # otherwise a pass proves nothing. These scenarios do not depend on the layout under test.
+    def oracle_negative_controls():
+        page, errors = open_page(browser, html, (1280, 800))
         try:
-            out = []
-            for z in ('.5', '1', '1.5'):
-                page.select_option('#zoom', z)
-                page.wait_for_timeout(150)
-                width = page.evaluate("()=>document.getElementById('preview').getBoundingClientRect().width")
-                need(abs(width - 512 * float(z)) < 1 or z == '1', 'zoom %s changed the preview size to %.0f px (the zoom keeps 512 x factor)' % (z, width))
-                if z != '1.5':
-                    check_visible(page, size, 'zoom %s' % z)
-                    out.append('zoom %s fully visible' % z)
-                else:
-                    for corner in ('tl', 'tr', 'bl', 'br'):
-                        page.evaluate('()=>{window.scrollTo(0,0)}')
-                        bad = page.evaluate(CORNER, corner)
-                        need(bad is None, 'zoom 1.5: ' + str(bad))
-                    out.append('zoom 1.5 reachable at 4 corners')
-            need(not errors, 'page errors: %s' % errors)
-            return '; '.join(out)
+            page.locator('details').evaluate_all('(els)=>els.forEach(e=>e.open=true)')
+            clean = page.evaluate(CONTROLS)
+            need(not clean['bad'], 'clean page already reports problems: %s' % clean['bad'][:4])
+            # 1. covered by an overlay
+            page.evaluate("""()=>{const b=document.getElementById('play');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();
+              const o=document.createElement('div');o.id='negOverlay';o.style.cssText='position:fixed;z-index:2147483647;background:#f00;left:'+(r.left-2)+'px;top:'+(r.top-2)+'px;width:'+(r.width+4)+'px;height:'+(r.height+4)+'px';document.body.append(o);}""")
+            res = page.evaluate(CONTROLS)
+            need(any(x.startswith('play ') for x in res['bad']), 'CONTROLS accepted a covered #play button: %s' % res['bad'][:4])
+            page.evaluate("()=>{document.getElementById('play').scrollIntoView({block:'center'});document.getElementById('play').focus();}")
+            tab = page.evaluate(TABS)
+            need(tab['id'] == 'play' and tab['ok'] is False, 'TABS accepted a covered focused button: %s' % tab)
+            page.evaluate("()=>document.getElementById('negOverlay').remove()")
+            # 2. clipped by an ancestor with overflow:hidden
+            page.evaluate("()=>{const d=document.getElementById('bakePng').closest('details');d.id='negClip';d.style.cssText='max-height:12px;overflow:hidden';}")
+            res = page.evaluate(CONTROLS)
+            need(any(x.startswith('bakePng ') for x in res['bad']), 'CONTROLS accepted a clipped #bakePng button: %s' % res['bad'][:4])
+            page.evaluate("()=>{document.getElementById('negClip').scrollTop=0;const e=document.getElementById('bakePng');e.focus({preventScroll:true});}")
+            tab = page.evaluate(TABS)
+            need(tab['id'] == 'bakePng' and tab['ok'] is False, 'TABS accepted a clipped focused button: %s' % tab)
+            page.evaluate("()=>document.getElementById('negClip').style.cssText=''")
+            # 3. positioned outside the window
+            page.evaluate("()=>{const d=document.getElementById('developerWebgl');d.style.cssText='position:fixed;left:-900px;top:10px';}")
+            res = page.evaluate(CONTROLS)
+            need(any(x.startswith('developerWebgl ') for x in res['bad']), 'CONTROLS accepted an off-screen button: %s' % res['bad'][:4])
+            return 'covered, clipped and off-screen controls are all rejected by CONTROLS and TABS'
         finally:
             page.close()
-    rep.run('zoom 50%/100%/150% at 960x640', zoom)
+    rep.run('oracle negative controls (covered / clipped / off-screen)', oracle_negative_controls)
 
     # Keyboard: every Tab stop is visible (the browser must be able to scroll it into view).
     def keyboard():

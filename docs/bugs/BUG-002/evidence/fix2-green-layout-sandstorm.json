@@ -1,0 +1,96 @@
+{
+ "editor": "sandstorm",
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\green4\\sandstorm.html",
+ "htmlSha256": "1a1f8e40814219f571ea3205d56d574f4bd181aa4ae0ca7d5d002a44d5b9d096",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "baselineSha256": "ce98501c91db706c321e384e78998797a23bcad7f8500b3046f7cacc11044c97",
+ "browser": "159.0.8154.6",
+ "checks": [
+  {
+   "name": "window 960x640",
+   "status": "PASS",
+   "detail": "2-col: preview top 76, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1280x800",
+   "status": "PASS",
+   "detail": "2-col: preview top 148, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1440x1000",
+   "status": "PASS",
+   "detail": "2-col: preview top 248, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1920x1080",
+   "status": "PASS",
+   "detail": "2-col: preview top 288, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 781x900",
+   "status": "PASS",
+   "detail": "2-col: preview top 273, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 780x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 196 reachable, panel scroll False"
+  },
+  {
+   "name": "window 700x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 196 reachable, panel scroll False"
+  },
+  {
+   "name": "zoom 50%/100%/150% corners at 700x900",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable"
+  },
+  {
+   "name": "zoom 50%/100%/150% corners at 780x900",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable"
+  },
+  {
+   "name": "zoom 50%/100%/150% corners at 781x900",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable"
+  },
+  {
+   "name": "zoom 50%/100%/150% corners at 960x640",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable"
+  },
+  {
+   "name": "oracle negative controls (covered / clipped / off-screen)",
+   "status": "PASS",
+   "detail": "covered, clipped and off-screen controls are all rejected by CONTROLS and TABS"
+  },
+  {
+   "name": "keyboard Tab order at 1280x800",
+   "status": "PASS",
+   "detail": "171 Tab stops checked"
+  },
+  {
+   "name": "window resizes without reload",
+   "status": "PASS",
+   "detail": "1920x1080 -> 960x640 -> 1280x800 -> 781x900 -> 780x900 -> 700x900 -> 1440x1000 -> 960x640"
+  },
+  {
+   "name": "rendered canvas is identical to the baseline build",
+   "status": "PASS",
+   "detail": "canvas backing store identical, sha256 600c373779c27bd6"
+  }
+ ],
+ "summary": {
+  "PASS": 15,
+  "FAIL": 0,
+  "ERROR": 0
+ },
+ "exitCode": 0
+}

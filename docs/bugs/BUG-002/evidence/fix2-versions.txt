@@ -1,0 +1,1 @@
+base for this fix: fc87c8a; node v24.22.3; Python 3.13.7; playwright 1.65.3; Chromium 159.0.8154.6 headless shell, software GL

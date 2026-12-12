@@ -1,0 +1,15 @@
+✔ new defaults carry authored density and falloff curves (2.7593ms)
+✔ density curve changes actual alpha without moving or recoloring a layer (2.0608ms)
+✔ falloff multiplies actual field in layer-local coordinates including rotation (1.3129ms)
+✔ linear, stepped and Bezier use shared curve evaluation (0.8477ms)
+✔ loop endpoints cannot introduce an alpha jump including stepped last segments (1.8571ms)
+✔ optional bank palette affects straight RGB and alpha with loop-safe sampling (2.3459ms)
+✔ legacy settings retain constant appearance and invalid bindings fail closed (1.7779ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.2236

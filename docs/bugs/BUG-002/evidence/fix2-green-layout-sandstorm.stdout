@@ -1,0 +1,16 @@
+PASS  window 960x640 2-col: preview top 76, controls 196 reachable, panel scroll True
+PASS  window 1280x800 2-col: preview top 148, controls 196 reachable, panel scroll True
+PASS  window 1440x1000 2-col: preview top 248, controls 196 reachable, panel scroll True
+PASS  window 1920x1080 2-col: preview top 288, controls 196 reachable, panel scroll True
+PASS  window 781x900 2-col: preview top 273, controls 196 reachable, panel scroll True
+PASS  window 780x900 1-col: preview top 76, controls 196 reachable, panel scroll False
+PASS  window 700x900 1-col: preview top 76, controls 196 reachable, panel scroll False
+PASS  zoom 50%/100%/150% corners at 700x900 zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable
+PASS  zoom 50%/100%/150% corners at 780x900 zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable
+PASS  zoom 50%/100%/150% corners at 781x900 zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable
+PASS  zoom 50%/100%/150% corners at 960x640 zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 width 768 px, 4 corners reachable
+PASS  oracle negative controls (covered / clipped / off-screen) covered, clipped and off-screen controls are all rejected by CONTROLS and TABS
+PASS  keyboard Tab order at 1280x800 171 Tab stops checked
+PASS  window resizes without reload 1920x1080 -> 960x640 -> 1280x800 -> 781x900 -> 780x900 -> 700x900 -> 1440x1000 -> 960x640
+PASS  rendered canvas is identical to the baseline build canvas backing store identical, sha256 600c373779c27bd6
+{"summary": {"PASS": 15, "FAIL": 0, "ERROR": 0}, "exitCode": 0, "htmlSha256": "1a1f8e40814219f571ea3205d56d574f4bd181aa4ae0ca7d5d002a44d5b9d096", "editor": "sandstorm"}

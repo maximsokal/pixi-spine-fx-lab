@@ -1,0 +1,14 @@
+✔ strict preset roundtrip retains quality, curves, palettes and independent layers (109.6137ms)
+✔ invalid configuration and a failed adapter do not commit session state (43.6999ms)
+✔ authored 60 fps playback, loop boundary, seek and one-shot terminal (33.5807ms)
+✔ stable layer IDs, duplication, ordering and hard limits (337.832ms)
+✔ offline atlas binding rejects ambiguous, traversal, duplicate and missing pages (0.7464ms)
+✔ Spine version and input size validation fail closed (0.6696ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 535.3396

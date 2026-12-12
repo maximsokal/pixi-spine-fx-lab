@@ -1,0 +1,14 @@
+✔ spacing curve uses explicit normalized path and physical px value (2.0048ms)
+✔ loop density edits either endpoint without changing unrelated keys or original object (0.2831ms)
+✔ mount binds four independent curve domains and two palette editors (0.5795ms)
+✔ curve callbacks preserve sibling state and restore rejected candidate (1.3076ms)
+✔ palette preset rebinding preserves parameter key and lock stops writes (0.2643ms)
+✔ disabled appearance and wisps do not mount hidden controls (0.1866ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.1374
