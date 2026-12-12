@@ -18,9 +18,11 @@
   const doc=env.document,$=name=>doc.getElementById(name);
   let session=H.createSession(H.demo());
   let selectedClip=null,selectedSwatch=null,previewIndex=0,busy=false,dead=false;
-  // Session replacements (demo materialisation, file loads) are asynchronous. Each one takes a ticket; only the newest
-  // ticket may apply its result, and edits/exports are refused while any replacement is still in flight.
-  let epoch=0,loading=0;
+  // Session replacements (demo materialisation, file reads/loads) are asynchronous. A ticket is taken synchronously when
+  // the user action starts, before the first await, so ticket order is action order. Only the newest ticket may change
+  // the document, status or readiness (results and errors alike); edits/exports are refused only while the newest
+  // ticket is in flight, so finishing an older operation neither blocks nor unblocks anything.
+  let epoch=0,pending=0;
   let memo={doc:null,sheet:null,variant:null,palette:null};
   let fixtures={};
   try{fixtures=JSON.parse($('fixtureData').textContent||'{}');}catch{fixtures={};}
@@ -42,7 +44,7 @@
    renderAll();
   }
   function waiting(){
-   if(loading>0){status('Sheet is still loading; try again in a moment',true);return true;}
+   if(pending!==0){status('Sheet is still loading; try again in a moment',true);return true;}
    return false;
   }
   function run(label,fn,options){
@@ -319,9 +321,10 @@
    finally{busy=false;}
   }
   // Applies `produce()` as the new session unless the editor was destroyed or a newer replacement started meanwhile.
-  // Resolves to the produced value, or null when the result was discarded; errors propagate to the caller.
+  // Resolves to the produced value, or null when the result was discarded. An error of the newest replacement
+  // propagates to the caller; a stale or post-destroy error is dropped without touching state.
   async function replaceSession(produce,message){
-   const ticket=++epoch;loading++;
+   const ticket=++epoch;pending=ticket;
    try{
     const next=await produce();
     if(dead||ticket!==epoch)return null;
@@ -329,10 +332,14 @@
     selectedClip=null;previewIndex=0;memo={doc:null,sheet:null,variant:null,palette:null};
     refresh();status(message(next));
     return next;
-   }finally{loading--;}
+   }catch(e){
+    if(dead||ticket!==epoch)return null;
+    throw e;
+   }finally{if(pending===ticket)pending=0;}
   }
+  const decodeSheet=(name,getBytes)=>async()=>{const sheet=await H.ingestSheet({bytes:await getBytes(),name});return {sheet,document:H.createDocument({sheet})};};
   async function loadSheet(bytes,name){
-   const next=await replaceSession(async()=>{const sheet=await H.ingestSheet({bytes,name});return {sheet,document:H.createDocument({sheet})};},()=>'Loaded '+name);
+   const next=await replaceSession(decodeSheet(name,()=>bytes),()=>'Loaded '+name);
    return next&&next.sheet;
   }
   function renderFixtures(){
@@ -379,10 +386,9 @@
   $('sheetFile').onchange=()=>{
    const file=$('sheetFile').files&&$('sheetFile').files[0];
    if(!file)return;
-   return (async()=>{
-    try{await loadSheet(new Uint8Array(await file.arrayBuffer()),file.name);}
-    catch(e){status(e.message,true);}
-   })();
+   // The ticket is taken here, synchronously, before the file is read.
+   return replaceSession(decodeSheet(file.name,async()=>new Uint8Array(await file.arrayBuffer())),()=>'Loaded '+file.name)
+    .then(()=>{},e=>{status(e.message,true);});
   };
   $('loadFixture').onclick=()=>{loadFixture().catch(e=>status(e.message,true));};
   $('loadDemo').onclick=()=>{loadDemo();};

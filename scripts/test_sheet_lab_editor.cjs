@@ -322,3 +322,98 @@ test('destroy() before the async result: nothing is applied, rendered or reporte
  A.equal(await f.editor.ready,false);
  A.equal(f.editor.session,session);A.equal(f.nodes.status.textContent,status);
 });
+
+// ---- BUG-004 follow-up: tickets follow action order (taken before the first await) and stale outcomes are inert ----
+const pngFile=(name,bytes=fixtureBytes)=>{
+ let resolve,reject;
+ const read=new Promise((res,rej)=>{resolve=res;reject=rej;});
+ return {file:{name,arrayBuffer:()=>read},finish:()=>resolve(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),fail:error=>reject(error)};
+};
+const pick=(f,picked)=>{f.nodes.sheetFile.files=[picked.file];return f.nodes.sheetFile.onchange();};
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('RED 1: an older user PNG whose read finishes after a later Load Demo does not overwrite it',async()=>{
+ const f=fixture();A.equal(await f.editor.ready,true);
+ const old=pngFile('older-selection.png');
+ const picking=pick(f,old);                              // read of the older PNG is still pending
+ A.equal(await f.editor.loadDemo('Loaded demo sheet'),true);
+ const afterNew=f.editor.document.source.name,applied=f.editor.session;
+ A.equal(afterNew,'demo-sheet');
+ old.finish();await picking;await flush();
+ A.equal(f.editor.document.source.name,'demo-sheet','late older read did not replace the newer demo');
+ A.equal(f.editor.session,applied);
+ A.equal(f.nodes.status.textContent,'Loaded demo sheet');A.equal(f.nodes.status.dataset.error,'false');
+ f.editor.destroy();
+});
+
+test('RED 2: a stale encoding error neither marks ready=false, blocks export nor overwrites the new status',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const ok=pngFile('user.png');
+ const picking=pick(f,ok);ok.finish();await picking;
+ A.equal(f.editor.document.source.name,'user.png');
+ A.equal(f.nodes.status.textContent,'Loaded user.png');
+ A.ok(f.editor.exportJson(),'export of the new PNG is available while the old demo encode is still running');
+ const status=f.nodes.status.textContent;
+ d.waiting[0].fail(Error('old encoder exploded'));
+ A.equal(await f.editor.ready,true,'a superseded startup demo does not report failure');
+ A.equal(f.nodes.status.textContent,status,'stale error left the status alone');A.equal(f.nodes.status.dataset.error,'false');
+ A.ok(f.editor.exportJson(),'export still available after the stale error');
+ A.equal(f.editor.document.source.name,'user.png');
+ f.editor.destroy();
+});
+
+test('reverse completion: of two file reads the newer one wins whichever finishes last',async()=>{
+ for(const newerFirst of [true,false]){
+  const f=fixture();await f.editor.ready;
+  const a=pngFile('first.png'),b=pngFile('second.png');
+  const pa=pick(f,a),pb=pick(f,b);
+  if(newerFirst){b.finish();await pb;a.finish();await pa;}else{a.finish();await pa;b.finish();await pb;}
+  await flush();
+  A.equal(f.editor.document.source.name,'second.png',newerFirst?'newer finished first':'older finished first');
+  A.equal(f.nodes.status.textContent,'Loaded second.png');
+  f.editor.destroy();
+ }
+});
+
+test('an older operation finishing does not unblock the newest one (editing follows the current load only)',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const read=pngFile('later.png');const picking=pick(f,read);       // newest ticket: file read
+ d.waiting[0].release();await flush();                              // the older demo encode finishes
+ f.nodes.clipId.value='walk';f.nodes.clipFrames.value='0-0';
+ const before=f.editor.document;f.nodes.addClip.onclick();
+ A.equal(f.editor.document,before,'still waiting for the newest load');
+ A.ok(f.nodes.status.textContent.includes('loading'));
+ A.equal(f.editor.exportJson(),null);
+ read.finish();await picking;
+ A.equal(f.editor.document.source.name,'later.png');
+ A.ok(f.editor.exportJson(),'export available once the newest load is done');
+ f.editor.destroy();
+});
+
+test('the current load failing is reported, unblocks the editor and keeps the previous sheet; an older success cannot replace it',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const bad=pngFile('broken.png');const picking=pick(f,bad);
+ bad.fail(Error('read failed'));await picking;
+ A.equal(f.nodes.status.dataset.error,'true');A.equal(f.nodes.status.textContent,'read failed');
+ f.nodes.clipId.value='walk';f.nodes.clipFrames.value='0-3';f.nodes.addClip.onclick();
+ A.ok(f.nodes.status.textContent!=='Sheet is still loading; try again in a moment','not blocked after the current load failed');
+ const status=f.nodes.status.textContent,session=f.editor.session;
+ d.waiting[0].release();await flush();
+ A.equal(await f.editor.ready,true,'older demo result is superseded by the newer (failed) action');
+ A.equal(f.editor.session,session,'the older demo did not slip in');
+ A.equal(f.editor.session.sheet.bytes,null,'previous synchronous demo kept');
+ A.equal(f.nodes.status.textContent,status);
+ f.editor.destroy();
+});
+
+test('destroy() during a file read: a late result or error changes nothing',async()=>{
+ for(const outcome of ['finish','fail']){
+  const f=fixture();await f.editor.ready;
+  const late=pngFile('late.png');const picking=pick(f,late);
+  const session=f.editor.session,status=f.nodes.status.textContent;
+  f.editor.destroy();
+  if(outcome==='finish')late.finish();else late.fail(Error('after destroy'));
+  await picking;await flush();
+  A.equal(f.editor.session,session,outcome);A.equal(f.nodes.status.textContent,status,outcome);
+ }
+});
