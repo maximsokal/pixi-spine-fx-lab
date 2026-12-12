@@ -24,6 +24,7 @@ STATUSES = (PASS, FAIL, NOT_RUN)
 SOFTWARE = re.compile(r'swiftshader|llvmpipe|software|lavapipe', re.I)
 LOST_KNOWN = re.compile(r'A valid external Instance reference no longer exists')
 COPY_KNOWN = re.compile(r'copyExternalImageToTexture.*Failed to copy content from external image', re.S)
+UNAVAILABLE_TEXT = re.compile(r'^Renderer mismatch: webgl\d?$')   # the developer demo's strict-renderer error when WebGPU is absent
 MIN_TICKS = 3
 MIN_FRAMES = 8
 SETTLE_MS = 20
@@ -88,6 +89,35 @@ def classify(target, device, events, renders=0):
     return NOT_RUN, 'known software-WebGPU environment signature: init-time device loss on a software adapter, no demo frame rendered', events
 
 
+def guard_not_run(status, page_errors=(), blocked=()):
+    """NOT RUN justifies only the environment problem itself. Whatever else went wrong on the page - a request that had
+    to be blocked (missing required resource or external host) or a page error other than the known copy failure that
+    follows the device loss - turns it into FAIL. Returns (status, reason)."""
+    if status != NOT_RUN:
+        return status, None
+    if blocked:
+        return FAIL, 'environment problem does not excuse blocked/external or missing-resource requests: %s' % list(blocked)[:3]
+    unknown = [e for e in page_errors if not COPY_KNOWN.search(str(e))]
+    if unknown:
+        return FAIL, 'environment problem does not excuse an independent page error: %s' % str(unknown[0])[:200]
+    return NOT_RUN, None
+
+
+def unavailable_status(target, text, adapter_present, page_errors=(), blocked=()):
+    """The demo reached state=error. (status, reason): NOT RUN only if WebGPU was requested, no adapter exists, the page
+    says exactly what the demo says for a missing WebGPU, and nothing else went wrong; every other error is a FAIL."""
+    if target != 'webgpu':
+        return FAIL, '%s developer demo failed: %s' % (target, text)
+    if adapter_present:
+        return FAIL, 'webgpu developer demo failed although a WebGPU adapter exists: %s' % text
+    if not UNAVAILABLE_TEXT.match(str(text).strip()):
+        return FAIL, 'webgpu developer demo failed with an error that is not the missing-WebGPU message: %s' % text
+    status, why = guard_not_run(NOT_RUN, page_errors, blocked)
+    if status == NOT_RUN:
+        return NOT_RUN, 'WebGPU unavailable: %s' % text
+    return status, why
+
+
 def loop_geometry(settings):
     """Period and step from the settings the demo really runs."""
     if not isinstance(settings, dict):
@@ -121,7 +151,10 @@ def changed_pixels(a, b):
 
 
 PROBE = r"""(()=>{
- const S=window.__fxProbe={submits:0,rendered:0,phases:[],settings:null,device:null,events:[],ignoreSeek:false,frozen:false};
+ // rendered = demo ticks whose app.render() RETURNED after a runtime.seek and did real GPU work on a live device/context
+ // (WebGPU: queue.submit grew during the render, device not lost; WebGL: context not lost). A seek alone is not a render.
+ const S=window.__fxProbe={submits:0,rendered:0,renders:0,seeks:0,phases:[],settings:null,device:null,events:[],ignoreSeek:false,frozen:false,
+   deviceLost:false,seekPhase:null,pendingSeek:false};
  const T=()=>Math.round(performance.now());
  const raf=window.requestAnimationFrame.bind(window);
  window.requestAnimationFrame=cb=>raf(t=>{if(S.frozen)return;cb(t);});
@@ -133,7 +166,7 @@ PROBE = r"""(()=>{
  if(window.GPUAdapter){const rd=GPUAdapter.prototype.requestDevice;GPUAdapter.prototype.requestDevice=async function(...a){
    const i=this.info||{};const d=await rd.apply(this,a);   // 'this' IS the adapter that produced the app's device
    S.device={isFallbackAdapter:this.isFallbackAdapter===true,vendor:i.vendor||'',architecture:i.architecture||'',device:i.device||'',description:i.description||''};
-   d.lost.then(l=>S.events.push({t:T(),kind:'lost',msg:l.reason+': '+l.message,ticks:S.rendered}));
+   d.lost.then(l=>{S.deviceLost=true;S.events.push({t:T(),kind:'lost',msg:l.reason+': '+l.message,ticks:S.rendered});});
    d.addEventListener('uncapturederror',e=>S.events.push({t:T(),kind:'uncaptured',msg:String(e.error&&e.error.message)}));
    return d;};}
  // ignoreSeek is a negative-control knob only: ticks and render calls continue, the scene content does not.
@@ -141,7 +174,17 @@ PROBE = r"""(()=>{
  let real;Object.defineProperty(globalThis,'FxSandstormRuntime',{configurable:true,get(){return real;},set(v){
    real=Object.freeze({...v,createSandstorm(...a){const fx=v.createSandstorm(...a);const w=Object.create(fx);
      const st=a[0]&&a[0].settings;if(st)S.settings={mode:st.mode,durationFrames:st.durationFrames};
-     Object.defineProperty(w,'seek',{value(sec){S.phases.push(Math.round(sec*60));if(!S.ignoreSeek)fx.seek(sec);S.rendered++;}});return w;}});}});
+     Object.defineProperty(w,'seek',{value(sec){S.seeks++;S.seekPhase=Math.round(sec*60);S.pendingSeek=true;if(!S.ignoreSeek)fx.seek(sec);}});return w;}});}});
+ // The demo tick is runtime.seek(...) then app.render(): count the render when it has actually completed.
+ let realPixi;Object.defineProperty(globalThis,'PIXI',{configurable:true,get(){return realPixi;},set(v){realPixi=v;
+   const P=v&&v.Application&&v.Application.prototype;if(!P||P.__fxProbed||typeof P.render!=='function')return;
+   const o=P.render;P.__fxProbed=true;
+   P.render=function(...a){const before=S.submits;const r=o.apply(this,a);   // an exception propagates and is not counted
+     S.renders++;
+     const gl=this.renderer&&this.renderer.gl;
+     const alive=gl?!(gl.isContextLost&&gl.isContextLost()):(!S.deviceLost&&S.submits>before);
+     if(S.pendingSeek&&alive){S.phases.push(S.seekPhase);S.rendered++;}
+     S.pendingSeek=false;return r;};}});
  let realPose;Object.defineProperty(globalThis,'FxSandstormPose',{configurable:true,get(){return realPose;},set(v){
    realPose=Object.freeze({...v,seek(...a){if(S.ignoreSeek)return;return v.seek(...a);}});}});
 })();"""
@@ -159,7 +202,7 @@ class Oracle:
         page.add_init_script(PROBE)
 
     def snapshot(self):
-        s = self.page.evaluate('({submits:__fxProbe.submits,rendered:__fxProbe.rendered,phases:__fxProbe.phases.slice(),'
+        s = self.page.evaluate('({submits:__fxProbe.submits,rendered:__fxProbe.rendered,renders:__fxProbe.renders,seeks:__fxProbe.seeks,phases:__fxProbe.phases.slice(),'
                                'settings:__fxProbe.settings,device:__fxProbe.device,events:__fxProbe.events.slice()})')
         if self.origin is None:
             self.origin = self.page.evaluate('performance.timeOrigin')
@@ -185,8 +228,8 @@ class Oracle:
         except Exception:
             self.check_environment(target, 'no demo frames within %d ms' % self.timeout)
             now = self.snapshot()
-            raise Verdict(FAIL, 'no demo render progress within %d ms (ticks %d -> %d, GPU calls %d -> %d)' %
-                          (self.timeout, base['rendered'], now['rendered'], base['submits'], now['submits']))
+            raise Verdict(FAIL, 'no demo render progress within %d ms (completed renders %d -> %d, seeks %d -> %d, GPU calls %d -> %d)' %
+                          (self.timeout, base['rendered'], now['rendered'], base['seeks'], now['seeks'], base['submits'], now['submits']))
         self.check_environment(target, 'before pixel comparison')
         geo = loop_geometry(self.snapshot()['settings'])
         self.page.clock.pause_at(int(time.time() * 1000) + 5000)
@@ -231,3 +274,10 @@ class Oracle:
             return {'status': PASS, 'reason': None, 'evidence': self.assert_animating(canvas, target)}
         except Verdict as v:
             return {'status': v.status, 'reason': v.reason, 'evidence': v.evidence}
+
+    def finalize(self, verdict, page_errors=(), blocked=()):
+        """Apply guard_not_run to a verdict: NOT RUN survives only when nothing but the environment problem happened."""
+        status, why = guard_not_run(verdict['status'], page_errors, blocked)
+        if status != verdict['status']:
+            return dict(verdict, status=status, reason='%s (oracle said NOT RUN: %s)' % (why, verdict['reason']))
+        return verdict

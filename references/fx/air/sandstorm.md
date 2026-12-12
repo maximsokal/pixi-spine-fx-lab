@@ -390,6 +390,7 @@ Dense horizontal or diagonal sandstorm: fast grains, broad dust haze and sparse 
       "scripts/developer_demo_oracle.py",
       "scripts/test_developer_demo_oracle.py",
       "scripts/test_developer_demo_controls.py",
+      "scripts/test_developer_demo_environment.py",
       "scripts/test_sandstorm_builder.py"
     ],
     "required": [

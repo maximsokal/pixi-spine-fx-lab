@@ -8,7 +8,8 @@ software-WebGPU signature on the unmodified demo), 1 any control did not fail as
 Controls (each must FAIL with the stated reason; the unmodified demo must PASS):
   rendering-stopped  the demo's requestAnimationFrame loop is really stopped (counter proven flat);
   no-time-advance    the page clock is not advanced between the two samples;
-  unchanged-image    ticks and render calls continue, but runtime.seek/pose.seek are ignored (image stays).
+  unchanged-image    ticks and render calls continue, but runtime.seek/pose.seek are ignored (image stays);
+  render-skipped     runtime.seek keeps being called but app.render() does nothing: a completed seek is not a render.
 """
 import argparse
 import json
@@ -20,7 +21,8 @@ from test_sandstorm_browser import archive, demo_response
 
 CONTROLS = (('rendering-stopped', 'no demo render progress'),
             ('no-time-advance', 'did not advance'),
-            ('unchanged-image', 'frozen'))
+            ('unchanged-image', 'frozen'),
+            ('render-skipped', 'no demo render progress'))
 
 
 def scenario(browser, data, target, name):
@@ -47,6 +49,13 @@ def scenario(browser, data, target, name):
                 page.clock.run_for = lambda ms: None
             elif name == 'unchanged-image':
                 page.evaluate('window.__fxProbe.ignoreSeek=true')
+            elif name == 'render-skipped':
+                page.evaluate('()=>{PIXI.Application.prototype.render=function(){};}')
+                before = page.evaluate('({seeks:__fxProbe.seeks,rendered:__fxProbe.rendered})')
+                page.wait_for_timeout(1500)
+                after = page.evaluate('({seeks:__fxProbe.seeks,rendered:__fxProbe.rendered})')
+                pre = {'before': before, 'after': after,
+                       'reallyStopped': after['seeks'] > before['seeks'] and after['rendered'] == before['rendered']}
             v = o.verdict(page.locator('canvas'), target)
             return dict(v, precondition=pre)
         finally:

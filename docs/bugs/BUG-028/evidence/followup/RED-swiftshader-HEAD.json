@@ -1,0 +1,28 @@
+{
+  "mode": "swiftshader",
+  "cases": {
+    "environment-only": {
+      "status": "NOT RUN",
+      "expected": "NOT RUN",
+      "reason": "no demo frames within 8000 ms: known software-WebGPU environment signature: init-time device loss on a software adapter, no demo frame rendered",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+page-error": {
+      "status": "FAIL",
+      "expected": "FAIL",
+      "reason": "no demo frames within 8000 ms: software adapter with device loss but an UNKNOWN error signature",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+external-request": {
+      "status": "NOT RUN",
+      "expected": "FAIL",
+      "reason": "no demo frames within 8000 ms: known software-WebGPU environment signature: init-time device loss on a software adapter, no demo frame rendered",
+      "ok": false,
+      "inconclusive": false
+    }
+  },
+  "browser": "159.0.8154.6",
+  "status": "FAIL"
+}

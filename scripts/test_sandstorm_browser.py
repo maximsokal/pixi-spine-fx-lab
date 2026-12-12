@@ -210,12 +210,11 @@ def run_demo(browser, data, target):
             state = page.locator('#backend').get_attribute('data-state')
             text = page.locator('#backend').inner_text()
             if state == 'error':
-                # The developer demo is strict about the requested renderer; only a WebGPU adapter that really
-                # does not exist is a NOT RUN, never a fabricated PASS and never a hidden application error.
-                if target == 'webgpu' and not probe(page, 'webgpu'):
-                    result.update(demo='NOT RUN', status=oracle.NOT_RUN, reason='WebGPU unavailable: ' + text)
-                else:
-                    result['reason'] = target + ' developer demo failed: ' + text
+                # NOT RUN only for a WebGPU adapter that really does not exist AND the demo's own missing-WebGPU message
+                # AND no other page error / blocked or external request; any other error is a FAIL, never a hidden one.
+                adapter = probe(page, 'webgpu') if target == 'webgpu' else True
+                status, why = oracle.unavailable_status(target, text, adapter, errors, blocked)
+                result.update(status=status, reason=why, demo='NOT RUN' if status == oracle.NOT_RUN else 'FAIL')
                 return result
             actual = text.split(' ')[0]
             result['backend'] = actual
@@ -226,7 +225,7 @@ def run_demo(browser, data, target):
             if canvas.count() != 1:
                 result['reason'] = 'developer canvas'
                 return result
-            verdict = demo_oracle.verdict(canvas, target)
+            verdict = demo_oracle.finalize(demo_oracle.verdict(canvas, target), errors, blocked)
             result.update(status=verdict['status'], reason=verdict['reason'], animation=verdict['evidence'])
             if verdict['status'] == oracle.PASS:
                 if errors or blocked:

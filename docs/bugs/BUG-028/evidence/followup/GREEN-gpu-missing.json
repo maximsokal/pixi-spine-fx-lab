@@ -1,0 +1,35 @@
+{
+  "mode": "gpu-missing",
+  "cases": {
+    "environment-only": {
+      "status": "NOT RUN",
+      "expected": "NOT RUN",
+      "reason": "WebGPU unavailable: Renderer mismatch: webgl",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+page-error": {
+      "status": "FAIL",
+      "expected": "FAIL",
+      "reason": "environment problem does not excuse an independent page error: independent application error",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+external-request": {
+      "status": "FAIL",
+      "expected": "FAIL",
+      "reason": "environment problem does not excuse blocked/external or missing-resource requests: ['https://example.invalid/leak']",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+missing-resource": {
+      "status": "FAIL",
+      "expected": "FAIL",
+      "reason": "webgpu developer demo failed with an error that is not the missing-WebGPU message: Failed to fetch",
+      "ok": true,
+      "inconclusive": false
+    }
+  },
+  "browser": "158.0.8127.108",
+  "status": "PASS"
+}

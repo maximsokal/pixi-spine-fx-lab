@@ -144,16 +144,16 @@ def developer_vite(zip_path, target, evidence_dir):
                     text = page.locator('#backend').inner_text()
                     base = {'target': target, 'vite': '7.1.12'}
                     if state == 'error':
-                        if target == 'webgpu' and not probe(page, 'webgpu'):
-                            return dict(base, backend=None, demo='NOT RUN', status=oracle.NOT_RUN,
-                                        reason='WebGPU unavailable: ' + text)
-                        return dict(base, backend=None, demo='FAIL', status=oracle.FAIL,
-                                    reason=target + ' developer demo failed: ' + text)
+                        # NOT RUN only for a truly missing WebGPU adapter with the demo's own message and nothing else wrong.
+                        adapter = probe(page, 'webgpu') if target == 'webgpu' else True
+                        status, why = oracle.unavailable_status(target, text, adapter, errors, external)
+                        return dict(base, backend=None, demo='NOT RUN' if status == oracle.NOT_RUN else 'FAIL',
+                                    status=status, reason=why)
                     backend = text.split(' ')[0]
                     check(backend in ('webgl', 'webgl1', 'webgl2', 'webgpu'), target + ' developer demo failed: ' + text)
                     check((target == 'webgpu') == (backend == 'webgpu'), target + ' developer demo fell back to ' + backend)
                     metrics, _first = canvas_metrics(page, evidence_dir / ('vite-canvas-' + target + '.png'))
-                    verdict = demo_oracle.verdict(page.locator('canvas'), target)
+                    verdict = demo_oracle.finalize(demo_oracle.verdict(page.locator('canvas'), target), errors, external)
                     result = dict(base, backend=backend, canvas=metrics['canvas'],
                                   nonBackgroundPixels=metrics['nonBackgroundPixels'], visiblePixels=metrics['visiblePixels'],
                                   status=verdict['status'], reason=verdict['reason'], animation=verdict['evidence'])

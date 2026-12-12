@@ -7,7 +7,7 @@ The browser-backed behaviour and the negative controls are exercised by scripts/
 import unittest
 
 from developer_demo_oracle import (PASS, FAIL, NOT_RUN, Verdict, backend_status, classify, combine, changed_pixels,
-                                   exit_code, loop_geometry, Image_ as Img)
+                                   exit_code, guard_not_run, loop_geometry, unavailable_status, Image_ as Img)
 
 SW = {'isFallbackAdapter': False, 'vendor': 'google', 'architecture': 'swiftshader', 'device': '', 'description': ''}
 HW = {'isFallbackAdapter': False, 'vendor': 'nvidia', 'architecture': 'blackwell', 'device': '', 'description': ''}
@@ -98,6 +98,41 @@ class Geometry(unittest.TestCase):
             with self.assertRaises(Verdict) as ctx:
                 loop_geometry(bad)
             self.assertEqual(ctx.exception.status, FAIL)
+
+MISSING = 'Renderer mismatch: webgl'
+
+
+class NotRunGuards(unittest.TestCase):
+    """NOT RUN justifies the missing environment only, never an independent application problem."""
+
+    def test_missing_webgpu_alone_is_not_run(self):
+        self.assertEqual(unavailable_status('webgpu', MISSING, False)[0], NOT_RUN)
+        self.assertEqual(unavailable_status('webgpu', MISSING, False, [], [])[0], NOT_RUN)
+
+    def test_missing_webgpu_plus_an_independent_page_error_is_fail(self):
+        status, why = unavailable_status('webgpu', MISSING, False, ['TypeError: x is not a function'], [])
+        self.assertEqual(status, FAIL)
+        self.assertIn('independent page error', why)
+
+    def test_missing_webgpu_plus_blocked_or_external_request_is_fail(self):
+        self.assertEqual(unavailable_status('webgpu', MISSING, False, [], ['https://example.com/x'])[0], FAIL)
+        self.assertEqual(unavailable_status('webgpu', MISSING, False, [], ['https://sandstorm.test/preset.json'])[0], FAIL)
+
+    def test_an_error_that_is_not_the_missing_webgpu_message_is_fail(self):   # e.g. a missing required resource
+        for text in ('Cannot read preset.json', 'Failed to fetch', 'Invalid developer manifest', 'Renderer mismatch: unknown', ''):
+            self.assertEqual(unavailable_status('webgpu', text, False)[0], FAIL, text)
+
+    def test_adapter_present_or_other_target_is_fail(self):
+        self.assertEqual(unavailable_status('webgpu', MISSING, True)[0], FAIL)
+        self.assertEqual(unavailable_status('webgl', MISSING, True)[0], FAIL)
+        self.assertEqual(unavailable_status('webgl', MISSING, False)[0], FAIL)
+
+    def test_guard_for_the_oracle_not_run_branch(self):
+        self.assertEqual(guard_not_run(NOT_RUN, [COPY['msg']], [])[0], NOT_RUN)      # the known copy failure after the loss
+        self.assertEqual(guard_not_run(NOT_RUN, [COPY['msg'], 'RangeError: boom'], [])[0], FAIL)
+        self.assertEqual(guard_not_run(NOT_RUN, [], ['https://example.com/'])[0], FAIL)
+        self.assertEqual(guard_not_run(PASS, ['x'], ['y']), (PASS, None))             # only NOT RUN is rewritten
+        self.assertEqual(guard_not_run(FAIL, [], []), (FAIL, None))
 
 
 if __name__ == '__main__':

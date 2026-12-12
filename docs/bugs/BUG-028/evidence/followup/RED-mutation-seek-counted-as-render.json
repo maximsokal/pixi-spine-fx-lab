@@ -1,0 +1,74 @@
+{
+  "target": "webgl",
+  "controls": {
+    "rendering-stopped": {
+      "status": "FAIL",
+      "reason": "no demo render progress within 3000 ms (completed renders 0 -> 0, seeks 0 -> 0, GPU calls 1 -> 1)",
+      "evidence": null,
+      "precondition": {
+        "ticksBefore": 0,
+        "ticksAfter2.5s": 0,
+        "reallyStopped": true
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": true
+    },
+    "no-time-advance": {
+      "status": "FAIL",
+      "reason": "animation time did not advance: displayed phase [112] -> [112] after 500 ms of clock time",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'did not advance'",
+      "ok": true
+    },
+    "unchanged-image": {
+      "status": "FAIL",
+      "reason": "developer example is frozen: phase 8 -> 37 but 0 decoded pixels changed (ticks=45, GPU calls=46)",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'frozen'",
+      "ok": true
+    },
+    "render-skipped": {
+      "status": "FAIL",
+      "reason": "developer example is frozen: phase 119 -> 29 but 0 decoded pixels changed (ticks=51, GPU calls=1)",
+      "evidence": null,
+      "precondition": {
+        "before": {
+          "seeks": 1,
+          "rendered": 1
+        },
+        "after": {
+          "seeks": 15,
+          "rendered": 15
+        },
+        "reallyStopped": false
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": false
+    }
+  },
+  "browser": "159.0.8154.6",
+  "normal": {
+    "status": "PASS",
+    "reason": null,
+    "evidence": {
+      "ticksGrewBy": 129,
+      "gpuCallsGrewBy": 237,
+      "idleChangedPx": 0,
+      "loop": {
+        "frames": 120,
+        "periodMs": 2000,
+        "stepFrames": 30,
+        "stepMs": 500
+      },
+      "phaseStart": 114,
+      "phaseAfterStep": 24,
+      "stepChangedPx": 49900,
+      "samePhaseChangedPx": 0,
+      "device": null
+    },
+    "precondition": {}
+  },
+  "status": "FAIL"
+}

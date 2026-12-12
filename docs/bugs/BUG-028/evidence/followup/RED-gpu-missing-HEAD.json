@@ -1,0 +1,35 @@
+{
+  "mode": "gpu-missing",
+  "cases": {
+    "environment-only": {
+      "status": "NOT RUN",
+      "expected": "NOT RUN",
+      "reason": "WebGPU unavailable: Renderer mismatch: webgl",
+      "ok": true,
+      "inconclusive": false
+    },
+    "environment+page-error": {
+      "status": "NOT RUN",
+      "expected": "FAIL",
+      "reason": "WebGPU unavailable: Renderer mismatch: webgl",
+      "ok": false,
+      "inconclusive": false
+    },
+    "environment+external-request": {
+      "status": "NOT RUN",
+      "expected": "FAIL",
+      "reason": "WebGPU unavailable: Renderer mismatch: webgl",
+      "ok": false,
+      "inconclusive": false
+    },
+    "environment+missing-resource": {
+      "status": "NOT RUN",
+      "expected": "FAIL",
+      "reason": "WebGPU unavailable: Failed to fetch",
+      "ok": false,
+      "inconclusive": false
+    }
+  },
+  "browser": "158.0.8127.108",
+  "status": "FAIL"
+}

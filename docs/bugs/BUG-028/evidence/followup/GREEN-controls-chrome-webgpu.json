@@ -1,0 +1,80 @@
+{
+  "target": "webgpu",
+  "controls": {
+    "rendering-stopped": {
+      "status": "FAIL",
+      "reason": "no demo render progress within 3000 ms (completed renders 0 -> 0, seeks 0 -> 0, GPU calls 2 -> 2)",
+      "evidence": null,
+      "precondition": {
+        "ticksBefore": 0,
+        "ticksAfter2.5s": 0,
+        "reallyStopped": true
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": true
+    },
+    "no-time-advance": {
+      "status": "FAIL",
+      "reason": "animation time did not advance: displayed phase [19] -> [19] after 500 ms of clock time",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'did not advance'",
+      "ok": true
+    },
+    "unchanged-image": {
+      "status": "FAIL",
+      "reason": "developer example is frozen: phase 109 -> 18 but 0 decoded pixels changed (ticks=48, GPU calls=98)",
+      "evidence": null,
+      "precondition": {},
+      "expected": "FAIL containing 'frozen'",
+      "ok": true
+    },
+    "render-skipped": {
+      "status": "FAIL",
+      "reason": "no demo render progress within 8000 ms (completed renders 0 -> 0, seeks 15 -> 83, GPU calls 2 -> 2)",
+      "evidence": null,
+      "precondition": {
+        "before": {
+          "seeks": 1,
+          "rendered": 0
+        },
+        "after": {
+          "seeks": 14,
+          "rendered": 0
+        },
+        "reallyStopped": true
+      },
+      "expected": "FAIL containing 'no demo render progress'",
+      "ok": true
+    }
+  },
+  "browser": "158.0.8127.108",
+  "normal": {
+    "status": "PASS",
+    "reason": null,
+    "evidence": {
+      "ticksGrewBy": 124,
+      "gpuCallsGrewBy": 248,
+      "idleChangedPx": 0,
+      "loop": {
+        "frames": 120,
+        "periodMs": 2000,
+        "stepFrames": 30,
+        "stepMs": 500
+      },
+      "phaseStart": 11,
+      "phaseAfterStep": 41,
+      "stepChangedPx": 50695,
+      "samePhaseChangedPx": 0,
+      "device": {
+        "isFallbackAdapter": false,
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "",
+        "description": ""
+      }
+    },
+    "precondition": {}
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,5 @@
+Targeted end-to-end after the follow-up (installed Chrome 158, real hardware WebGPU; headless shell Chromium 159 for the SwiftShader row):
+browser gate  test_sandstorm_browser.py --backend webgl2  Chrome  -> exit 0, status PASS, developerBackends webgl PASS (125 completed renders), webgpu PASS (125)
+release gate  test_sandstorm_release.py on those ZIPs     Chrome  -> exit 0, status PASS, export.vite webgl PASS (126), webgpu PASS (125)
+browser gate  test_sandstorm_browser.py --backend webgl2  shell   -> exit 2, status NOT RUN: webgl PASS, webgpu NOT RUN (init-time SwiftShader device loss, no demo render completed)
+controls      test_developer_demo_controls.py             Chrome WebGPU -> normal PASS; rendering-stopped, no-time-advance, unchanged-image, render-skipped all FAIL as required
