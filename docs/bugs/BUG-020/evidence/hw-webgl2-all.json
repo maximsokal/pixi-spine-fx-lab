@@ -1,0 +1,470 @@
+{
+ "backend": "webgl2",
+ "hardware": true,
+ "dir": "E:\\muse\\Spine2D_curve_optimization\\promo\\PixiSpineFXLab\\pixi-spine-fx-lab\\assets",
+ "editors": [
+  {
+   "editor": "embers",
+   "file": "Embers_Sparks_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer hot enabled == API-applied control and restores",
+    "enabled: layer hot visible == API-applied control and restores",
+    "enabled: layer streaks enabled == API-applied control and restores",
+    "enabled: layer streaks visible == API-applied control and restores",
+    "enabled: layer bloom enabled == API-applied control and restores",
+    "enabled: layer bloom visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 35
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 13
+  },
+  {
+   "editor": "haze",
+   "file": "Heat_Haze_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer refraction enabled == API-applied control and restores",
+    "enabled: layer refraction visible == API-applied control and restores",
+    "enabled: layer thermalGlow enabled == API-applied control and restores",
+    "enabled: layer thermalGlow visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 24,
+    "hazeControl": {
+     "noneDrawn": 262144,
+     "diffVsSceneOnly": 0
+    }
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 18
+  },
+  {
+   "editor": "rain",
+   "file": "Rainfall_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer drops enabled == API-applied control and restores",
+    "enabled: layer drops visible == API-applied control and restores",
+    "enabled: layer far enabled == API-applied control and restores",
+    "enabled: layer far visible == API-applied control and restores",
+    "enabled: layer near enabled == API-applied control and restores",
+    "enabled: layer near visible == API-applied control and restores",
+    "enabled: layer impacts enabled == API-applied control and restores",
+    "enabled: layer impacts visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 39
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 10
+  },
+  {
+   "editor": "bubbles",
+   "file": "Rising_Bubbles_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer bubbles enabled == API-applied control and restores",
+    "enabled: layer bubbles visible == API-applied control and restores",
+    "enabled: layer highlights enabled == API-applied control and restores",
+    "enabled: layer highlights visible == API-applied control and restores",
+    "enabled: layer popRings enabled == API-applied control and restores",
+    "enabled: layer popRings visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 52
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 7
+  },
+  {
+   "editor": "smoke",
+   "file": "Smoke_Plume_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer core enabled == API-applied control and restores",
+    "enabled: layer core visible == API-applied control and restores",
+    "enabled: layer wisps enabled == API-applied control and restores",
+    "enabled: layer wisps visible == API-applied control and restores",
+    "enabled: layer ash enabled == API-applied control and restores",
+    "enabled: layer ash visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 35
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 7
+  },
+  {
+   "editor": "steam",
+   "file": "Steam_Jet_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer dense enabled == API-applied control and restores",
+    "enabled: layer dense visible == API-applied control and restores",
+    "enabled: layer wisps enabled == API-applied control and restores",
+    "enabled: layer wisps visible == API-applied control and restores",
+    "enabled: layer droplets enabled == API-applied control and restores",
+    "enabled: layer droplets visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 35
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 7
+  },
+  {
+   "editor": "splash",
+   "file": "Water_Splash_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer crown enabled == API-applied control and restores",
+    "enabled: layer crown visible == API-applied control and restores",
+    "enabled: layer droplets enabled == API-applied control and restores",
+    "enabled: layer droplets visible == API-applied control and restores",
+    "enabled: layer mist enabled == API-applied control and restores",
+    "enabled: layer mist visible == API-applied control and restores",
+    "enabled: layer ripple enabled == API-applied control and restores",
+    "enabled: layer ripple visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 39
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 7
+  },
+  {
+   "editor": "waterfall",
+   "file": "Waterfall_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer streams enabled == API-applied control and restores",
+    "enabled: layer streams visible == API-applied control and restores",
+    "enabled: layer fragments enabled == API-applied control and restores",
+    "enabled: layer fragments visible == API-applied control and restores",
+    "enabled: layer baseSprayFoam enabled == API-applied control and restores",
+    "enabled: layer baseSprayFoam visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 52
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 8
+  },
+  {
+   "editor": "wind",
+   "file": "Wind_Gust_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer streaks enabled == API-applied control and restores",
+    "enabled: layer streaks visible == API-applied control and restores",
+    "enabled: layer dust enabled == API-applied control and restores",
+    "enabled: layer dust visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 37
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiGlRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "seconds": 7
+  }
+ ]
+}

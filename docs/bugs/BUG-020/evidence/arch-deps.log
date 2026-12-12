@@ -1,0 +1,7 @@
+
+> arch:deps
+> depcruise "assets/*/src" scripts --config .dependency-cruiser.cjs
+
+
+✔ no dependency violations found (927 modules, 2581 dependencies cruised)
+

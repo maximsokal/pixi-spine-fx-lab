@@ -1,0 +1,19 @@
+PASS embers-webgl 7.885s
+PASS embers-webgpu 6.599s
+PASS haze-webgl 9.454s
+PASS haze-webgpu 10.081s
+PASS rain-webgl 7.885s
+PASS rain-webgpu 8.067s
+PASS bubbles-webgl 7.396s
+PASS bubbles-webgpu 7.001s
+PASS smoke-webgl 7.864s
+PASS smoke-webgpu 7.973s
+PASS steam-webgl 7.184s
+PASS steam-webgpu 6.696s
+PASS splash-webgl 6.966s
+PASS splash-webgpu 6.584s
+PASS waterfall-webgl 6.871s
+PASS waterfall-webgpu 6.749s
+PASS wind-webgl 6.597s
+PASS wind-webgpu 6.631s
+RESULT PASS cases=18 failed=0

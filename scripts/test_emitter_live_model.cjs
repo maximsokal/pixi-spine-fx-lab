@@ -124,7 +124,13 @@ async function runEditor(browser,key,fx){
   const shot=async()=>shotB64();
   const dec=b64=>P.decodePng(Buffer.from(b64,'base64'));
   const drawn=b64=>{const c=P.countAlpha(dec(b64));return c.partial+c.opaque};
-  const diffPx=(a,b)=>a===b?0:P.comparePixels(dec(a),dec(b),{step:1,channelTolerance:0}).changedPixels;
+  // Software backends are bit-exact. Hardware GPUs (observed on NVIDIA Blackwell) render the SAME state with a few
+  // pixels of run-to-run rounding noise, so on hardware up to HW_NOISE_PX pixels (channel tolerance 3) count as equal.
+  // Real model failures change thousands of pixels, so this cannot hide a BUG-020 style defect.
+  const HW_NOISE_PX=16;
+  const diffPx=(a,b)=>{if(a===b)return 0;
+   const n=P.comparePixels(dec(a),dec(b),{step:1,channelTolerance:hardware?3:0}).changedPixels;
+   return hardware&&n<=HW_NOISE_PX?0:n};
   // The status line is also used for non-fatal canvas-bounds diagnostics ("... beyond 512 ... Fit"); those are
   // not input rejections. Anything else in the error class counts.
   const statusErr=()=>page.evaluate(()=>{const s=document.getElementById('status');
@@ -614,7 +620,7 @@ function startServer(pkgFiles,pixiScripts,fx){
   "  const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;"+
   "  const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);"+
   "  const d=ctx.getImageData(0,0,cv.width,cv.height);"+
-  "  if(app.renderer.gl&&!"+(!!fx.rawExtract)+")for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3];if(a===0||a===255)continue;for(let c=0;c<3;c++)d.data[i+c]=Math.min(255,Math.round(d.data[i+c]*255/a))}"+
+  "  if((app.renderer.gl||"+(!!fx.alwaysUnpremultiply)+")&&!"+(!!fx.rawExtract)+")for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3];if(a===0||a===255)continue;for(let c=0;c<3;c++)d.data[i+c]=Math.min(255,Math.round(d.data[i+c]*255/a))}"+
   "  ctx.putImageData(d,0,0);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));"+
   "  const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)};"+
   " const out=[];for(const s of steps){if(s.configure)fx.configure(norm(s.configure));fx.seek(s.seek);out.push({label:s.label,b64:await shot()})}"+

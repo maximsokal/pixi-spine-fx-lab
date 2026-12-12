@@ -1,0 +1,63 @@
+{
+ "backend": "webgpu",
+ "hardware": true,
+ "dir": "E:\\muse\\Spine2D_curve_optimization\\promo\\PixiSpineFXLab\\pixi-spine-fx-lab\\assets",
+ "editors": [
+  {
+   "editor": "splash",
+   "file": "Water_Splash_Lab.html",
+   "checks": [
+    "qualify: expected control inventory equals static inventory",
+    "qualify: every manifest control exists, is enabled (or disabled by contract) and unique",
+    "qualify: control scene (emitters:[]) renders no effect",
+    "model: two emitters can be created without a budget error",
+    "bulk: all modified values coexist per emitter (emitter 1 and 2 hold their own set)",
+    "bulk: state survives redraw, ticker playback and control recreation",
+    "bulk: state survives switching emitters back and forth and panels show the model",
+    "bulk: preset save -> defaults -> load round trip",
+    "enabled: control image is distinct from the baseline",
+    "enabled: emitter enabled off == control, on again == baseline",
+    "enabled: emitter visible off == control, on again == baseline",
+    "enabled: layer crown enabled == API-applied control and restores",
+    "enabled: layer crown visible == API-applied control and restores",
+    "enabled: layer droplets enabled == API-applied control and restores",
+    "enabled: layer droplets visible == API-applied control and restores",
+    "enabled: layer mist enabled == API-applied control and restores",
+    "enabled: layer mist visible == API-applied control and restores",
+    "enabled: layer ripple enabled == API-applied control and restores",
+    "enabled: layer ripple visible == API-applied control and restores",
+    "enabled: several emitters are independent",
+    "enabled: Play/Pause, scrub, #reset and #defaults",
+    "enabled: preset round trip keeps a disabled emitter disabled",
+    "export: package preset carries the edited state",
+    "export: exported runtime executed from developer-ZIP modules == editor"
+   ],
+   "failures": [],
+   "notes": {
+    "manifest": 39
+   },
+   "backend": {
+    "actual": "webgpu",
+    "requested": "webgpu",
+    "version": null,
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": {
+     "vendor": "nvidia",
+     "architecture": "blackwell",
+     "isFallbackAdapter": false
+    },
+    "webgl": {
+     "vendor": "Google Inc. (NVIDIA)",
+     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   },
+   "pixiAdapter": {
+    "vendor": "nvidia",
+    "isFallbackAdapter": false
+   },
+   "seconds": 8
+  }
+ ]
+}

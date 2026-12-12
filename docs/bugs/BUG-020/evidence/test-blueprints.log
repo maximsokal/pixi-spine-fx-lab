@@ -1,0 +1,18 @@
+test_catalog_path_and_ambiguity (__main__.BlueprintTests.test_catalog_path_and_ambiguity) ... ok
+test_ice_shatter_candidate_routing (__main__.BlueprintTests.test_ice_shatter_candidate_routing) ... ok
+test_invalid_schema_and_duplicate_ids_rejected (__main__.BlueprintTests.test_invalid_schema_and_duplicate_ids_rejected) ... ok
+test_new_categories_need_no_router_code_change (__main__.BlueprintTests.test_new_categories_need_no_router_code_change) ... ok
+test_no_fake_implementation (__main__.BlueprintTests.test_no_fake_implementation) ... ok
+test_only_existing_source_is_claimed (__main__.BlueprintTests.test_only_existing_source_is_claimed) ... ok
+test_path_geometry_requires_curves_and_spacing_in_routing (__main__.BlueprintTests.test_path_geometry_requires_curves_and_spacing_in_routing) ... ok
+test_preserved_product_untouched (__main__.BlueprintTests.test_preserved_product_untouched) ... ok
+test_registry_is_small_and_complete (__main__.BlueprintTests.test_registry_is_small_and_complete) ... ok
+test_routing_and_exact_contracts (__main__.BlueprintTests.test_routing_and_exact_contracts) ... ok
+test_schema_keys_defaults_migrations (__main__.BlueprintTests.test_schema_keys_defaults_migrations) ... ok
+test_skill_router_no_catalog_copy (__main__.BlueprintTests.test_skill_router_no_catalog_copy) ... ok
+test_specific_projectile_phrase_outranks_generic_word (__main__.BlueprintTests.test_specific_projectile_phrase_outranks_generic_word) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 29.323s
+
+OK

@@ -1,0 +1,19 @@
+PASS embers    checks=22 failed=0 backend=webgl2 13s
+   notes {"manifest":35}
+PASS haze      checks=20 failed=0 backend=webgl2 18s
+   notes {"manifest":24,"hazeControl":{"noneDrawn":262144,"diffVsSceneOnly":0}}
+PASS rain      checks=24 failed=0 backend=webgl2 10s
+   notes {"manifest":39}
+PASS bubbles   checks=22 failed=0 backend=webgl2 7s
+   notes {"manifest":52}
+PASS smoke     checks=22 failed=0 backend=webgl2 7s
+   notes {"manifest":35}
+PASS steam     checks=22 failed=0 backend=webgl2 7s
+   notes {"manifest":35}
+PASS splash    checks=24 failed=0 backend=webgl2 7s
+   notes {"manifest":39}
+PASS waterfall checks=22 failed=0 backend=webgl2 8s
+   notes {"manifest":52}
+PASS wind      checks=20 failed=0 backend=webgl2 7s
+   notes {"manifest":37}
+RESULT PASS editors=9 failedEditors=

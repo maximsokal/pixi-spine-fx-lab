@@ -9,6 +9,7 @@
 //            'live'     = layer anchor handlers resolve selected() at event time (Steam; not changed),
 //            null       = no layer anchors
 //   handles  extra preview handles: [selector, layerName]
+//   alwaysUnpremultiply  extractBytes() unpremultiplies on every backend (default: WebGL only)
 //   modelOnly  controls whose effect is intentionally not pixel-verified: {controlId: reason}
 const EDITORS={
  embers:{file:'Embers_Sparks_Lab.html',global:'EmbersEditor',core:'FxEmbers',exports:'EmbersExports',
@@ -20,22 +21,22 @@ const EDITORS={
   // Disabled by the product contract: the refraction layer is always 'normal'.
   disabledByContract:['layer-refraction-blend'],
   modelOnly:{'layer-thermalGlow-timeOffset':'thermalGlow layer is disabled by default: its timeOffset has no visible effect (enabling is pixel-verified separately)'}},
- rain:{file:'Rainfall_Lab.html',global:'RainEditor',core:'FxRain',exports:'RainExports',
+ rain:{alwaysUnpremultiply:true,file:'Rainfall_Lab.html',global:'RainEditor',core:'FxRain',exports:'RainExports',
   mod:'Rainfall.mjs',ns:'FxRain',create:'createRain',extra:[],motion:false,anchors:null,defect:39,
   handles:[],modelOnly:{}},
  bubbles:{file:'Rising_Bubbles_Lab.html',global:'BubblesEditor',core:'FxBubbles',exports:'BubblesExports',
   mod:'Bubbles.mjs',ns:'FxBubbles',create:'createBubbles',extra:[],motion:false,anchors:'captured',
   defect:52,handles:[['#highlightHandle','highlights']],modelOnly:{}},
- smoke:{file:'Smoke_Plume_Lab.html',global:'SmokeEditor',core:'FxSmoke',exports:'SmokeExports',
+ smoke:{alwaysUnpremultiply:true,file:'Smoke_Plume_Lab.html',global:'SmokeEditor',core:'FxSmoke',exports:'SmokeExports',
   mod:'SmokePlume.mjs',ns:'FxSmoke',create:'createSmoke',extra:['rateScale','speedScale'],motion:true,
   anchors:null,defect:35,handles:[],
   modelOnly:{'emitter-rotation':'core accepts emitter.rotation but never uses it in simulation (pre-existing core behaviour, not BUG-020)',
    'layer-ash-timeOffset':'ash layer is disabled by default: its timeOffset has no visible effect (enabling is pixel-verified separately)'}},
- steam:{file:'Steam_Jet_Lab.html',global:'SteamEditor',core:'FxSteam',exports:'SteamExports',
+ steam:{alwaysUnpremultiply:true,file:'Steam_Jet_Lab.html',global:'SteamEditor',core:'FxSteam',exports:'SteamExports',
   mod:'SteamJet.mjs',ns:'FxSteam',create:'createSteam',extra:['rateScale','speedScale'],motion:true,
   anchors:'live',defect:35,handles:[['#steamHandle-dense','dense']],
   modelOnly:{'layer-droplets-timeOffset':'droplets layer is disabled by default: its timeOffset has no visible effect (enabling is pixel-verified separately)'}},
- splash:{file:'Water_Splash_Lab.html',global:'SplashEditor',core:'FxSplash',exports:'SplashExports',
+ splash:{alwaysUnpremultiply:true,file:'Water_Splash_Lab.html',global:'SplashEditor',core:'FxSplash',exports:'SplashExports',
   mod:'WaterSplash.mjs',ns:'FxSplash',create:'createSplash',extra:[],motion:false,anchors:null,defect:39,
   handles:[],modelOnly:{}},
  waterfall:{file:'Waterfall_Lab.html',global:'WaterfallEditor',core:'FxWaterfall',exports:'WaterfallExports',
