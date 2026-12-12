@@ -161,13 +161,20 @@ async function run(){
   assert.ok(Math.abs(moved.emitters[0].anchor.x-old.emitters[0].anchor.x)>10);
   assert.ok(compare(revisit,await snap('source-world-moved'))>100);
   await set(defaults);
+  // The animated playhead marker ("head") is drawn above the control handles and covers c1's centre for
+  // t~0.5-0.7 s (BUG-021 analysis: docs/bugs/BUG-020/haze-c1-drag-analysis.md). Grab c1 at t=0 and
+  // require that c1 is really the element under the pointer, then restore the revisit time.
+  await seek(0);
   const pathHandle=await page.locator('#trajectoryHandles [data-handle="c1"]').boundingBox();
   assert.ok(pathHandle);
+  assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.dataset?.handle,
+   [pathHandle.x+pathHandle.width/2,pathHandle.y+pathHandle.height/2]),'c1','c1 must be the topmost handle under the pointer');
   await page.mouse.move(pathHandle.x+pathHandle.width/2,pathHandle.y+pathHandle.height/2);
   await page.mouse.down();
   await page.mouse.move(pathHandle.x+22,pathHandle.y-16,{steps:5});
   await page.mouse.up();
   assert.notDeepEqual((await get()).emitters[0].path,defaults.emitters[0].path);
+  await seek(.5);
   assert.ok(compare(revisit,await snap('centerline-modified'))>100);
   await set(defaults);await seek(.5);
   // Multiple stable independent emitters with bounded pool and no ghost regions.

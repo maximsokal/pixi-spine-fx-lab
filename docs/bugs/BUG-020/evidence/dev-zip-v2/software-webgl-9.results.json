@@ -1,0 +1,957 @@
+[
+ {
+  "tag": "embers-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 383,
+   "vsNoEmitters": 182,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   496,
+   496,
+   512,
+   512,
+   528,
+   528
+  ],
+  "rafTail": [
+   800,
+   816,
+   816
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.335,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "haze-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "background",
+   "rendering",
+   "timing",
+   "compatibility",
+   "asset",
+   "warnings"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 5719,
+   "vsNoEmitters": 3333,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   560,
+   560,
+   576,
+   576,
+   592,
+   592
+  ],
+  "rafTail": [
+   864,
+   880,
+   880
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.332,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "rain-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 2506,
+   "vsNoEmitters": 2137,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   448,
+   448,
+   464,
+   464,
+   480,
+   480
+  ],
+  "rafTail": [
+   752,
+   768,
+   768
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[.WebGL-0xc0c0037e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.334,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "bubbles-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 3379,
+   "vsNoEmitters": 1731,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   528,
+   528,
+   544,
+   544,
+   560,
+   560
+  ],
+  "rafTail": [
+   832,
+   848,
+   848
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[.WebGL-0x4b940037e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.332,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "smoke-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 7131,
+   "vsNoEmitters": 8546,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   512,
+   512,
+   528,
+   528,
+   544,
+   544
+  ],
+  "rafTail": [
+   816,
+   832,
+   832
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.326,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "steam-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "fallbackRenderer",
+   "settings",
+   "timing",
+   "asset",
+   "compatibility",
+   "source",
+   "warning"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 8079,
+   "vsNoEmitters": 5786,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   496,
+   496,
+   512,
+   512,
+   528,
+   528
+  ],
+  "rafTail": [
+   800,
+   816,
+   816
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[.WebGL-0x534c0038e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.33,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "splash-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 1911,
+   "vsNoEmitters": 1157,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   496,
+   496,
+   512,
+   512,
+   528,
+   528
+  ],
+  "rafTail": [
+   800,
+   816,
+   816
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.33,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "waterfall-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 11113,
+   "vsNoEmitters": 7479,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   448,
+   448,
+   464,
+   464,
+   480,
+   480
+  ],
+  "rafTail": [
+   752,
+   768,
+   768
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[.WebGL-0x5d5c0037e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now. (this message will no longer repeat)"
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.333,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ },
+ {
+  "tag": "wind-webgl",
+  "mode": "software",
+  "editorBackend": {
+   "actual": "webgl2",
+   "requested": "webgl2",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "presetKeys": [
+   "schemaVersion",
+   "effectId",
+   "rendererPreference",
+   "expectedRenderer",
+   "fallbackPolicy",
+   "settings",
+   "compatibility",
+   "timing",
+   "asset"
+  ],
+  "attempts": [
+   0
+  ],
+  "controls": {
+   "vsUnedited": 522,
+   "vsNoEmitters": 255,
+   "requiredDifference": 50
+  },
+  "rafHead": [
+   480,
+   480,
+   496,
+   496,
+   512,
+   512
+  ],
+  "rafTail": [
+   784,
+   800,
+   800
+  ],
+  "at": 0,
+  "renderer": 1,
+  "contexts": [
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl",
+    "ok": true
+   },
+   {
+    "type": "webgl2",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   },
+   {
+    "type": "2d",
+    "ok": true
+   }
+  ],
+  "adapter": null,
+  "probe": {
+   "webgpu": false,
+   "webgl2": true,
+   "w": 512,
+   "h": 512
+  },
+  "warnings": [
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+   "[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+  ],
+  "referenceBackend": {
+   "actual": "webgl1",
+   "requested": "webgl1",
+   "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+   "pixi": "8.22.0"
+  },
+  "oracle": {
+   "appTimeSeconds": 0.326,
+   "rafTicksAfterReady": 42,
+   "diffPixelsAboveChannelTol": 0,
+   "channelTolerance": 16,
+   "meanAbsChannelDelta": 0,
+   "allowedPixels": 0,
+   "attempt": 1
+  },
+  "ok": true
+ }
+]

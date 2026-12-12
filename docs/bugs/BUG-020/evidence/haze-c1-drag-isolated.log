@@ -1,0 +1,8 @@
+# c1 drag in isolation (initial time), A=a5c11be HTML, B0=fresh unmodified build, HEAD=4ba4052
+# NOTE: scratchpad b1/b2 are fresh builds, one of them is B0
+C:/Users/Maxim/AppData/Local/Temp/claude/s/348381481546/scratchpad/haze_A.html {"hidden":false,"rect":[539.5,622.5,10,10],"top":"circle#.[object SVGAnimatedString] c1","svgBox":"{\"x\":292.5,\"y\":295.5,\"width\":512,\"height\":512,\"top\":295.5,\"right\":804.5,\"bottom\":807.5,\"left\":292.5}","anchorType":"world","c1":[-4,-58],"vis":"block/none"}
+ events pointermove:c1 pointerdown:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointerup:c1 lostpointercapture:c1
+ c1 after [12.25,-79.75] errs []
+C:/Users/Maxim/AppData/Local/Temp/claude/s/348381481546/scratchpad/haze_HEAD.html {"hidden":false,"rect":[539.5,622.5,10,10],"top":"circle#.[object SVGAnimatedString] c1","svgBox":"{\"x\":292.5,\"y\":295.5,\"width\":512,\"height\":512,\"top\":295.5,\"right\":804.5,\"bottom\":807.5,\"left\":292.5}","anchorType":"world","c1":[-4,-58],"vis":"block/none"}
+ events pointermove:c1 pointerdown:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointermove:c1 pointerup:c1 lostpointercapture:c1
+ c1 after [12.25,-79.75] errs []

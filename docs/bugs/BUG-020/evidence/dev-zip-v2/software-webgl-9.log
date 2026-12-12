@@ -1,0 +1,11 @@
+PASS embers-webgl 10.239s renderer=1 t=0.3350s diff=0px vsUnedited=383 vsNone=182
+PASS haze-webgl 15.278s renderer=1 t=0.3320s diff=0px vsUnedited=5719 vsNone=3333
+PASS rain-webgl 9.29s renderer=1 t=0.3340s diff=0px vsUnedited=2506 vsNone=2137
+PASS bubbles-webgl 8.997s renderer=1 t=0.3320s diff=0px vsUnedited=3379 vsNone=1731
+PASS smoke-webgl 11.127s renderer=1 t=0.3260s diff=0px vsUnedited=7131 vsNone=8546
+PASS steam-webgl 9.133s renderer=1 t=0.3300s diff=0px vsUnedited=8079 vsNone=5786
+PASS splash-webgl 11.369s renderer=1 t=0.3300s diff=0px vsUnedited=1911 vsNone=1157
+PASS waterfall-webgl 9.559s renderer=1 t=0.3330s diff=0px vsUnedited=11113 vsNone=7479
+PASS wind-webgl 9.678s renderer=1 t=0.3260s diff=0px vsUnedited=522 vsNone=255
+RESULT PASS mode=software cases=9 failed=0
+exit 0

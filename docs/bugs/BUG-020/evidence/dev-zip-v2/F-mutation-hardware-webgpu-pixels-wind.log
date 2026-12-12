@@ -1,0 +1,3 @@
+FAIL wind-webgpu exported canvas != editor render of the edited state at t=0.336s: 519 px differ by more than 16/255 (allowed 91, best of 3 launches [518,509,519])
+RESULT FAIL mode=hardware cases=1 failed=1
+exit 1

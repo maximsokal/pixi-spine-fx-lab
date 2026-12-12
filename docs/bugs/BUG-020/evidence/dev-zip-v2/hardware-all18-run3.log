@@ -1,0 +1,20 @@
+PASS embers-webgl 7.838s renderer=1 t=0.3350s diff=0px vsUnedited=383 vsNone=182
+PASS embers-webgpu 7.19s renderer=2 t=0.3360s diff=25px vsUnedited=386 vsNone=184
+PASS haze-webgl 8.149s renderer=1 t=0.3350s diff=0px vsUnedited=5735 vsNone=3339
+PASS haze-webgpu 8.461s renderer=2 t=0.3360s diff=25px vsUnedited=5730 vsNone=3339
+PASS rain-webgl 6.672s renderer=1 t=0.3350s diff=0px vsUnedited=2470 vsNone=2125
+PASS rain-webgpu 8.07s renderer=2 t=0.3360s diff=161px vsUnedited=2523 vsNone=2134
+PASS bubbles-webgl 7.096s renderer=1 t=0.3190s diff=0px vsUnedited=3344 vsNone=1728
+PASS bubbles-webgpu 7.31s renderer=2 t=0.3360s diff=0px vsUnedited=3368 vsNone=1717
+PASS smoke-webgl 6.781s renderer=1 t=0.3350s diff=0px vsUnedited=7049 vsNone=8604
+PASS smoke-webgpu 6.987s renderer=2 t=0.3360s diff=0px vsUnedited=7067 vsNone=8604
+PASS steam-webgl 6.728s renderer=1 t=0.3330s diff=0px vsUnedited=8118 vsNone=5811
+PASS steam-webgpu 7.18s renderer=2 t=0.3360s diff=0px vsUnedited=8338 vsNone=5822
+PASS splash-webgl 6.6s renderer=1 t=0.3350s diff=0px vsUnedited=1894 vsNone=1138
+PASS splash-webgpu 6.605s renderer=2 t=0.3200s diff=53px vsUnedited=1917 vsNone=1152
+PASS waterfall-webgl 6.894s renderer=1 t=0.3350s diff=0px vsUnedited=11063 vsNone=7408
+PASS waterfall-webgpu 6.949s renderer=2 t=0.3360s diff=119px vsUnedited=11006 vsNone=7408
+PASS wind-webgl 6.609s renderer=1 t=0.3350s diff=0px vsUnedited=535 vsNone=257
+PASS wind-webgpu 7.879s renderer=2 t=0.3360s diff=40px vsUnedited=534 vsNone=257
+RESULT PASS mode=hardware cases=18 failed=0
+exit 0

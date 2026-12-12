@@ -1,0 +1,4 @@
+== OLD test (scripts/test_haze_editor.cjs @4ba4052) vs haze_A.html
+PASS FIRE-06 EDITOR {"status":"PASS","backend":{"actual":"webgl2","requested":"webgl2","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","pixi":"8.22.0"},"browser":"159.0.8154.6","full":false,"layers":{"
+== OLD test (scripts/test_haze_editor.cjs @4ba4052) vs haze_HEAD.html
+AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:

@@ -1,0 +1,6 @@
+== corrected scripts/test_haze_editor.cjs vs haze_A.html
+PASS FIRE-06 EDITOR {"status":"PASS","backend":{"actual":"webgl2","requested":"webgl2","version":"WebGL 2.0 (OpenGL ES 3
+exit 0
+== corrected scripts/test_haze_editor.cjs vs haze_HEAD.html
+PASS FIRE-06 EDITOR {"status":"PASS","backend":{"actual":"webgl2","requested":"webgl2","version":"WebGL 2.0 (OpenGL ES 3
+exit 0
