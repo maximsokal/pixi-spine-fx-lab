@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_browser.py --html C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html --backend webgpu --output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/hwbase-b-webgpu

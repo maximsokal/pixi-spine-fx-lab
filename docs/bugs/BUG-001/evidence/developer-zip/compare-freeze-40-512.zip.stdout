@@ -1,0 +1,13 @@
+{
+ "base": [
+  "candbase",
+  "freeze-40-512.zip"
+ ],
+ "fixed": [
+  "cand27",
+  "freeze-40-512.zip"
+ ],
+ "entries": 42,
+ "same": 42,
+ "different": []
+}

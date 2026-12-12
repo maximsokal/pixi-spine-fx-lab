@@ -1,0 +1,1 @@
+python docs/bugs/BUG-001/evidence/developer-zip/compare_zips.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/hwbase-b-webgl2/developer-webgl.zip C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/hwfix-b-webgl2/developer-webgl.zip

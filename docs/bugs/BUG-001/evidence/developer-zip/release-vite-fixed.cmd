@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_release.py --report C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/cand27/candidate-report.json --output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/rel27 --evidence-output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/rel27ev

@@ -1,0 +1,13 @@
+{
+ "base": [
+  "candbase",
+  "developer-webgl.zip"
+ ],
+ "fixed": [
+  "cand27",
+  "developer-webgl.zip"
+ ],
+ "entries": 18,
+ "same": 18,
+ "different": []
+}

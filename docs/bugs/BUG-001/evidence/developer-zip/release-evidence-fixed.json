@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "effectId": "fx.ice.freeze-spread",
+  "sourceReport": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\cand27\\candidate-report.json",
+  "status": "PASS",
+  "checks": [
+    {
+      "id": "export.vite",
+      "kind": "export",
+      "expected": "Both extracted developer projects install, build with Vite 7.1.12 and render offline",
+      "actual": {
+        "webgl": {
+          "target": "webgl",
+          "vite": "7.1.12",
+          "backend": "cpu-static \u00b7 webgl",
+          "canvas": [
+            512,
+            512
+          ],
+          "nonBackgroundPixels": 95516,
+          "visiblePixels": 262144,
+          "animated": true,
+          "changedScreenshotBytes": 3985,
+          "pageErrors": 0,
+          "externalRequests": 0
+        },
+        "webgpu": {
+          "target": "webgpu",
+          "vite": "7.1.12",
+          "backend": "cpu-static \u00b7 webgpu",
+          "canvas": [
+            512,
+            512
+          ],
+          "nonBackgroundPixels": 95516,
+          "visiblePixels": 262144,
+          "animated": true,
+          "changedScreenshotBytes": 4002,
+          "pageErrors": 0,
+          "externalRequests": 0
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "vite-canvas-webgl.png",
+          "sha256": "3a95c169ff65e4467c175519cd4574d48c4e3e170b2c053a58fcbd7bcaf5513a"
+        },
+        {
+          "path": "vite-canvas-webgpu.png",
+          "sha256": "a9e9c5426b770229cba20af3a78b209495f11cc9c262668eba97afdc82c1f4c7"
+        }
+      ]
+    },
+    {
+      "id": "architecture.gate",
+      "kind": "lifecycle",
+      "expected": "dependency-cruiser clean; Knip and Statik findings recorded verbatim for Freeze Spread",
+      "actual": {
+        "dependencyCruiser": {
+          "modules": 928,
+          "dependencies": 2588,
+          "violations": 0,
+          "exitCode": 0
+        },
+        "knipUnusedExports": 160,
+        "knipExitCode": 1,
+        "statikHealth": "UNVERIFIED",
+        "statikExitCode": 2,
+        "authoritativeGate": "dependency-cruiser clean; Knip findings are the repository UMD baseline shared by the per-effect witness modules, and Statik is UNVERIFIED in this environment when the statik binary is unavailable"
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    }
+  ]
+}

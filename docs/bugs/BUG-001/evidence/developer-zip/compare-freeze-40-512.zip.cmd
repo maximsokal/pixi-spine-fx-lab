@@ -1,0 +1,1 @@
+python docs/bugs/BUG-001/evidence/developer-zip/compare_zips.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/candbase/freeze-40-512.zip C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/cand27/freeze-40-512.zip

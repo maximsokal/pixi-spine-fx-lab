@@ -1,0 +1,13 @@
+{
+ "base": [
+  "hwbase-b-webgl2",
+  "developer-webgpu.zip"
+ ],
+ "fixed": [
+  "hwfix-b-webgl2",
+  "developer-webgpu.zip"
+ ],
+ "entries": 18,
+ "same": 18,
+ "different": []
+}

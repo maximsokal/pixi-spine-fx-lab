@@ -1,0 +1,783 @@
+{
+  "schemaVersion": 1,
+  "effectId": "fx.ice.freeze-spread",
+  "effectVersion": "0.1.0",
+  "sourceCommit": "672c98d2835ad5174fd9381f96ab6a47604ae526",
+  "status": "PASS",
+  "environment": {
+    "browser": "159.0.8154.6",
+    "device": "Windows",
+    "platform": "Windows",
+    "requestedBackend": "webgl",
+    "actualBackend": "webgl2",
+    "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "offline": true,
+    "networkRequests": 0
+  },
+  "fixture": {
+    "seed": 4411,
+    "settings": {
+      "schemaVersion": 1,
+      "effectId": "fx.ice.freeze-spread",
+      "growthRadius": 60,
+      "edgeWidth": 8,
+      "frostOpacity": 1,
+      "edgeGlow": 0.6,
+      "nucleiCount": 1,
+      "branchDensity": 0.3,
+      "mistDensity": 0.2,
+      "spatialJitter": 0.2,
+      "timeJitter": 0,
+      "seed": 4411,
+      "neighborhood": "8",
+      "quality": "balanced",
+      "layers": {
+        "frost": {
+          "enabled": true,
+          "x": 256,
+          "y": 256,
+          "timeOffset": 0,
+          "seed": 0
+        },
+        "branches": {
+          "enabled": true,
+          "x": 256,
+          "y": 256,
+          "timeOffset": 2,
+          "seed": 101
+        },
+        "mist": {
+          "enabled": true,
+          "x": 256,
+          "y": 256,
+          "timeOffset": -2,
+          "seed": 202
+        }
+      },
+      "curves": {
+        "coverage": {
+          "schemaVersion": 1,
+          "parameterKey": "coverage",
+          "domain": "effectTime",
+          "inputUnit": "normalized-duration",
+          "valueUnit": "normalized",
+          "inputRange": [
+            0,
+            1
+          ],
+          "valueRange": [
+            0,
+            1
+          ],
+          "defaultValue": 0,
+          "clamp": "hold",
+          "monotonic": true,
+          "keys": [
+            {
+              "id": "k0",
+              "x": 0,
+              "y": 0,
+              "mode": "linear"
+            },
+            {
+              "id": "k1",
+              "x": 1,
+              "y": 1,
+              "mode": "linear"
+            }
+          ]
+        },
+        "edgeGlowCurve": {
+          "schemaVersion": 1,
+          "parameterKey": "edgeGlowCurve",
+          "domain": "effectTime",
+          "inputUnit": "normalized-duration",
+          "valueUnit": "normalized",
+          "inputRange": [
+            0,
+            1
+          ],
+          "valueRange": [
+            0,
+            1
+          ],
+          "defaultValue": 0.2,
+          "clamp": "hold",
+          "monotonic": false,
+          "keys": [
+            {
+              "id": "k0",
+              "x": 0,
+              "y": 0.2,
+              "mode": "linear"
+            },
+            {
+              "id": "k1",
+              "x": 0.5,
+              "y": 1,
+              "mode": "linear"
+            },
+            {
+              "id": "k2",
+              "x": 1,
+              "y": 0.4,
+              "mode": "linear"
+            }
+          ]
+        },
+        "branchAlpha": {
+          "schemaVersion": 1,
+          "parameterKey": "branchAlpha",
+          "domain": "particleAge",
+          "inputUnit": "normalized-lifetime",
+          "valueUnit": "normalized",
+          "inputRange": [
+            0,
+            1
+          ],
+          "valueRange": [
+            0,
+            1
+          ],
+          "defaultValue": 0,
+          "clamp": "hold",
+          "monotonic": false,
+          "keys": [
+            {
+              "id": "k0",
+              "x": 0,
+              "y": 0,
+              "mode": "linear"
+            },
+            {
+              "id": "k1",
+              "x": 0.3,
+              "y": 1,
+              "mode": "linear"
+            },
+            {
+              "id": "k2",
+              "x": 1,
+              "y": 0,
+              "mode": "linear"
+            }
+          ]
+        },
+        "mistAlpha": {
+          "schemaVersion": 1,
+          "parameterKey": "mistAlpha",
+          "domain": "particleAge",
+          "inputUnit": "normalized-lifetime",
+          "valueUnit": "normalized",
+          "inputRange": [
+            0,
+            1
+          ],
+          "valueRange": [
+            0,
+            1
+          ],
+          "defaultValue": 0,
+          "clamp": "hold",
+          "monotonic": false,
+          "keys": [
+            {
+              "id": "k0",
+              "x": 0,
+              "y": 0,
+              "mode": "linear"
+            },
+            {
+              "id": "k1",
+              "x": 0.4,
+              "y": 0.5,
+              "mode": "linear"
+            },
+            {
+              "id": "k2",
+              "x": 1,
+              "y": 0,
+              "mode": "linear"
+            }
+          ]
+        }
+      },
+      "palettes": {
+        "frostColor": [
+          "#eaf6ff",
+          "#8fd3ff"
+        ],
+        "edgeColor": [
+          "#ffffff",
+          "#4fa8e8"
+        ],
+        "mistColor": [
+          "#eaf6ff",
+          "#8fd3ff"
+        ]
+      }
+    },
+    "width": 512,
+    "height": 512,
+    "fps": 60,
+    "asset": "procedural demo silhouette (no Spine asset loaded)",
+    "frameTimesSeconds": [
+      0,
+      0.325,
+      0.65
+    ]
+  },
+  "checks": [
+    {
+      "id": "phase.nuclei",
+      "kind": "visual",
+      "expected": "Blueprint phase nuclei (0): frost nuclei appear at the origin and seeded extra nuclei",
+      "actual": {
+        "visiblePixels": 95516,
+        "maxAlpha": 255,
+        "changedPixels": 95516,
+        "step": 0,
+        "coverageProgress": 0.0
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "gpu-phase-nuclei.png",
+          "sha256": "05240931751ff4f39e7d10a1abcb14b8d1af9389f8ac7019d41bd66ebf5b3fcc"
+        }
+      ]
+    },
+    {
+      "id": "phase.spread",
+      "kind": "visual",
+      "expected": "Blueprint phase spread (0.4): radial/branched spread with a glowing edge band",
+      "actual": {
+        "visiblePixels": 95516,
+        "maxAlpha": 255,
+        "changedPixels": 4719,
+        "coverageProgress": 0.41
+      },
+      "tolerance": {
+        "changedPixelsMin": 0
+      },
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "gpu-phase-spread.png",
+          "sha256": "e4e7a69d0221a9c8ec4b8b38d5768350ed76b0ae6d7ec683f671a2e2a5c994e1"
+        }
+      ]
+    },
+    {
+      "id": "phase.covered",
+      "kind": "visual",
+      "expected": "Blueprint phase covered (1): fully covered held state (no melt is authored); the terminal frame stays covered",
+      "actual": {
+        "visiblePixels": 95516,
+        "maxAlpha": 255,
+        "changedPixels": 20973,
+        "coverageProgress": 1.0,
+        "terminalFullyTransparent": false
+      },
+      "tolerance": {
+        "changedPixelsMin": 0
+      },
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "gpu-phase-covered.png",
+          "sha256": "089e54c42ff11cc5584076bd4d114d6b2c8fbf643c981113d29feedef62572a0"
+        }
+      ]
+    },
+    {
+      "id": "parameter.growthRadius",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.edgeWidth",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 5,
+        "sampledFrames": 7,
+        "changedAt": [
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.frostOpacity",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 7,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.edgeGlow",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 7,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.nucleiCount",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 7,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ],
+        "nuclei": {
+          "base": 1,
+          "changed": 4
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.branchDensity",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.mistDensity",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 7,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.spatialJitter",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.timeJitter",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.seed",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.neighborhood",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 6,
+        "sampledFrames": 7,
+        "changedAt": [
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ]
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "parameter.quality",
+      "kind": "numeric",
+      "expected": "Changing the scalar changes sampled coverage, edge, colour, layer population, schedule or nuclei",
+      "actual": {
+        "changedFrames": 7,
+        "sampledFrames": 7,
+        "changedAt": [
+          0,
+          5,
+          10,
+          16,
+          24,
+          32,
+          39
+        ],
+        "branchBudget": {
+          "balanced": 14,
+          "high": 29
+        },
+        "mistBudget": {
+          "balanced": 2,
+          "high": 4
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "layer.frost",
+      "kind": "numeric",
+      "expected": "Disabling a layer removes only its primitives",
+      "actual": {
+        "ownOn": 12897,
+        "ownOff": 0,
+        "siblingChanged": {
+          "frost": 0,
+          "branches": 7,
+          "mist": 0
+        },
+        "dependency": {
+          "branches": "branches sample the frost edge map; disabling frost empties the edge"
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "layer.branches",
+      "kind": "numeric",
+      "expected": "Disabling a layer removes only its primitives",
+      "actual": {
+        "ownOn": 85,
+        "ownOff": 0,
+        "siblingChanged": {
+          "frost": 0,
+          "branches": 0,
+          "mist": 0
+        },
+        "dependency": {}
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "layer.mist",
+      "kind": "numeric",
+      "expected": "Disabling a layer removes only its primitives",
+      "actual": {
+        "ownOn": 14,
+        "ownOff": 0,
+        "siblingChanged": {
+          "frost": 0,
+          "branches": 0,
+          "mist": 0
+        },
+        "dependency": {}
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "terminal.held-covered",
+      "kind": "numeric",
+      "expected": "The default endpoint holds a fully covered terminal frame (no melt is authored); it adds no opacity outside the source silhouette and preserves source alpha exactly",
+      "actual": {
+        "endpoint": "hold-radius-limited-frost",
+        "terminalCoverageProgress": 1,
+        "terminalCoveragePixels": 4427,
+        "terminalAlphaSum": 1517505,
+        "sourceAlphaSum": 1517505,
+        "alphaOutsideSource": 0,
+        "beforeCoveragePixels": 4257,
+        "terminalFullyTransparent": false,
+        "meltReachable": false
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "backend.actual",
+      "kind": "backend",
+      "expected": "webgl2",
+      "actual": "webgl2",
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "export.png",
+      "kind": "export",
+      "expected": "The 40-frame 512x512 UI bake decodes as straight-alpha PNGs with no dark fringe, opaque corner or dark composite over light",
+      "actual": {
+        "frames": 40,
+        "width": 512,
+        "height": 512,
+        "maxAlpha": 255,
+        "minCompositeOverWhite": 128.0,
+        "cornerAlpha": 0,
+        "darkFringePixels": 0,
+        "opaquePixels": 95516,
+        "straightAlphaEvidence": 0,
+        "visibleFrames": 40
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "export-frame-16.png",
+          "sha256": "993f8eeb2b161fd302e53068fedd98aed8d8617a0bb5ecb7956e716bdc9d2113"
+        }
+      ]
+    },
+    {
+      "id": "developer.archives",
+      "kind": "export",
+      "expected": "Both developer ZIPs carry the exact modules, pins and preset identities",
+      "actual": {
+        "webgl": {
+          "entries": 18,
+          "rendererPreference": "webgl"
+        },
+        "webgpu": {
+          "entries": 18,
+          "rendererPreference": "webgpu"
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "layers.independent",
+      "kind": "numeric",
+      "expected": "Each layer switch is independently visible through the editor UI",
+      "actual": {
+        "frost": 3718,
+        "branches": 126,
+        "mist": 1001
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "gpu.parity",
+      "kind": "numeric",
+      "expected": "The Pixi canvas on the requested backend reads back the exact CPU-sampled plan",
+      "actual": {
+        "backend": "webgl2",
+        "mismatchedPixels": 0,
+        "alphaSum": 24356580
+      },
+      "tolerance": {
+        "mismatchedPixelsMax": 0
+      },
+      "status": "PASS",
+      "evidence": []
+    },
+    {
+      "id": "export.vite",
+      "kind": "export",
+      "expected": "Both extracted developer projects install, build with Vite 7.1.12 and render offline",
+      "actual": {
+        "webgl": {
+          "target": "webgl",
+          "vite": "7.1.12",
+          "backend": "cpu-static \u00b7 webgl",
+          "canvas": [
+            512,
+            512
+          ],
+          "nonBackgroundPixels": 95516,
+          "visiblePixels": 262144,
+          "animated": true,
+          "changedScreenshotBytes": 3985,
+          "pageErrors": 0,
+          "externalRequests": 0
+        },
+        "webgpu": {
+          "target": "webgpu",
+          "vite": "7.1.12",
+          "backend": "cpu-static \u00b7 webgpu",
+          "canvas": [
+            512,
+            512
+          ],
+          "nonBackgroundPixels": 95516,
+          "visiblePixels": 262144,
+          "animated": true,
+          "changedScreenshotBytes": 4002,
+          "pageErrors": 0,
+          "externalRequests": 0
+        }
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "vite-canvas-webgl.png",
+          "sha256": "3a95c169ff65e4467c175519cd4574d48c4e3e170b2c053a58fcbd7bcaf5513a"
+        },
+        {
+          "path": "vite-canvas-webgpu.png",
+          "sha256": "a9e9c5426b770229cba20af3a78b209495f11cc9c262668eba97afdc82c1f4c7"
+        }
+      ]
+    },
+    {
+      "id": "architecture.gate",
+      "kind": "lifecycle",
+      "expected": "dependency-cruiser clean; Knip and Statik findings recorded verbatim for Freeze Spread",
+      "actual": {
+        "dependencyCruiser": {
+          "modules": 928,
+          "dependencies": 2588,
+          "violations": 0,
+          "exitCode": 0
+        },
+        "knipUnusedExports": 160,
+        "knipExitCode": 1,
+        "statikHealth": "UNVERIFIED",
+        "statikExitCode": 2,
+        "authoritativeGate": "dependency-cruiser clean; Knip findings are the repository UMD baseline shared by the per-effect witness modules, and Statik is UNVERIFIED in this environment when the statik binary is unavailable"
+      },
+      "tolerance": {},
+      "status": "PASS",
+      "evidence": []
+    }
+  ],
+  "warnings": [
+    "Candidate evidence only; no release certification in this file.",
+    "Visual review is an automated pixel-metric audit, not a human visual pass.",
+    "Physical-device performance is not measured by this report.",
+    "The blueprint phase times are normalized fractions of the 40-frame one-shot."
+  ]
+}
