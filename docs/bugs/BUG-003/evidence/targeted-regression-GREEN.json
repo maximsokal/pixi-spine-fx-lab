@@ -1,0 +1,812 @@
+{
+ "dir": "E:\\muse\\Spine2D_curve_optimization\\promo\\PixiSpineFXLab\\pixi-spine-fx-lab\\assets",
+ "status": "PASS",
+ "editors": [
+  {
+   "editor": "embers",
+   "file": "Embers_Sparks_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3665999999999999
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "explosion",
+   "file": "Fire_Explosion_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.36669999999999997
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "projectile",
+   "file": "Fireball_Projectile_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.35000000000000014
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "haze",
+   "file": "Heat_Haze_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3167000000000004
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "rain",
+   "file": "Rainfall_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3666999999999996
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "bubbles",
+   "file": "Rising_Bubbles_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.36670000000000025
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "smoke",
+   "file": "Smoke_Plume_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3333000000000004
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "steam",
+   "file": "Steam_Jet_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3498999999999999
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "ripples",
+   "file": "Water_Ripples_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3665000000000001
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "splash",
+   "file": "Water_Splash_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.35000000000000014
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "waterfall",
+   "file": "Waterfall_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.3666000000000009
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "wind",
+   "file": "Wind_Gust_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "expected": {
+      "playing": false,
+      "label": "Play"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.36660000000000004
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  },
+  {
+   "editor": "torch",
+   "file": "Torch_Flame_Lab.html",
+   "scenarios": {
+    "startup": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": true,
+      "label": "Pause",
+      "timeMoved": true,
+      "time": 0.4498999999999995
+     },
+     "expected": {
+      "playing": true,
+      "label": "Pause"
+     }
+    },
+    "play-click": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0.5165999999999995
+     }
+    },
+    "reset-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    },
+    "defaults-after-play": {
+     "status": "PASS",
+     "problems": [],
+     "observed": {
+      "playing": false,
+      "label": "Play",
+      "timeMoved": false,
+      "time": 0
+     },
+     "precondition": {
+      "playingBefore": true,
+      "timeMovedBefore": true,
+      "labelBefore": "Pause"
+     }
+    }
+   },
+   "pageErrors": [],
+   "status": "PASS"
+  }
+ ]
+}

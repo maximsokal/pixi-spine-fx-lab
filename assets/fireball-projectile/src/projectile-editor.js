@@ -502,7 +502,7 @@ const ProjectileEditor=(()=>{
   };
   $('sample').onclick=()=>loadSample().catch(e=>status(e.message,true));
   $('defaults').onclick=()=>{
-   cfg=defaults();time=0;playing=false;direction=1;
+   cfg=defaults();time=0;playing=false;direction=1;$('play').textContent='Play';
    refreshControls();redraw();status('Projectile settings reset');
   };
   $('savePreset').onclick=()=>{

@@ -48,7 +48,7 @@ textarea{width:100%;min-height:95px;resize:vertical;font-family:ui-monospace,Con
 <main>
 <section class="viewport-panel" aria-label="Effect preview">
 <div class="preview-tools">
-<button id="play">Pause</button><button id="reverse">Reverse</button><button id="reset">Reset</button>
+<button id="play">Play</button><button id="reverse">Reverse</button><button id="reset">Reset</button>
 <label>Frame <input id="frame" type="range" min="0" max="119" value="0" step="1"></label>
 <output id="frameLabel">0 / 119</output>
 </div>
@@ -5323,7 +5323,7 @@ const SteamEditor=(()=>{
   };
   $('sample').onclick=()=>loadSample().catch(e=>status(e.message,true));
   $('defaults').onclick=()=>{
-   cfg=defaults();time=0;playing=false;direction=1;
+   cfg=defaults();time=0;playing=false;direction=1;$('play').textContent='Play';
    selectedId=cfg.emitters[0].id;refreshControls();redraw();status('Steam Jet settings reset');
   };
   $('savePreset').onclick=()=>{

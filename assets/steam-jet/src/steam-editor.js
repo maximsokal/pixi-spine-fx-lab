@@ -688,7 +688,7 @@ const SteamEditor=(()=>{
   };
   $('sample').onclick=()=>loadSample().catch(e=>status(e.message,true));
   $('defaults').onclick=()=>{
-   cfg=defaults();time=0;playing=false;direction=1;
+   cfg=defaults();time=0;playing=false;direction=1;$('play').textContent='Play';
    selectedId=cfg.emitters[0].id;refreshControls();redraw();status('Steam Jet settings reset');
   };
   $('savePreset').onclick=()=>{
