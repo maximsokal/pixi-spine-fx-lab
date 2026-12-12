@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_browser.py C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html --backend webgl2 --output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/cand

@@ -1,0 +1,18 @@
+✔ blueprint parameters, curves, palettes and export mapping are mirrored exactly (2.1413ms)
+✔ strict normalization rejects out-of-range, unknown and unbound fields; snapshots are frozen (1.9076ms)
+✔ seeded nuclei are deterministic, visible, distinct, origin-free and count-bounded (37.1642ms)
+✔ every frame preserves the original alpha bytes and canonical zero-alpha RGB (13.8588ms)
+✔ sampling is stateless, deterministic and snapshot-isolated from caller bytes (3.0831ms)
+✔ frost, branches and mist toggle independently and each keeps its own seed and timing (11.5051ms)
+✔ coverage curve drives the growth step; radius and edge width keep alpha intact (4.7702ms)
+✔ spatial jitter changes the weighted front without changing alpha; neighborhood stays explicit (5.1021ms)
+✔ branch and mist budgets follow density and quality without oversubscription (11.4908ms)
+✔ transparent and out-of-raster origins are reported, never silently moved in the plan (3.4163ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.542

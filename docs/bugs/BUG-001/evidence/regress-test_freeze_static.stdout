@@ -1,0 +1,13 @@
+✔ actual PNG provenance, forty deterministic frame samples and alpha barrier (24.6776ms)
+✔ independent mask and edge switches, glow and opacity, disabled identity (3.01ms)
+✔ stepped coverage changes growth timing and preset restore preserves pixels (2.5025ms)
+✔ real forty-frame PNG ZIP equals preview at every sample and repeated bake bytes (38.5942ms)
+✔ cancel, byte limits, invalid inputs and untrusted source fail closed (15.6515ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.9532

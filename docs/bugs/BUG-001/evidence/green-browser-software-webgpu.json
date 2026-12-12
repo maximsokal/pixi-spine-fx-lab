@@ -1,0 +1,113 @@
+{
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\green\\freeze.html",
+ "htmlSha256": "aedfad7e567a635ffaf6a5a764cf1134965b0b5d9c9920b07e322acad3d17f22",
+ "backendRequested": "webgpu",
+ "gpuMode": "software",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl",
+  "--enable-unsafe-webgpu"
+ ],
+ "browser": "159.0.8154.6",
+ "adapter": {
+  "webgpu": {
+   "vendor": "google",
+   "architecture": "swiftshader",
+   "isFallbackAdapter": false
+  },
+  "webgl": {
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ },
+ "checks": [
+  {
+   "name": "webgpu square 512x512 drag x2 @960x640",
+   "status": "PASS",
+   "detail": "960x640 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1280x800",
+   "status": "PASS",
+   "detail": "1280x800 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1920x1080",
+   "status": "PASS",
+   "detail": "1920x1080 (296, 286) -> (226, 341)"
+  },
+  {
+   "name": "webgpu zoom 50% drag x2",
+   "status": "PASS",
+   "detail": "zoom 50 surface 256 px: (316, 296) -> (291, 311)"
+  },
+  {
+   "name": "webgpu zoom 100% drag x2",
+   "status": "PASS",
+   "detail": "zoom 100 surface 512 px: (286, 276) -> (261, 291)"
+  },
+  {
+   "name": "webgpu zoom 150% drag x2",
+   "status": "PASS",
+   "detail": "zoom 150 surface 768 px: (276, 269) -> (251, 284)"
+  },
+  {
+   "name": "webgpu zoom 200% drag x2",
+   "status": "PASS",
+   "detail": "zoom 200 surface 1024 px: (271, 266) -> (246, 281)"
+  },
+  {
+   "name": "webgpu rectangular 320x160 drag",
+   "status": "PASS",
+   "detail": "320x160: (191, 97) (171, 86) (179, 106)"
+  },
+  {
+   "name": "webgpu rectangular 160x320 drag",
+   "status": "PASS",
+   "detail": "160x320: (111, 177) (91, 166) (99, 186)"
+  },
+  {
+   "name": "webgpu drag to the raster edges clamps",
+   "status": "PASS",
+   "detail": "[[\"bottom-right\", [511, 511]], [\"top-left\", [0, 0]], [\"far\", [511, 511]]]"
+  },
+  {
+   "name": "webgpu drag moves only the selected layer",
+   "status": "PASS",
+   "detail": "mist -> (289, 235)"
+  },
+  {
+   "name": "webgpu press without move and cancelled drag",
+   "status": "PASS",
+   "detail": "events ['pointerdown:touch', 'pointercancel:touch', 'lostpointercapture:touch']"
+  },
+  {
+   "name": "webgpu arrow keys step and clamp",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "name": "webgpu drag after window resizes",
+   "status": "PASS",
+   "detail": "[[[1280, 800], 512, [273, 267]], [[960, 640], 512, [290, 278]], [[700, 700], 274, [322, 299]], [[1920, 1080], 512, [339, 310]], [[560, 700], 134, [404, 352]]]"
+  },
+  {
+   "name": "webgpu drag across backend switches",
+   "status": "PASS",
+   "detail": "webgpu -> webgl1 -> webgpu: (276, 270) (258, 292) (267, 283)"
+  },
+  {
+   "name": "webgpu frame changes at the dragged layer and matches the preset reference",
+   "status": "ERROR",
+   "detail": "Error: Page.evaluate: Error: [BindGroup] the resource bound as 'textureSource17' was destroyed while a shader still uses it. Remove it from the shader before destroying it.\n    at tc._createBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:2185:27830)\n    at tc.getBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:2185:27613)\n    at Zu.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1860:8771)\n    at MS.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1860:10601)\n    at ta (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:14560)\n    at uh.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:26820)\n    at el.emit (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:214:20825)\n    at xT.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:214:23383)\n    at fh.generateTexture (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:34740)\n    at GS.pixels (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:31781)"
+  }
+ ],
+ "summary": {
+  "PASS": 15,
+  "FAIL": 0,
+  "ERROR": 1,
+  "NOT_RUN": 0
+ },
+ "exitCode": 2
+}

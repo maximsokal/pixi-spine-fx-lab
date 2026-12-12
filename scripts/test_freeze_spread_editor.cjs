@@ -17,6 +17,34 @@ test('timeline and origin helpers clamp to the forty authored frames',()=>{
  A.throws(()=>U.collectPng([{name:'a.jpg'}]),/PNG/);
  A.equal(U.collectPng([{name:'a.png'}]).name,'a.png');
 });
+test('pointerToRaster maps a visible surface onto an explicit raster size and validates both',()=>{
+ // BUG-001: the editor hides the CPU canvas behind the Pixi canvas, so the mapping must work from #surface and the plan size.
+ const rect=(left,top,width,height)=>({left,top,width,height}),surface=r=>({getBoundingClientRect:()=>r});
+ // Rectangular raster on a differently scaled surface: X and Y scale independently (x*2, y*4).
+ const wide=surface(rect(10,20,320,50)),raster={width:640,height:200};
+ A.deepEqual(U.pointerToRaster({clientX:10+160,clientY:20+25},wide,raster),{x:320,y:100});
+ A.deepEqual(U.pointerToRaster({clientX:10+161,clientY:20+25},wide,raster),{x:322,y:100},'only X moves with clientX');
+ A.deepEqual(U.pointerToRaster({clientX:10+160,clientY:20+26},wide,raster),{x:320,y:104},'only Y moves with clientY');
+ A.deepEqual(U.pointerToRaster({clientX:10,clientY:20},wide,raster),{x:0,y:0});
+ A.deepEqual(U.pointerToRaster({clientX:330,clientY:70},wide,raster),{x:640,y:200});
+ A.deepEqual(U.pointerToRaster({clientX:-90,clientY:-30},wide,raster),{x:-200,y:-200},'outside points are not clamped here; dragOrigin clamps');
+ // The raster size wins over the element's own width/height attributes (a hidden CPU canvas keeps its attributes).
+ A.deepEqual(U.pointerToRaster({clientX:60,clientY:45},{width:999,height:999,getBoundingClientRect:()=>rect(10,20,100,50)},{width:200,height:100}),{x:100,y:50});
+ // The legacy two-argument form keeps its meaning.
+ const canvas={width:200,height:100,getBoundingClientRect:()=>rect(10,20,100,50)};
+ A.deepEqual(U.pointerToRaster({clientX:60,clientY:45},canvas),{x:100,y:50});
+ // A zero-size surface (a hidden element) is still rejected, with or without a raster.
+ const hidden=surface(rect(0,0,0,0));
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},hidden,raster),/Freeze authoring: invalid canvas bounds/);
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},surface(rect(0,0,10,0)),raster),/invalid canvas bounds/);
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},surface(rect(0,0,0,10)),raster),/invalid canvas bounds/);
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},null,raster),/invalid canvas/);
+ // Raster sizes are validated: positive finite numbers only, in the explicit and the legacy form.
+ for(const bad of [{width:0,height:10},{width:10,height:0},{width:-1,height:10},{width:NaN,height:10},{width:10,height:Infinity},{width:'10',height:10},{width:10},{height:10},null])
+  A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},wide,bad),/Freeze authoring: invalid raster size/,JSON.stringify(bad));
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},surface(rect(0,0,10,10))),/invalid raster size/,'no raster and no canvas attributes');
+ A.throws(()=>U.pointerToRaster({clientX:1,clientY:1},{width:0,height:5,getBoundingClientRect:()=>rect(0,0,10,10)}),/invalid raster size/);
+});
 test('export UI maps signed center offsets onto the source raster and validates fields',()=>{
  A.deepEqual(E.readSpec({x:'10',y:'-5',width:'100',height:'80',frames:''},512,512,40),{crop:{x:216,y:211,width:100,height:80},frameCount:40});
  A.deepEqual(E.readSpec({x:'0',y:'0',width:'1',height:'1',frames:'7'},9,5,40),{crop:{x:4,y:2,width:1,height:1},frameCount:7});

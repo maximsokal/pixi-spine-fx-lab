@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_release.py --report C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/cand2/candidate-report.json --output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/rel --skip-vite

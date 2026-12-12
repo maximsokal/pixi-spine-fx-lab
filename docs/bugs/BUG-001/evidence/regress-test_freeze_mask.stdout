@@ -1,0 +1,14 @@
+✔ exact bounded growth, front width and hold with alpha preserved (2.6336ms)
+✔ holes, disconnected islands, fractional alpha and transparent RGB (0.1779ms)
+✔ origin moves the front; transparent origin never teleports (0.8936ms)
+✔ edge and palette are independent from coverage, seek is stateless (0.5582ms)
+✔ orthogonal and diagonal topology stay explicit (0.232ms)
+✔ rejects invalid config, limits and progress (0.5524ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.087

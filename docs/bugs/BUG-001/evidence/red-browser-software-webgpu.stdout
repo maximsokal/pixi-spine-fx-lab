@@ -1,0 +1,27 @@
+FAIL   webgpu square 512x512 drag x2 @960x640 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu square 512x512 drag x2 @1280x800 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu square 512x512 drag x2 @1920x1080 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 50% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 100% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 150% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 200% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu rectangular 320x160 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu rectangular 160x320 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag to the raster edges clamps page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag moves only the selected layer page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu press without move and cancelled drag page errors: ["Freeze authoring: invalid canvas bounds"]
+PASS   webgpu arrow keys step and clamp ok
+FAIL   webgpu drag after window resizes page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag across backend switches page errors: ["Freeze authoring: invalid canvas bounds"]
+ERROR  webgpu frame changes at the dragged layer and matches the preset reference Error: Page.evaluate: Error: [BindGroup] the resource bound as 'textureSource17' was destroyed while a shader still uses it. Remove it from the shader before destroying it.
+    at tc._createBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:2185:27830)
+    at tc.getBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:2185:27613)
+    at Zu.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1860:8771)
+    at MS.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1860:10601)
+    at ta (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:14560)
+    at uh.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:26820)
+    at el.emit (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:214:20825)
+    at xT.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:214:23383)
+    at fh.generateTexture (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:34740)
+    at GS.pixels (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:31781)
+{"summary": {"PASS": 1, "FAIL": 14, "ERROR": 1, "NOT_RUN": 0}, "exitCode": 2, "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68", "backend": "webgpu", "gpuMode": "software"}

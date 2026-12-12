@@ -1,0 +1,1 @@
+python scripts/test_freeze_spread_release.py

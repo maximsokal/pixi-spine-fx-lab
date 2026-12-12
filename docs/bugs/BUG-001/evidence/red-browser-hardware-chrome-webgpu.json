@@ -1,0 +1,120 @@
+{
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\red\\freeze.html",
+ "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68",
+ "backendRequested": "webgpu",
+ "gpuMode": "hardware",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-angle=d3d11",
+  "--ignore-gpu-blocklist",
+  "--disable-gpu-sandbox",
+  "--enable-features=WebGPUService",
+  "--enable-unsafe-webgpu",
+  "--enable-webgl"
+ ],
+ "browser": "159.0.8154.6",
+ "adapter": {
+  "webgpu": {
+   "vendor": "nvidia",
+   "architecture": "blackwell",
+   "isFallbackAdapter": false
+  },
+  "webgl": {
+   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+ },
+ "checks": [
+  {
+   "name": "hardware adapter",
+   "status": "PASS",
+   "detail": "{\"webgpu\": {\"vendor\": \"nvidia\", \"architecture\": \"blackwell\", \"isFallbackAdapter\": false}, \"webgl\": {\"renderer\": \"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)\"}}"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @960x640",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1280x800",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1920x1080",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 50% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 100% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 150% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 200% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu rectangular 320x160 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu rectangular 160x320 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag to the raster edges clamps",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag moves only the selected layer",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu press without move and cancelled drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu arrow keys step and clamp",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "name": "webgpu drag after window resizes",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag across backend switches",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu frame changes at the dragged layer and matches the preset reference",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  }
+ ],
+ "summary": {
+  "PASS": 2,
+  "FAIL": 15,
+  "ERROR": 0,
+  "NOT_RUN": 0
+ },
+ "exitCode": 1
+}

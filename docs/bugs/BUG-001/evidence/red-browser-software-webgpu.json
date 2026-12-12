@@ -1,0 +1,113 @@
+{
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\red\\freeze.html",
+ "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68",
+ "backendRequested": "webgpu",
+ "gpuMode": "software",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl",
+  "--enable-unsafe-webgpu"
+ ],
+ "browser": "159.0.8154.6",
+ "adapter": {
+  "webgpu": {
+   "vendor": "google",
+   "architecture": "swiftshader",
+   "isFallbackAdapter": false
+  },
+  "webgl": {
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ },
+ "checks": [
+  {
+   "name": "webgpu square 512x512 drag x2 @960x640",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1280x800",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu square 512x512 drag x2 @1920x1080",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 50% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 100% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 150% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu zoom 200% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu rectangular 320x160 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu rectangular 160x320 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag to the raster edges clamps",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag moves only the selected layer",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu press without move and cancelled drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu arrow keys step and clamp",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "name": "webgpu drag after window resizes",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu drag across backend switches",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgpu frame changes at the dragged layer and matches the preset reference",
+   "status": "ERROR",
+   "detail": "Error: Page.evaluate: Error: [BindGroup] the resource bound as 'textureSource17' was destroyed while a shader still uses it. Remove it from the shader before destroying it.\n    at tc._createBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:2185:27830)\n    at tc.getBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:2185:27613)\n    at Zu.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1860:8771)\n    at MS.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1860:10601)\n    at ta (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:14560)\n    at uh.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:26820)\n    at el.emit (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:214:20825)\n    at xT.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:214:23383)\n    at fh.generateTexture (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:34740)\n    at GS.pixels (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red/freeze.html:1887:31781)"
+  }
+ ],
+ "summary": {
+  "PASS": 1,
+  "FAIL": 14,
+  "ERROR": 1,
+  "NOT_RUN": 0
+ },
+ "exitCode": 2
+}

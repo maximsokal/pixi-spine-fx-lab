@@ -1,0 +1,44 @@
+✔ timeline and origin helpers clamp to the forty authored frames (1.8518ms)
+✖ pointerToRaster maps a visible surface onto an explicit raster size and validates both (0.839ms)
+✔ export UI maps signed center offsets onto the source raster and validates fields (0.2863ms)
+✔ single export controller reports, downloads and cancels exactly once (1.5207ms)
+✔ editor is offline, references the shared plan and every DOM id exists in ui.html (0.2824ms)
+✔ demo silhouette is deterministic, hollow and bounded; preview draws exact plan frames (2.3187ms)
+✔ every Freeze Spread module is a strict UMD file with a distinct global (1.5085ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.8146
+
+✖ failing tests:
+
+test at scripts\test_freeze_spread_editor.cjs:20:1
+✖ pointerToRaster maps a visible surface onto an explicit raster size and validates both (0.839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   x: NaN,
+  +   y: NaN
+  -   x: 320,
+  -   y: 100
+    }
+  
+      at TestContext.<anonymous> (E:\muse\Spine2D_curve_optimization\promo\PixiSpineFXLab\pixi-spine-fx-lab\scripts\test_freeze_spread_editor.cjs:25:4)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

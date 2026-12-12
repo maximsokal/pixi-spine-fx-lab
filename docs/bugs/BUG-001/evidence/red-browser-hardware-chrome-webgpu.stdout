@@ -1,0 +1,18 @@
+PASS   hardware adapter {"webgpu": {"vendor": "nvidia", "architecture": "blackwell", "isFallbackAdapter": false}, "webgl": {"renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+FAIL   webgpu square 512x512 drag x2 @960x640 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu square 512x512 drag x2 @1280x800 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu square 512x512 drag x2 @1920x1080 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 50% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 100% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 150% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu zoom 200% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu rectangular 320x160 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu rectangular 160x320 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag to the raster edges clamps page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag moves only the selected layer page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu press without move and cancelled drag page errors: ["Freeze authoring: invalid canvas bounds"]
+PASS   webgpu arrow keys step and clamp ok
+FAIL   webgpu drag after window resizes page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu drag across backend switches page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgpu frame changes at the dragged layer and matches the preset reference page errors: ["Freeze authoring: invalid canvas bounds"]
+{"summary": {"PASS": 2, "FAIL": 15, "ERROR": 0, "NOT_RUN": 0}, "exitCode": 1, "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68", "backend": "webgpu", "gpuMode": "hardware"}

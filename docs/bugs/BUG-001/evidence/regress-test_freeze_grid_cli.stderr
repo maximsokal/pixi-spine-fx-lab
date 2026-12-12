@@ -1,0 +1,7 @@
+.E:\muse\Spine2D_curve_optimization\promo\PixiSpineFXLab\pixi-spine-fx-lab\scripts\test_freeze_grid_cli.py:71: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  self.assertEqual((im.mode,im.size),('RGBA',(self.w,self.h))); self.assertEqual(list(im.getdata()),expected,f'frame {i}')
+...
+----------------------------------------------------------------------
+Ran 4 tests in 0.892s
+
+OK

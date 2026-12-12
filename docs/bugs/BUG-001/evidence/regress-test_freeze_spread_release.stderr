@@ -1,0 +1,4 @@
+usage: test_freeze_spread_release.py [-h] --report REPORT --output OUTPUT
+                                     [--evidence-output EVIDENCE_OUTPUT]
+                                     [--skip-vite]
+test_freeze_spread_release.py: error: the following arguments are required: --report, --output

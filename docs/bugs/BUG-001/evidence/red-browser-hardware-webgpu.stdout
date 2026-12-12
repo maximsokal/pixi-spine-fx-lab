@@ -1,0 +1,18 @@
+PASS   hardware adapter {"webgpu": {"vendor": "nvidia", "architecture": "blackwell", "isFallbackAdapter": false}, "webgl": {"renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+NOT_RUN webgpu square 512x512 drag x2 @960x640 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu square 512x512 drag x2 @1280x800 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu square 512x512 drag x2 @1920x1080 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu zoom 50% drag x2 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu zoom 100% drag x2 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu zoom 150% drag x2 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu zoom 200% drag x2 requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu rectangular 320x160 drag requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu rectangular 160x320 drag requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu drag to the raster edges clamps requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu drag moves only the selected layer requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu press without move and cancelled drag requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu arrow keys step and clamp requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu drag after window resizes requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu drag across backend switches requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+NOT_RUN webgpu frame changes at the dragged layer and matches the preset reference requested webgpu, the editor reports "webgl2 (fallback from webgpu)"
+{"summary": {"PASS": 1, "FAIL": 0, "ERROR": 0, "NOT_RUN": 16}, "exitCode": 3, "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68", "backend": "webgpu", "gpuMode": "hardware"}

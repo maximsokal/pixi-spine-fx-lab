@@ -1,0 +1,17 @@
+FAIL   webgl2 square 512x512 drag x2 @960x640 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 square 512x512 drag x2 @1280x800 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 square 512x512 drag x2 @1920x1080 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 zoom 50% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 zoom 100% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 zoom 150% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 zoom 200% drag x2 page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 rectangular 320x160 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 rectangular 160x320 drag page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 drag to the raster edges clamps page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 drag moves only the selected layer page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 press without move and cancelled drag page errors: ["Freeze authoring: invalid canvas bounds"]
+PASS   webgl2 arrow keys step and clamp ok
+FAIL   webgl2 drag after window resizes page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 drag across backend switches page errors: ["Freeze authoring: invalid canvas bounds"]
+FAIL   webgl2 frame changes at the dragged layer and matches the preset reference page errors: ["Freeze authoring: invalid canvas bounds"]
+{"summary": {"PASS": 1, "FAIL": 15, "ERROR": 0, "NOT_RUN": 0}, "exitCode": 1, "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68", "backend": "webgl2", "gpuMode": "software"}

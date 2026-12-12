@@ -1,0 +1,108 @@
+{
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\red\\freeze.html",
+ "htmlSha256": "906dae3f2ea50c9a4a286092d43b79e8407125fcda88266b2af702ce16b2db68",
+ "backendRequested": "webgl2",
+ "gpuMode": "software",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "browser": "159.0.8154.6",
+ "adapter": {
+  "webgpu": null,
+  "webgl": {
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ },
+ "checks": [
+  {
+   "name": "webgl2 square 512x512 drag x2 @960x640",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 square 512x512 drag x2 @1280x800",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 square 512x512 drag x2 @1920x1080",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 zoom 50% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 zoom 100% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 zoom 150% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 zoom 200% drag x2",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 rectangular 320x160 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 rectangular 160x320 drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 drag to the raster edges clamps",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 drag moves only the selected layer",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 press without move and cancelled drag",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 arrow keys step and clamp",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "name": "webgl2 drag after window resizes",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 drag across backend switches",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  },
+  {
+   "name": "webgl2 frame changes at the dragged layer and matches the preset reference",
+   "status": "FAIL",
+   "detail": "page errors: [\"Freeze authoring: invalid canvas bounds\"]"
+  }
+ ],
+ "summary": {
+  "PASS": 1,
+  "FAIL": 15,
+  "ERROR": 0,
+  "NOT_RUN": 0
+ },
+ "exitCode": 1
+}

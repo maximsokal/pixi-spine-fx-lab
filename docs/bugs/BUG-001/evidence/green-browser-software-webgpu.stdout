@@ -1,0 +1,27 @@
+PASS   webgpu square 512x512 drag x2 @960x640 960x640 (296, 286) -> (226, 341)
+PASS   webgpu square 512x512 drag x2 @1280x800 1280x800 (296, 286) -> (226, 341)
+PASS   webgpu square 512x512 drag x2 @1920x1080 1920x1080 (296, 286) -> (226, 341)
+PASS   webgpu zoom 50% drag x2 zoom 50 surface 256 px: (316, 296) -> (291, 311)
+PASS   webgpu zoom 100% drag x2 zoom 100 surface 512 px: (286, 276) -> (261, 291)
+PASS   webgpu zoom 150% drag x2 zoom 150 surface 768 px: (276, 269) -> (251, 284)
+PASS   webgpu zoom 200% drag x2 zoom 200 surface 1024 px: (271, 266) -> (246, 281)
+PASS   webgpu rectangular 320x160 drag 320x160: (191, 97) (171, 86) (179, 106)
+PASS   webgpu rectangular 160x320 drag 160x320: (111, 177) (91, 166) (99, 186)
+PASS   webgpu drag to the raster edges clamps [["bottom-right", [511, 511]], ["top-left", [0, 0]], ["far", [511, 511]]]
+PASS   webgpu drag moves only the selected layer mist -> (289, 235)
+PASS   webgpu press without move and cancelled drag events ['pointerdown:touch', 'pointercancel:touch', 'lostpointercapture:touch']
+PASS   webgpu arrow keys step and clamp ok
+PASS   webgpu drag after window resizes [[[1280, 800], 512, [273, 267]], [[960, 640], 512, [290, 278]], [[700, 700], 274, [322, 299]], [[1920, 1080], 512, [339, 310]], [[560, 700], 134, [404, 352]]]
+PASS   webgpu drag across backend switches webgpu -> webgl1 -> webgpu: (276, 270) (258, 292) (267, 283)
+ERROR  webgpu frame changes at the dragged layer and matches the preset reference Error: Page.evaluate: Error: [BindGroup] the resource bound as 'textureSource17' was destroyed while a shader still uses it. Remove it from the shader before destroying it.
+    at tc._createBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:2185:27830)
+    at tc.getBindGroup (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:2185:27613)
+    at Zu.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1860:8771)
+    at MS.execute (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1860:10601)
+    at ta (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:14560)
+    at uh.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:26820)
+    at el.emit (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:214:20825)
+    at xT.render (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:214:23383)
+    at fh.generateTexture (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:34740)
+    at GS.pixels (file:///C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/green/freeze.html:1887:31781)
+{"summary": {"PASS": 15, "FAIL": 0, "ERROR": 1, "NOT_RUN": 0}, "exitCode": 2, "htmlSha256": "aedfad7e567a635ffaf6a5a764cf1134965b0b5d9c9920b07e322acad3d17f22", "backend": "webgpu", "gpuMode": "software"}

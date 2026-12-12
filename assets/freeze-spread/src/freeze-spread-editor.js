@@ -129,9 +129,9 @@
  $('reset').onclick=()=>{if(plan){play(false);direction=1;show(0);}};
  $('frame').oninput=()=>{if(plan)show(Number($('frame').value));};
  const h=$('handle');
- h.onpointerdown=e=>{if(busy||!plan)return;play(false);const q=U.pointerToRaster(e,$('canvas')),l=cfg.layers[layer()];h.setPointerCapture(e.pointerId);drag={id:e.pointerId,layer:layer(),dx:l.x-q.x,dy:l.y-q.y,target:null};};
+ h.onpointerdown=e=>{if(busy||!plan)return;play(false);const q=U.pointerToRaster(e,$('surface'),plan),l=cfg.layers[layer()];h.setPointerCapture(e.pointerId);drag={id:e.pointerId,layer:layer(),dx:l.x-q.x,dy:l.y-q.y,target:null};};
  h.onpointermove=e=>{
-  if(busy||drag?.id!==e.pointerId||!plan)return;const q=U.pointerToRaster(e,$('canvas')),x=q.x+drag.dx,y=q.y+drag.dy;drag.target=U.dragOrigin(cfg.layers[drag.layer],x,y,plan.width,plan.height);
+  if(busy||drag?.id!==e.pointerId||!plan)return;const q=U.pointerToRaster(e,$('surface'),plan),x=q.x+drag.dx,y=q.y+drag.dy;drag.target=U.dragOrigin(cfg.layers[drag.layer],x,y,plan.width,plan.height);
   h.style.left=drag.target.x/plan.width*100+'%';h.style.top=drag.target.y/plan.height*100+'%';
  };
  h.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;if(!d.target){handle();return;}return edit(c=>{c.layers[d.layer].x=d.target.x;c.layers[d.layer].y=d.target.y;});};

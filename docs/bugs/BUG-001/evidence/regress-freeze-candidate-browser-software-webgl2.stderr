@@ -1,0 +1,4 @@
+usage: test_freeze_spread_browser.py [-h] --html HTML
+                                     --backend {webgl1,webgl2,webgpu}
+                                     --output OUTPUT
+test_freeze_spread_browser.py: error: the following arguments are required: --html
