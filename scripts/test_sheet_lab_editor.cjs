@@ -190,7 +190,7 @@ test('exportDeveloper reports a missing handoff instead of throwing',async()=>{
 // ---- BUG-004: the demo sheet is materialised as a real encoded PNG at the editor boundary ----
 const deferredCodec=()=>{
  const waiting=[];
- const codec={...Shield,encodePng:(image,deflate)=>new Promise((resolve,reject)=>waiting.push({release:()=>Shield.encodePng(image,deflate).then(resolve,reject),fail:error=>reject(error)}))};
+ const codec={...Shield,encodePng:(image,deflate)=>new Promise((resolve,reject)=>waiting.push({release:()=>{const done=Shield.encodePng(image,deflate);done.then(resolve,reject);return done.catch(()=>{});},fail:error=>reject(error)}))};
  return {codec,waiting,releaseAll:async()=>{while(waiting.length)waiting.shift().release();await new Promise(resolve=>setImmediate(resolve));}};
 };
 const pixelsOf=(document,sheet)=>H.variantFrames(document,sheet.pixels).frames.map(frame=>sha256(frame.pixels));
@@ -399,7 +399,7 @@ test('the current load failing is reported, unblocks the editor and keeps the pr
  A.ok(f.nodes.status.textContent!=='Sheet is still loading; try again in a moment','not blocked after the current load failed');
  const status=f.nodes.status.textContent,session=f.editor.session;
  d.waiting[0].release();await flush();
- A.equal(await f.editor.ready,true,'older demo result is superseded by the newer (failed) action');
+ A.equal(await f.editor.ready,false,'ready follows the newest operation, which failed');
  A.equal(f.editor.session,session,'the older demo did not slip in');
  A.equal(f.editor.session.sheet.bytes,null,'previous synchronous demo kept');
  A.equal(f.nodes.status.textContent,status);
@@ -416,4 +416,44 @@ test('destroy() during a file read: a late result or error changes nothing',asyn
   await picking;await flush();
   A.equal(f.editor.session,session,outcome);A.equal(f.nodes.status.textContent,status,outcome);
  }
+});
+
+// ---- BUG-004 follow-up: `ready` follows the newest operation, not the initial demo materialisation ----
+const track=promise=>{const state={settled:false,value:undefined};promise.then(value=>{state.settled=true;state.value=value;});return state;};
+
+test('ready 1: a stale initial demo finishing does not settle ready while the newest PNG read is still running',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const ready=track(f.editor.ready);
+ const read=pngFile('newest.png');const picking=pick(f,read);       // newest operation, still reading
+ await d.waiting[0].release();for(let i=0;i<10;i++)await flush();   // the stale startup encode has completed and been consumed
+ A.equal(ready.settled,false,'ready must wait for the newest operation');
+ A.equal(f.editor.session.sheet.bytes,null,'no encoded sheet yet');
+ A.equal(f.editor.exportJson(),null,'export still refused');
+ read.finish();await picking;await flush();
+ A.equal(ready.settled,true);A.equal(ready.value,true);
+ A.ok(f.editor.session.sheet.bytes,'encoded bytes present when ready settled');
+ A.equal(f.editor.document.source.name,'newest.png');
+ A.ok(f.editor.exportJson(),'export works once ready settled');
+ f.editor.destroy();
+});
+
+test('ready 2: the newest operation finishing settles ready even though the initial encode is still running',async()=>{
+ const d=deferredCodec(),f=fixture({FxShieldExport:d.codec});
+ const ready=track(f.editor.ready);
+ const read=pngFile('newest.png');const picking=pick(f,read);read.finish();await picking;await flush();
+ A.equal(ready.settled,true,'ready settled by the newest operation');A.equal(ready.value,true);
+ A.ok(f.editor.session.sheet.bytes);A.ok(f.editor.exportJson());
+ const session=f.editor.session;
+ await d.waiting[0].release();for(let i=0;i<10;i++)await flush();
+ A.equal(f.editor.session,session,'the late initial result changed nothing');A.equal(ready.value,true);
+ f.editor.destroy();
+});
+
+test('ready: the newest operation failing settles it false; destroy() settles it false',async()=>{
+ const f=fixture();await f.editor.ready;
+ const bad=pngFile('bad.png');const late=pick(f,bad);bad.fail(Error('nope'));await late;
+ const f2=fixture({FxShieldExport:deferredCodec().codec});const ready=track(f2.editor.ready);
+ f2.editor.destroy();await flush();
+ A.equal(ready.settled,true);A.equal(ready.value,false);
+ f.editor.destroy();
 });

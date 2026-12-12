@@ -114,6 +114,15 @@ class NotRunGuards(unittest.TestCase):
         self.assertEqual(status, FAIL)
         self.assertIn('independent page error', why)
 
+    def test_missing_adapter_gives_no_exception_for_the_copy_error(self):    # follow-up: the copy error belongs to a lost software device
+        status, why = unavailable_status('webgpu', MISSING, False, [COPY['msg']])
+        self.assertEqual(status, FAIL)
+        self.assertIn('independent page error', why)
+        self.assertEqual(unavailable_status('webgpu', MISSING, False, [COPY['msg'], 'x'])[0], FAIL)
+        # the exception is still valid for the proven software-device-loss signature (oracle branch)
+        self.assertEqual(guard_not_run(NOT_RUN, [COPY['msg']], [])[0], NOT_RUN)
+        self.assertEqual(classify('webgpu', SW, [LOST, COPY], renders=0)[0], NOT_RUN)
+
     def test_missing_webgpu_plus_blocked_or_external_request_is_fail(self):
         self.assertEqual(unavailable_status('webgpu', MISSING, False, [], ['https://example.com/x'])[0], FAIL)
         self.assertEqual(unavailable_status('webgpu', MISSING, False, [], ['https://sandstorm.test/preset.json'])[0], FAIL)

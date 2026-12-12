@@ -23,6 +23,9 @@
   // the document, status or readiness (results and errors alike); edits/exports are refused only while the newest
   // ticket is in flight, so finishing an older operation neither blocks nor unblocks anything.
   let epoch=0,pending=0;
+  // `ready` follows the newest ticket: it settles when the newest replacement finishes (true = applied), never because an
+  // older, superseded operation finished first or last.
+  let settleReady;const ready=new Promise(resolve=>{settleReady=resolve;});
   let memo={doc:null,sheet:null,variant:null,palette:null};
   let fixtures={};
   try{fixtures=JSON.parse($('fixtureData').textContent||'{}');}catch{fixtures={};}
@@ -323,19 +326,24 @@
   // Applies `produce()` as the new session unless the editor was destroyed or a newer replacement started meanwhile.
   // Resolves to the produced value, or null when the result was discarded. An error of the newest replacement
   // propagates to the caller; a stale or post-destroy error is dropped without touching state.
-  async function replaceSession(produce,message){
-   const ticket=++epoch;pending=ticket;
+  async function replaceSession(produce,message,report){
+   const ticket=++epoch;pending=ticket;let applied=false;
    try{
     const next=await produce();
     if(dead||ticket!==epoch)return null;
     session=H.createSession(next);
     selectedClip=null;previewIndex=0;memo={doc:null,sheet:null,variant:null,palette:null};
     refresh();status(message(next));
+    applied=true;
     return next;
    }catch(e){
     if(dead||ticket!==epoch)return null;
+    if(report)report(e);                 // reported before `ready` settles, so ready=false implies the error is on screen
     throw e;
-   }finally{if(pending===ticket)pending=0;}
+   }finally{
+    if(pending===ticket)pending=0;
+    if(ticket===epoch)settleReady(applied&&!dead);
+   }
   }
   const decodeSheet=(name,getBytes)=>async()=>{const sheet=await H.ingestSheet({bytes:await getBytes(),name});return {sheet,document:H.createDocument({sheet})};};
   async function loadSheet(bytes,name){
@@ -366,10 +374,9 @@
   // true = applied, 'superseded' = a newer load owns the editor now, false = failed or destroyed.
   async function loadDemo(message='Loaded demo sheet'){
    try{
-    const next=await replaceSession(materialisedDemo,()=>message);
+    const next=await replaceSession(materialisedDemo,()=>message,e=>status('Demo sheet could not be prepared: '+e.message,true));
     return next?true:(dead?false:'superseded');
-   }catch(e){
-    if(!dead)status('Demo sheet could not be prepared: '+e.message,true);
+   }catch{
     return false;
    }
   }
@@ -380,15 +387,15 @@
   }
   function destroy(){
    if(dead)return;
-   dead=true;
+   dead=true;settleReady(false);
   }
 
   $('sheetFile').onchange=()=>{
    const file=$('sheetFile').files&&$('sheetFile').files[0];
    if(!file)return;
    // The ticket is taken here, synchronously, before the file is read.
-   return replaceSession(decodeSheet(file.name,async()=>new Uint8Array(await file.arrayBuffer())),()=>'Loaded '+file.name)
-    .then(()=>{},e=>{status(e.message,true);});
+   return replaceSession(decodeSheet(file.name,async()=>new Uint8Array(await file.arrayBuffer())),()=>'Loaded '+file.name,e=>status(e.message,true))
+    .then(()=>{},()=>{});
   };
   $('loadFixture').onclick=()=>{loadFixture().catch(e=>status(e.message,true));};
   $('loadDemo').onclick=()=>{loadDemo();};
@@ -409,7 +416,7 @@
   $('turntableOn').onchange=()=>{paintPreview();renderTurntable();};
 
   renderFixtures();refresh();status('Preparing demo sheet…');
-  const ready=loadDemo('Ready').then(result=>result===true||result==='superseded');
+  loadDemo('Ready');
   return Object.freeze({
    ready,destroy,loadSheet,loadFixture,loadDemo,detectGrid,applyGrid,addClip,addRule,clearRules,undo,redo,
    setPreview,exportJson,exportPng,exportFramePng,exportDeveloper,

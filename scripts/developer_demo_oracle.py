@@ -112,10 +112,13 @@ def unavailable_status(target, text, adapter_present, page_errors=(), blocked=()
         return FAIL, 'webgpu developer demo failed although a WebGPU adapter exists: %s' % text
     if not UNAVAILABLE_TEXT.match(str(text).strip()):
         return FAIL, 'webgpu developer demo failed with an error that is not the missing-WebGPU message: %s' % text
-    status, why = guard_not_run(NOT_RUN, page_errors, blocked)
-    if status == NOT_RUN:
-        return NOT_RUN, 'WebGPU unavailable: %s' % text
-    return status, why
+    # No adapter means no device was ever created, so the known copyExternalImageToTexture failure (which follows the loss
+    # of a software-adapter device, see classify) is NOT explained here: ANY page error is an independent problem.
+    if blocked:
+        return FAIL, 'environment problem does not excuse blocked/external or missing-resource requests: %s' % list(blocked)[:3]
+    if page_errors:
+        return FAIL, 'environment problem does not excuse an independent page error: %s' % str(list(page_errors)[0])[:200]
+    return NOT_RUN, 'WebGPU unavailable: %s' % text
 
 
 def loop_geometry(settings):
