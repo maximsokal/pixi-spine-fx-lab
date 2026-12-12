@@ -1,0 +1,47 @@
+{
+ "editor": "splash_editor",
+ "hasApi": false,
+ "1_startup": {
+  "label": "Pause",
+  "progressing": false,
+  "consistent": false
+ },
+ "loopMode": "loop.checked=true",
+ "2_after_play_click": {
+  "label": "Pause",
+  "progressing": true,
+  "consistent": true
+ },
+ "3_after_second_click": {
+  "label": "Play",
+  "progressing": false,
+  "consistent": true
+ },
+ "4_precondition_really_playing": true,
+ "resetId": "reset",
+ "4_after_play_then_reset": {
+  "label": "Play",
+  "progressing": false,
+  "consistent": true
+ },
+ "5_precondition_really_playing": true,
+ "5_after_play_then_defaults": {
+  "label": "Pause",
+  "progressing": false,
+  "consistent": false,
+  "labelBeforeDefaults": "Pause"
+ },
+ "6_precondition_really_playing": true,
+ "6_after_play_then_preset_load": {
+  "label": "Play",
+  "progressing": false,
+  "consistent": true
+ },
+ "oneShotMode": "loop-unchecked",
+ "7_after_one_shot_end": {
+  "label": "Play",
+  "progressing": false,
+  "consistent": true
+ },
+ "pageErrors": []
+}

@@ -1,0 +1,9 @@
+{
+ "target": "webgpu",
+ "scenario": "normal",
+ "browser": "158.0.8127.108",
+ "backend_text": "webgpu / cpu-rgba",
+ "verdict": "FAIL",
+ "reason": "loop did not return to phase 86 after a full period (last phase 91)",
+ "evidence": null
+}

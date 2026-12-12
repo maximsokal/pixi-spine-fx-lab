@@ -1,0 +1,130 @@
+{
+ "shell159": {
+  "pngSha": {
+   "browserDeflate": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3",
+   "browserDeflateAgain": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3",
+   "stored": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e"
+  },
+  "pngLen": {
+   "browserDeflate": 395,
+   "stored": 14896
+  },
+  "demoSource": {
+   "name": "demo-sheet",
+   "format": "png",
+   "width": 84,
+   "height": 44,
+   "hasAlpha": true,
+   "colorSpace": "unknown",
+   "fileSize": 14784,
+   "digest": "61fd3811dc26017c2d90502d23a6127235c3fb034b4946e9000265ee24b609dc"
+  },
+  "materializedSource": {
+   "name": "demo-sheet",
+   "format": "png",
+   "width": 84,
+   "height": 44,
+   "hasAlpha": true,
+   "colorSpace": "unknown",
+   "fileSize": 395,
+   "digest": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3"
+  },
+  "sourceFieldsThatDiffer": [
+   "fileSize",
+   "digest"
+  ],
+  "otherDocFieldsDiffer": [],
+  "docDigest": {
+   "demo": "2e0290e7",
+   "materializedNatural": "58b66c61",
+   "materializedStored": "efebda0e"
+  },
+  "framesEqualDemoVsMaterialized": true,
+  "pixelsEqual": true,
+  "manifestDemo": "61fd3811dc26017c",
+  "manifestMaterialized": "c9a65f24d9b3bff4",
+  "materializedSheetDigest": "c9a65f24d9b3bff4",
+  "demoSheetDigest": "61fd3811dc26017c"
+ },
+ "zipPrep": {
+  "frameW": 16,
+  "frameH": 16,
+  "docDigest": "efebda0e",
+  "sourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e"
+ },
+ "zipChecks": {
+  "sheetPngSha256": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+  "presetDocSourceDigest": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e",
+  "presetDigest": "efebda0e",
+  "sheetPngSha256_equals_source_digest": true
+ },
+ "npm": [
+  0,
+  0
+ ],
+ "consumer": {
+  "info": "16 x 16 frame 0 / 8",
+  "pageErrors": [],
+  "size": [
+   [
+    16,
+    16
+   ],
+   [
+    16,
+    16
+   ]
+  ],
+  "independent_oracle_diff_px": 0,
+  "expected_visible_px": 130,
+  "shifted_crop_control_diff_px": 23,
+  "oracle_can_fail": true
+ },
+ "chrome158": {
+  "pngSha": {
+   "browserDeflate": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3",
+   "browserDeflateAgain": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3",
+   "stored": "450c6be0a4f38d53ed81e6ce0a3feb422ca6db16b2502af778413ec3f0da629e"
+  },
+  "pngLen": {
+   "browserDeflate": 395,
+   "stored": 14896
+  },
+  "demoSource": {
+   "name": "demo-sheet",
+   "format": "png",
+   "width": 84,
+   "height": 44,
+   "hasAlpha": true,
+   "colorSpace": "unknown",
+   "fileSize": 14784,
+   "digest": "61fd3811dc26017c2d90502d23a6127235c3fb034b4946e9000265ee24b609dc"
+  },
+  "materializedSource": {
+   "name": "demo-sheet",
+   "format": "png",
+   "width": 84,
+   "height": 44,
+   "hasAlpha": true,
+   "colorSpace": "unknown",
+   "fileSize": 395,
+   "digest": "c9a65f24d9b3bff4176aa2d09ef0688ec09f4cc4a2e49b9098ba8b44758e1dd3"
+  },
+  "sourceFieldsThatDiffer": [
+   "fileSize",
+   "digest"
+  ],
+  "otherDocFieldsDiffer": [],
+  "docDigest": {
+   "demo": "2e0290e7",
+   "materializedNatural": "58b66c61",
+   "materializedStored": "efebda0e"
+  },
+  "framesEqualDemoVsMaterialized": true,
+  "pixelsEqual": true,
+  "manifestDemo": "61fd3811dc26017c",
+  "manifestMaterialized": "c9a65f24d9b3bff4",
+  "materializedSheetDigest": "c9a65f24d9b3bff4",
+  "demoSheetDigest": "61fd3811dc26017c"
+ }
+}

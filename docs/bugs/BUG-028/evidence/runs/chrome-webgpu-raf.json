@@ -1,0 +1,14 @@
+{
+ "target": "webgpu",
+ "scenario": "raf",
+ "browser": "158.0.8127.108",
+ "backend_text": "webgpu / cpu-rgba",
+ "precondition": {
+  "rendersBefore": 6,
+  "rendersAfter2.5s": 6,
+  "reallyStopped": true
+ },
+ "verdict": "FAIL",
+ "reason": "no render progress within 8000 ms (renders 6 -> 6)",
+ "evidence": null
+}

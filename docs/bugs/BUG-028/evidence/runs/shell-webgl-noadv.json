@@ -1,0 +1,9 @@
+{
+ "target": "webgl",
+ "scenario": "noadvance",
+ "browser": "159.0.8154.6",
+ "backend_text": "webgl / cpu-rgba",
+ "verdict": "FAIL",
+ "reason": "animation time did not advance: displayed phase stayed 55 after 500 ms of clock time",
+ "evidence": null
+}

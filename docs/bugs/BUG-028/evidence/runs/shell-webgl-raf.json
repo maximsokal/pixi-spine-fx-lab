@@ -1,0 +1,14 @@
+{
+ "target": "webgl",
+ "scenario": "raf",
+ "browser": "159.0.8154.6",
+ "backend_text": "webgl / cpu-rgba",
+ "precondition": {
+  "rendersBefore": 3,
+  "rendersAfter2.5s": 3,
+  "reallyStopped": true
+ },
+ "verdict": "FAIL",
+ "reason": "no render progress within 8000 ms (renders 3 -> 3)",
+ "evidence": null
+}

@@ -1,0 +1,17 @@
+{
+ "target": "webgl",
+ "scenario": "normal",
+ "browser": "159.0.8154.6",
+ "backend_text": "webgl / cpu-rgba",
+ "evidence": {
+  "distinctPhasesSeen": 120,
+  "rendersGrewBy": 232,
+  "idleChangedPx": 0,
+  "phaseStart": 53,
+  "phaseAfterStep": 83,
+  "stepChangedPx": 40819,
+  "samePhaseChangedPx": 0,
+  "device": null
+ },
+ "verdict": "PASS"
+}
