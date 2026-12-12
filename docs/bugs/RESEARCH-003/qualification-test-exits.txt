@@ -1,0 +1,13 @@
+explosion committed editor exit=0
+explosion committed lifecycle exit=0
+explosion fresh editor exit=0
+explosion fresh lifecycle exit=0
+projectile committed editor exit=0
+projectile committed lifecycle exit=0
+projectile fresh editor exit=0
+projectile fresh lifecycle exit=0
+torch committed editor exit=0
+torch committed lifecycle exit=0
+torch fresh editor exit=0
+torch fresh lifecycle exit=0
+done
