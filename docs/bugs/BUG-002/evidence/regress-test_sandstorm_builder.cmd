@@ -1,0 +1,1 @@
+python scripts/test_sandstorm_builder.py

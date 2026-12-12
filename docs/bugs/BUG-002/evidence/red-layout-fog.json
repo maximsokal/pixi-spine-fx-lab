@@ -1,0 +1,70 @@
+{
+ "editor": "fog",
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\red2\\fog.html",
+ "htmlSha256": "8f1b237b675f14a4c8c31e2b3277f02c575f1fe1072740697861f314caf2ed79",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "browser": "159.0.8154.6",
+ "checks": [
+  {
+   "name": "window 960x640",
+   "status": "FAIL",
+   "detail": "right after opening: only 0% of the preview is visible (top 952 px, window 960x640)"
+  },
+  {
+   "name": "window 1280x800",
+   "status": "FAIL",
+   "detail": "right after opening: only 0% of the preview is visible (top 952 px, window 1280x800)"
+  },
+  {
+   "name": "window 1440x1000",
+   "status": "FAIL",
+   "detail": "right after opening: only 8% of the preview is visible (top 952 px, window 1440x1000)"
+  },
+  {
+   "name": "window 1920x1080",
+   "status": "FAIL",
+   "detail": "right after opening: only 25% of the preview is visible (top 952 px, window 1920x1080)"
+  },
+  {
+   "name": "window 781x900",
+   "status": "FAIL",
+   "detail": "right after opening: only 0% of the preview is visible (top 952 px, window 781x900)"
+  },
+  {
+   "name": "window 780x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 173 reachable, panel scroll False"
+  },
+  {
+   "name": "window 700x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 173 reachable, panel scroll False"
+  },
+  {
+   "name": "zoom 50%/100%/150% at 960x640",
+   "status": "FAIL",
+   "detail": "zoom .5: only 0% of the preview is visible (top 1080 px, window 960x640)"
+  },
+  {
+   "name": "keyboard Tab order at 1280x800",
+   "status": "PASS",
+   "detail": "144 Tab stops checked"
+  },
+  {
+   "name": "window resizes without reload",
+   "status": "FAIL",
+   "detail": "after resizing to 1920x1080: only 25% of the preview is visible (top 952 px, window 1920x1080)"
+  }
+ ],
+ "summary": {
+  "PASS": 3,
+  "FAIL": 7,
+  "ERROR": 0
+ },
+ "exitCode": 1
+}

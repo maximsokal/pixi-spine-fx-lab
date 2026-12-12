@@ -1,0 +1,12 @@
+PASS  window 960x640 2-col: preview top 76, controls 173 reachable, panel scroll True
+PASS  window 1280x800 2-col: preview top 148, controls 173 reachable, panel scroll True
+PASS  window 1440x1000 2-col: preview top 248, controls 173 reachable, panel scroll True
+PASS  window 1920x1080 2-col: preview top 288, controls 173 reachable, panel scroll True
+FAIL  window 781x900 right after opening: only 75% of the preview is visible (top 198 px, window 781x900)
+PASS  window 780x900 1-col: preview top 76, controls 173 reachable, panel scroll False
+PASS  window 700x900 1-col: preview top 76, controls 173 reachable, panel scroll False
+PASS  zoom 50%/100%/150% at 960x640 zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 reachable at 4 corners
+PASS  keyboard Tab order at 1280x800 144 Tab stops checked
+FAIL  window resizes without reload after resizing to 781x900: only 75% of the preview is visible (top 198 px, window 781x900)
+FAIL  rendered preview is identical to the baseline build preview pixels differ from the baseline build (af291b2bea88 vs 1db5acad2de6)
+{"summary": {"PASS": 8, "FAIL": 3, "ERROR": 0}, "exitCode": 1, "htmlSha256": "ee23fd03c0d6bd6d54159128971dfbdb11e626385c51c8b7666318c6e7800ef4", "editor": "fog"}

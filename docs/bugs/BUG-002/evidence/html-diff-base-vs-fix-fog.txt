@@ -1,0 +1,5 @@
+--- base
++++ fixed
+@@ -4 +4 @@
+-:root{font:14px/1.45 system-ui,sans-serif;color:#e9edf4;background:#10151e}*{box-sizing:border-box}body{margin:0}header{padding:14px 20px;background:#1b2433;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{margin:0;font-size:19px}main{display:grid;grid-template-columns:minmax(320px,1fr) 380px;min-height:calc(100vh - 56px)}.viewport{display:grid;align-content:center;justif
++:root{font:14px/1.45 system-ui,sans-serif;color:#e9edf4;background:#10151e}*{box-sizing:border-box}body{margin:0}header{padding:14px 20px;background:#1b2433;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{margin:0;font-size:19px}main{display:grid;grid-template-columns:minmax(320px,1fr) 380px;min-height:calc(100vh - 56px)}.viewport{display:grid;align-content:center;justif

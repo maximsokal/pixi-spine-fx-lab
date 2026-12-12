@@ -1,0 +1,13 @@
+✔ split raster uses exact selected layers, canonical order and transparent empty set (4.116ms)
+✔ owned sprites bracket Spine host and use straight RGBA oracle bytes (37.7572ms)
+✔ seek repeatability, visibility isolation, one-shot and texture reuse (50.5991ms)
+✔ quality changes are bounded and invalid configuration preserves previous textures (52.0885ms)
+✔ local and world Spine anchor offsets and rotation, camera cancellation and missing attachment (8.1081ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.0129

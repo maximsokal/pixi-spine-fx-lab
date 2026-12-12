@@ -1,0 +1,19 @@
+✔ three default layers are bounded, immutable and round trip through JSON (45.8182ms)
+✔ layer seeds, timing offsets and toggles never perturb sibling layers (92.0767ms)
+✔ loop samples repeat exactly at authored times and seek order is independent (103.6045ms)
+✔ non-world anchors resolve once per frame; missing anchors hide only the owned layer (22.2993ms)
+✔ one-shot is causal and transparent at both authored endpoints even with negative offsets (13.7094ms)
+✔ straight RGBA composition agrees with an independent source-over oracle (10.739ms)
+✔ bounded raster is deterministic straight RGBA with no hidden RGB at zero alpha (22.3012ms)
+✔ strict validation rejects malformed presets and duplicate stable IDs (11.0537ms)
+✔ browser-global loading gives identical CPU output without Node imports (88.8077ms)
+✔ eight layers are supported and ordering affects composition but not individual samples (63.1167ms)
+✔ wind, haze alpha, grain speed curves and palettes change actual sampled output (86.7301ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 568.8532

@@ -1,0 +1,14 @@
+✔ source-over preserves straight alpha, order and transparent black (1.8285ms)
+✔ actual codecs create readable RGBA PNG and ZIP with exact frame timestamps (34.0733ms)
+✔ repeat export bytes are deterministic and anchors are captured once (11.0887ms)
+✔ quality controls dimensions; one-shot has an exclusive authored frame interval (26.362ms)
+✔ cancellation during encode, progress, and final ZIP rejects without result (5.2874ms)
+✔ invalid config, missing anchors, raster/encoder errors and byte cap fail closed (1.439ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.0876

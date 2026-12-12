@@ -1,0 +1,1 @@
+node scripts/test_sandstorm_developer.cjs

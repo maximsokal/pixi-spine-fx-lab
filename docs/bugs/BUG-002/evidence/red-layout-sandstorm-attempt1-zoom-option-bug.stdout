@@ -1,0 +1,28 @@
+FAIL  window 960x640 right after opening: only 0% of the preview is visible (top 1050 px, window 960x640)
+FAIL  window 1280x800 right after opening: only 0% of the preview is visible (top 1050 px, window 1280x800)
+FAIL  window 1440x1000 right after opening: only 0% of the preview is visible (top 1050 px, window 1440x1000)
+FAIL  window 1920x1080 right after opening: only 8% of the preview is visible (top 1050 px, window 1920x1080)
+FAIL  window 781x900 right after opening: only 0% of the preview is visible (top 1050 px, window 781x900)
+PASS  window 780x900 1-col: preview top 76, controls 196 reachable, panel scroll False
+PASS  window 700x900 1-col: preview top 76, controls 196 reachable, panel scroll False
+ERROR zoom 50%/100%/150% at 960x640 TimeoutError: Page.select_option: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("#zoom")
+    - locator resolved to <select id="zoom">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    59 × waiting for element to be visible and enabled
+       - did not find some options
+     - retrying select option action
+       - waiting 500ms
+
+PASS  keyboard Tab order at 1280x800 171 Tab stops checked
+FAIL  window resizes without reload after resizing to 1920x1080: only 8% of the preview is visible (top 1050 px, window 1920x1080)
+{"summary": {"PASS": 3, "FAIL": 6, "ERROR": 1}, "exitCode": 2, "htmlSha256": "ce98501c91db706c321e384e78998797a23bcad7f8500b3046f7cacc11044c97", "editor": "sandstorm"}

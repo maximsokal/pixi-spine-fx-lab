@@ -1,0 +1,1 @@
+python scripts/test_fog_browser.py --html C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/red2/fog.html --backend webgl2 --output C:/Users/Maxim/AppData/Local/Temp/claude/s/060924721513/scratchpad/cand2-fog-base

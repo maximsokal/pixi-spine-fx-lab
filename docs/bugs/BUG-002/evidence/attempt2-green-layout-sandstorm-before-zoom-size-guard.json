@@ -1,0 +1,76 @@
+{
+ "editor": "sandstorm",
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\green3\\sandstorm.html",
+ "htmlSha256": "5ec141bfb1b304d1e3de7cd5b4a2467bd39ec3209d54e9c188777571a29afec8",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "baselineSha256": "ce98501c91db706c321e384e78998797a23bcad7f8500b3046f7cacc11044c97",
+ "browser": "159.0.8154.6",
+ "checks": [
+  {
+   "name": "window 960x640",
+   "status": "PASS",
+   "detail": "2-col: preview top 76, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1280x800",
+   "status": "PASS",
+   "detail": "2-col: preview top 148, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1440x1000",
+   "status": "PASS",
+   "detail": "2-col: preview top 248, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1920x1080",
+   "status": "PASS",
+   "detail": "2-col: preview top 288, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 781x900",
+   "status": "PASS",
+   "detail": "2-col: preview top 273, controls 196 reachable, panel scroll True"
+  },
+  {
+   "name": "window 780x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 196 reachable, panel scroll False"
+  },
+  {
+   "name": "window 700x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 196 reachable, panel scroll False"
+  },
+  {
+   "name": "zoom 50%/100%/150% at 960x640",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 reachable at 4 corners"
+  },
+  {
+   "name": "keyboard Tab order at 1280x800",
+   "status": "PASS",
+   "detail": "171 Tab stops checked"
+  },
+  {
+   "name": "window resizes without reload",
+   "status": "PASS",
+   "detail": "1920x1080 -> 960x640 -> 1280x800 -> 781x900 -> 780x900 -> 700x900 -> 1440x1000 -> 960x640"
+  },
+  {
+   "name": "rendered canvas is identical to the baseline build",
+   "status": "PASS",
+   "detail": "canvas backing store identical, sha256 600c373779c27bd6"
+  }
+ ],
+ "summary": {
+  "PASS": 11,
+  "FAIL": 0,
+  "ERROR": 0
+ },
+ "exitCode": 0
+}

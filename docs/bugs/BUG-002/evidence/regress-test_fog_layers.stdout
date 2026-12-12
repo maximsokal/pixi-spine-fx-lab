@@ -1,0 +1,14 @@
+✔ round trip layer details and exact RGB conversion (2.1246ms)
+✔ each anchor type has canonical name and slot semantics (0.2937ms)
+✔ strict range, empty and missing target checks (0.969ms)
+✔ model name suggestions preserve actual exact names and active attachments (0.2542ms)
+✔ atomic update leaves siblings and unchanged fields intact, unknown id rejected (0.3986ms)
+✔ layer form stages edits until apply, preserves unresolved target, rejects invalid values (1.1936ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.3468

@@ -1,0 +1,14 @@
+✔ seeded PRNG is deterministic, order independent and bounded (2.6699ms)
+✔ value noise is deterministic, smooth and independent of sample order (0.4777ms)
+✔ hash is a stable FNV-1a variant and changes with every identifier (0.2976ms)
+✔ toroidal wrap and signed delta stay in the authored period (0.7228ms)
+✔ authored clock wraps exact frame multiples and rejects invalid periods (0.2202ms)
+✔ gust vector is an exact unit vector for cardinal and diagonal angles (0.2255ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.3098

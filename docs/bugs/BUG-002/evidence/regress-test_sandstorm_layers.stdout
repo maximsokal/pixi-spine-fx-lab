@@ -1,0 +1,14 @@
+✔ round trip layer details keeps kind, independent seed, timing and anchor (1.8968ms)
+✔ each anchor type has canonical name and slot semantics (0.2271ms)
+✔ strict range, empty and missing target checks (0.3642ms)
+✔ model name suggestions preserve exact names and active attachments (0.2702ms)
+✔ atomic update leaves siblings and unchanged fields intact, unknown id rejected (0.2488ms)
+✔ layer form stages edits until apply and rejects invalid values (0.5871ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.5186

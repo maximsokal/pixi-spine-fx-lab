@@ -1,0 +1,76 @@
+{
+ "editor": "fog",
+ "html": "C:\\Users\\Maxim\\AppData\\Local\\Temp\\claude\\s\\060924721513\\scratchpad\\green2\\fog.html",
+ "htmlSha256": "ee23fd03c0d6bd6d54159128971dfbdb11e626385c51c8b7666318c6e7800ef4",
+ "launchArgs": [
+  "--no-sandbox",
+  "--use-gl=angle",
+  "--use-angle=swiftshader",
+  "--enable-webgl"
+ ],
+ "baselineSha256": "8f1b237b675f14a4c8c31e2b3277f02c575f1fe1072740697861f314caf2ed79",
+ "browser": "159.0.8154.6",
+ "checks": [
+  {
+   "name": "window 960x640",
+   "status": "PASS",
+   "detail": "2-col: preview top 76, controls 173 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1280x800",
+   "status": "PASS",
+   "detail": "2-col: preview top 148, controls 173 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1440x1000",
+   "status": "PASS",
+   "detail": "2-col: preview top 248, controls 173 reachable, panel scroll True"
+  },
+  {
+   "name": "window 1920x1080",
+   "status": "PASS",
+   "detail": "2-col: preview top 288, controls 173 reachable, panel scroll True"
+  },
+  {
+   "name": "window 781x900",
+   "status": "FAIL",
+   "detail": "right after opening: only 75% of the preview is visible (top 198 px, window 781x900)"
+  },
+  {
+   "name": "window 780x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 173 reachable, panel scroll False"
+  },
+  {
+   "name": "window 700x900",
+   "status": "PASS",
+   "detail": "1-col: preview top 76, controls 173 reachable, panel scroll False"
+  },
+  {
+   "name": "zoom 50%/100%/150% at 960x640",
+   "status": "PASS",
+   "detail": "zoom .5 fully visible; zoom 1 fully visible; zoom 1.5 reachable at 4 corners"
+  },
+  {
+   "name": "keyboard Tab order at 1280x800",
+   "status": "PASS",
+   "detail": "144 Tab stops checked"
+  },
+  {
+   "name": "window resizes without reload",
+   "status": "FAIL",
+   "detail": "after resizing to 781x900: only 75% of the preview is visible (top 198 px, window 781x900)"
+  },
+  {
+   "name": "rendered preview is identical to the baseline build",
+   "status": "FAIL",
+   "detail": "preview pixels differ from the baseline build (af291b2bea88 vs 1db5acad2de6)"
+  }
+ ],
+ "summary": {
+  "PASS": 8,
+  "FAIL": 3,
+  "ERROR": 0
+ },
+ "exitCode": 1
+}

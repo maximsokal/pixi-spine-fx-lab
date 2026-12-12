@@ -1,0 +1,14 @@
+✔ spacing curve uses explicit normalized path and the AIR-06 grain gap budget (2.4012ms)
+✔ loop wind edits either endpoint without changing unrelated keys or the original object (0.3417ms)
+✔ mount binds three independent curve domains and three palette editors (0.4592ms)
+✔ curve callbacks preserve sibling state and restore a rejected candidate (1.2769ms)
+✔ palette preset rebinding preserves the parameter key and lock stops writes (0.2658ms)
+✔ disabled curves and palettes do not mount hidden controls (0.1513ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.2343

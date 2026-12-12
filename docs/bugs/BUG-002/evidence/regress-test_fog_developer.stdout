@@ -1,0 +1,14 @@
+✔ both targets pin dependencies and retain exact source in offline and developer modules (1.9103ms)
+✔ asset names never become archive paths; original atlas names survive (0.3895ms)
+✔ malformed package inputs fail before archive creation (0.5095ms)
+✔ actual ZIP deterministic and generated module syntax valid (534.1154ms)
+✔ ES module entry imports dependencies in a fresh process without a browser (53.8487ms)
+✔ developer package preserves selected animation and includes pose source (0.4534ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 595.8993

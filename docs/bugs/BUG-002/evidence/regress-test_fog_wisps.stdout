@@ -1,0 +1,15 @@
+✔ rate curve changes timestamps independently of spatial spacing and flow (33.8281ms)
+✔ arc-length spacing is exact without jitter; random and clustered are seeded (24.3549ms)
+✔ spatial curve overrides base spacing without changing time schedule (15.7814ms)
+✔ particle-age alpha and palette visibly affect actual sampled pixels (18.9456ms)
+✔ loop pre-roll is deterministic and one-shot is causal and terminal-transparent (12.0692ms)
+✔ layer toggles and missing anchor hide wisps and never perturb siblings (26.5106ms)
+✔ strict budgets, legacy presets, and invalid settings (48.3335ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.2953
