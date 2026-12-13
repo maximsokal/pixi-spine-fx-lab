@@ -1,0 +1,3167 @@
+{
+ "backend": "webgl2",
+ "hardware": false,
+ "dir": "E:\\muse\\Spine2D_curve_optimization\\promo\\PixiSpineFXLab\\pixi-spine-fx-lab\\assets",
+ "editors": [
+  {
+   "editor": "embers",
+   "file": "Embers_Sparks_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] emitter-rateScale",
+    "invalid [out of range] emitter-rateScale",
+    "invalid [empty] emitter-speedScale",
+    "invalid [out of range] emitter-speedScale",
+    "invalid [empty] motionSpeed",
+    "invalid [out of range] motionSpeed",
+    "invalid [empty] layer-hot-x",
+    "invalid [out of range] layer-hot-x",
+    "invalid [empty] layer-hot-y",
+    "invalid [out of range] layer-hot-y",
+    "invalid [empty] layer-hot-rotation",
+    "invalid [out of range] layer-hot-rotation",
+    "invalid [empty] layer-hot-timeOffset",
+    "invalid [out of range] layer-hot-timeOffset",
+    "invalid [fractional] layer-hot-timeOffset",
+    "invalid [empty] layer-hot-alpha",
+    "invalid [out of range] layer-hot-alpha",
+    "invalid [empty] layer-streaks-x",
+    "invalid [out of range] layer-streaks-x",
+    "invalid [empty] layer-streaks-y",
+    "invalid [out of range] layer-streaks-y",
+    "invalid [empty] layer-streaks-rotation",
+    "invalid [out of range] layer-streaks-rotation",
+    "invalid [empty] layer-streaks-timeOffset",
+    "invalid [out of range] layer-streaks-timeOffset",
+    "invalid [fractional] layer-streaks-timeOffset",
+    "invalid [empty] layer-streaks-alpha",
+    "invalid [out of range] layer-streaks-alpha",
+    "invalid [empty] layer-bloom-x",
+    "invalid [out of range] layer-bloom-x",
+    "invalid [empty] layer-bloom-y",
+    "invalid [out of range] layer-bloom-y",
+    "invalid [empty] layer-bloom-rotation",
+    "invalid [out of range] layer-bloom-rotation",
+    "invalid [empty] layer-bloom-timeOffset",
+    "invalid [out of range] layer-bloom-timeOffset",
+    "invalid [fractional] layer-bloom-timeOffset",
+    "invalid [empty] layer-bloom-alpha",
+    "invalid [out of range] layer-bloom-alpha",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: motion",
+    "stale control cannot write into a re-created emitter with the same id: sourceMotion",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "MODEL-ONLY: anchor rotation has no pixel effect in this default scene"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:motion": "ignored",
+    "stale:sourceMotion": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 31
+  },
+  {
+   "editor": "haze",
+   "file": "Heat_Haze_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] emitter-amplitudeScale",
+    "invalid [out of range] emitter-amplitudeScale",
+    "invalid [empty] layer-refraction-x",
+    "invalid [out of range] layer-refraction-x",
+    "invalid [empty] layer-refraction-y",
+    "invalid [out of range] layer-refraction-y",
+    "invalid [empty] layer-refraction-rotation",
+    "invalid [out of range] layer-refraction-rotation",
+    "invalid [empty] layer-refraction-timeOffset",
+    "invalid [out of range] layer-refraction-timeOffset",
+    "invalid [fractional] layer-refraction-timeOffset",
+    "invalid [empty] layer-refraction-alpha",
+    "invalid [out of range] layer-refraction-alpha",
+    "invalid [empty] layer-thermalGlow-x",
+    "invalid [out of range] layer-thermalGlow-x",
+    "invalid [empty] layer-thermalGlow-y",
+    "invalid [out of range] layer-thermalGlow-y",
+    "invalid [empty] layer-thermalGlow-rotation",
+    "invalid [out of range] layer-thermalGlow-rotation",
+    "invalid [empty] layer-thermalGlow-timeOffset",
+    "invalid [out of range] layer-thermalGlow-timeOffset",
+    "invalid [fractional] layer-thermalGlow-timeOffset",
+    "invalid [empty] layer-thermalGlow-alpha",
+    "invalid [out of range] layer-thermalGlow-alpha",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "MODEL-ONLY: anchor rotation has no pixel effect in this default scene"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 67
+  },
+  {
+   "editor": "rain",
+   "file": "Rainfall_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] layer-drops-x",
+    "invalid [out of range] layer-drops-x",
+    "invalid [empty] layer-drops-y",
+    "invalid [out of range] layer-drops-y",
+    "invalid [empty] layer-drops-rotation",
+    "invalid [out of range] layer-drops-rotation",
+    "invalid [empty] layer-drops-timeOffset",
+    "invalid [out of range] layer-drops-timeOffset",
+    "invalid [fractional] layer-drops-timeOffset",
+    "invalid [empty] layer-drops-alpha",
+    "invalid [out of range] layer-drops-alpha",
+    "invalid [empty] layer-far-x",
+    "invalid [out of range] layer-far-x",
+    "invalid [empty] layer-far-y",
+    "invalid [out of range] layer-far-y",
+    "invalid [empty] layer-far-rotation",
+    "invalid [out of range] layer-far-rotation",
+    "invalid [empty] layer-far-timeOffset",
+    "invalid [out of range] layer-far-timeOffset",
+    "invalid [fractional] layer-far-timeOffset",
+    "invalid [empty] layer-far-alpha",
+    "invalid [out of range] layer-far-alpha",
+    "invalid [empty] layer-near-x",
+    "invalid [out of range] layer-near-x",
+    "invalid [empty] layer-near-y",
+    "invalid [out of range] layer-near-y",
+    "invalid [empty] layer-near-rotation",
+    "invalid [out of range] layer-near-rotation",
+    "invalid [empty] layer-near-timeOffset",
+    "invalid [out of range] layer-near-timeOffset",
+    "invalid [fractional] layer-near-timeOffset",
+    "invalid [empty] layer-near-alpha",
+    "invalid [out of range] layer-near-alpha",
+    "invalid [empty] layer-impacts-x",
+    "invalid [out of range] layer-impacts-x",
+    "invalid [empty] layer-impacts-y",
+    "invalid [out of range] layer-impacts-y",
+    "invalid [empty] layer-impacts-rotation",
+    "invalid [out of range] layer-impacts-rotation",
+    "invalid [empty] layer-impacts-timeOffset",
+    "invalid [out of range] layer-impacts-timeOffset",
+    "invalid [fractional] layer-impacts-timeOffset",
+    "invalid [empty] layer-impacts-alpha",
+    "invalid [out of range] layer-impacts-alpha",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 27
+  },
+  {
+   "editor": "bubbles",
+   "file": "Rising_Bubbles_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] layer-bubbles-x",
+    "invalid [out of range] layer-bubbles-x",
+    "invalid [empty] layer-bubbles-y",
+    "invalid [out of range] layer-bubbles-y",
+    "invalid [empty] layer-bubbles-rotation",
+    "invalid [out of range] layer-bubbles-rotation",
+    "invalid [empty] layer-bubbles-timeOffset",
+    "invalid [out of range] layer-bubbles-timeOffset",
+    "invalid [fractional] layer-bubbles-timeOffset",
+    "invalid [empty] layer-bubbles-alpha",
+    "invalid [out of range] layer-bubbles-alpha",
+    "invalid [empty] layer-bubbles-anchor-x",
+    "invalid [out of range] layer-bubbles-anchor-x",
+    "invalid [empty] layer-bubbles-anchor-y",
+    "invalid [out of range] layer-bubbles-anchor-y",
+    "invalid [empty] layer-bubbles-anchor-rotation",
+    "invalid [out of range] layer-bubbles-anchor-rotation",
+    "invalid [empty] layer-highlights-x",
+    "invalid [out of range] layer-highlights-x",
+    "invalid [empty] layer-highlights-y",
+    "invalid [out of range] layer-highlights-y",
+    "invalid [empty] layer-highlights-rotation",
+    "invalid [out of range] layer-highlights-rotation",
+    "invalid [empty] layer-highlights-timeOffset",
+    "invalid [out of range] layer-highlights-timeOffset",
+    "invalid [fractional] layer-highlights-timeOffset",
+    "invalid [empty] layer-highlights-alpha",
+    "invalid [out of range] layer-highlights-alpha",
+    "invalid [empty] layer-highlights-anchor-x",
+    "invalid [out of range] layer-highlights-anchor-x",
+    "invalid [empty] layer-highlights-anchor-y",
+    "invalid [out of range] layer-highlights-anchor-y",
+    "invalid [empty] layer-highlights-anchor-rotation",
+    "invalid [out of range] layer-highlights-anchor-rotation",
+    "invalid [empty] layer-popRings-x",
+    "invalid [out of range] layer-popRings-x",
+    "invalid [empty] layer-popRings-y",
+    "invalid [out of range] layer-popRings-y",
+    "invalid [empty] layer-popRings-rotation",
+    "invalid [out of range] layer-popRings-rotation",
+    "invalid [empty] layer-popRings-timeOffset",
+    "invalid [out of range] layer-popRings-timeOffset",
+    "invalid [fractional] layer-popRings-timeOffset",
+    "invalid [empty] layer-popRings-alpha",
+    "invalid [out of range] layer-popRings-alpha",
+    "invalid [empty] layer-popRings-anchor-x",
+    "invalid [out of range] layer-popRings-anchor-x",
+    "invalid [empty] layer-popRings-anchor-y",
+    "invalid [out of range] layer-popRings-anchor-y",
+    "invalid [empty] layer-popRings-anchor-rotation",
+    "invalid [out of range] layer-popRings-anchor-rotation",
+    "invalid [bone anchor without a name] layer anchor type",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: layerAnchor",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [selection change] #layer-bubbles-anchor-type",
+    "stale-anchor [selection change] #layer-bubbles-anchor-space",
+    "stale-anchor [selection change] #layer-bubbles-anchor-name",
+    "stale-anchor [selection change] #layer-bubbles-anchor-slot",
+    "stale-anchor [selection change] #layer-bubbles-anchor-x",
+    "stale-anchor [selection change] #layer-bubbles-anchor-y",
+    "stale-anchor [selection change] #layer-bubbles-anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-type",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-space",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-name",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-slot",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-x",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-y",
+    "stale-anchor [delete without re-add] #layer-bubbles-anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-type",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-space",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-name",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-x",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-y",
+    "stale-anchor [delete and re-add with the same id] #layer-bubbles-anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-type",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-space",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-name",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-slot",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-x",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-y",
+    "stale-anchor [preset load / refreshControls] #layer-bubbles-anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-bubbles-anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:layerAnchor": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 46
+  },
+  {
+   "editor": "smoke",
+   "file": "Smoke_Plume_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] emitter-rateScale",
+    "invalid [out of range] emitter-rateScale",
+    "invalid [empty] emitter-speedScale",
+    "invalid [out of range] emitter-speedScale",
+    "invalid [empty] motionSpeed",
+    "invalid [out of range] motionSpeed",
+    "invalid [empty] layer-core-x",
+    "invalid [out of range] layer-core-x",
+    "invalid [empty] layer-core-y",
+    "invalid [out of range] layer-core-y",
+    "invalid [empty] layer-core-rotation",
+    "invalid [out of range] layer-core-rotation",
+    "invalid [empty] layer-core-timeOffset",
+    "invalid [out of range] layer-core-timeOffset",
+    "invalid [fractional] layer-core-timeOffset",
+    "invalid [empty] layer-core-alpha",
+    "invalid [out of range] layer-core-alpha",
+    "invalid [empty] layer-wisps-x",
+    "invalid [out of range] layer-wisps-x",
+    "invalid [empty] layer-wisps-y",
+    "invalid [out of range] layer-wisps-y",
+    "invalid [empty] layer-wisps-rotation",
+    "invalid [out of range] layer-wisps-rotation",
+    "invalid [empty] layer-wisps-timeOffset",
+    "invalid [out of range] layer-wisps-timeOffset",
+    "invalid [fractional] layer-wisps-timeOffset",
+    "invalid [empty] layer-wisps-alpha",
+    "invalid [out of range] layer-wisps-alpha",
+    "invalid [empty] layer-ash-x",
+    "invalid [out of range] layer-ash-x",
+    "invalid [empty] layer-ash-y",
+    "invalid [out of range] layer-ash-y",
+    "invalid [empty] layer-ash-rotation",
+    "invalid [out of range] layer-ash-rotation",
+    "invalid [empty] layer-ash-timeOffset",
+    "invalid [out of range] layer-ash-timeOffset",
+    "invalid [fractional] layer-ash-timeOffset",
+    "invalid [empty] layer-ash-alpha",
+    "invalid [out of range] layer-ash-alpha",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: motion",
+    "stale control cannot write into a re-created emitter with the same id: sourceMotion",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:motion": "ignored",
+    "stale:sourceMotion": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 37
+  },
+  {
+   "editor": "steam",
+   "file": "Steam_Jet_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] emitter-rateScale",
+    "invalid [out of range] emitter-rateScale",
+    "invalid [empty] emitter-speedScale",
+    "invalid [out of range] emitter-speedScale",
+    "invalid [empty] motionSpeed",
+    "invalid [out of range] motionSpeed",
+    "invalid [empty] layer-dense-x",
+    "invalid [out of range] layer-dense-x",
+    "invalid [empty] layer-dense-y",
+    "invalid [out of range] layer-dense-y",
+    "invalid [empty] layer-dense-rotation",
+    "invalid [out of range] layer-dense-rotation",
+    "invalid [empty] layer-dense-timeOffset",
+    "invalid [out of range] layer-dense-timeOffset",
+    "invalid [fractional] layer-dense-timeOffset",
+    "invalid [empty] layer-dense-alpha",
+    "invalid [out of range] layer-dense-alpha",
+    "invalid [empty] layer-dense-anchor-x",
+    "invalid [out of range] layer-dense-anchor-x",
+    "invalid [empty] layer-dense-anchor-y",
+    "invalid [out of range] layer-dense-anchor-y",
+    "invalid [empty] layer-dense-anchor-rotation",
+    "invalid [out of range] layer-dense-anchor-rotation",
+    "invalid [empty] layer-wisps-x",
+    "invalid [out of range] layer-wisps-x",
+    "invalid [empty] layer-wisps-y",
+    "invalid [out of range] layer-wisps-y",
+    "invalid [empty] layer-wisps-rotation",
+    "invalid [out of range] layer-wisps-rotation",
+    "invalid [empty] layer-wisps-timeOffset",
+    "invalid [out of range] layer-wisps-timeOffset",
+    "invalid [fractional] layer-wisps-timeOffset",
+    "invalid [empty] layer-wisps-alpha",
+    "invalid [out of range] layer-wisps-alpha",
+    "invalid [empty] layer-wisps-anchor-x",
+    "invalid [out of range] layer-wisps-anchor-x",
+    "invalid [empty] layer-wisps-anchor-y",
+    "invalid [out of range] layer-wisps-anchor-y",
+    "invalid [empty] layer-wisps-anchor-rotation",
+    "invalid [out of range] layer-wisps-anchor-rotation",
+    "invalid [empty] layer-droplets-x",
+    "invalid [out of range] layer-droplets-x",
+    "invalid [empty] layer-droplets-y",
+    "invalid [out of range] layer-droplets-y",
+    "invalid [empty] layer-droplets-rotation",
+    "invalid [out of range] layer-droplets-rotation",
+    "invalid [empty] layer-droplets-timeOffset",
+    "invalid [out of range] layer-droplets-timeOffset",
+    "invalid [fractional] layer-droplets-timeOffset",
+    "invalid [empty] layer-droplets-alpha",
+    "invalid [out of range] layer-droplets-alpha",
+    "invalid [empty] layer-droplets-anchor-x",
+    "invalid [out of range] layer-droplets-anchor-x",
+    "invalid [empty] layer-droplets-anchor-y",
+    "invalid [out of range] layer-droplets-anchor-y",
+    "invalid [empty] layer-droplets-anchor-rotation",
+    "invalid [out of range] layer-droplets-anchor-rotation",
+    "invalid [bone anchor without a name] layer anchor type",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: motion",
+    "stale control cannot write into a re-created emitter with the same id: sourceMotion",
+    "stale control cannot write into a re-created emitter with the same id: layerAnchor",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [selection change] #layer-dense-anchor-type",
+    "stale-anchor [selection change] #layer-dense-anchor-space",
+    "stale-anchor [selection change] #layer-dense-anchor-name",
+    "stale-anchor [selection change] #layer-dense-anchor-slot",
+    "stale-anchor [selection change] #layer-dense-anchor-x",
+    "stale-anchor [selection change] #layer-dense-anchor-y",
+    "stale-anchor [selection change] #layer-dense-anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-type",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-space",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-name",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-slot",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-x",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-y",
+    "stale-anchor [delete without re-add] #layer-dense-anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-type",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-space",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-name",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-x",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-y",
+    "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-type",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-space",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-name",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-slot",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-x",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-y",
+    "stale-anchor [preset load / refreshControls] #layer-dense-anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-dense-anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid [out of range] layer-dense-anchor-x",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-dense-anchor-y",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-dense-anchor-rotation",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-wisps-anchor-x",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-wisps-anchor-y",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-wisps-anchor-rotation",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-droplets-anchor-x",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-droplets-anchor-y",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [out of range] layer-droplets-anchor-rotation",
+     "detail": "control must show the model value after a rejection | + actual - expected | "
+    },
+    {
+     "name": "invalid [bone anchor without a name] layer anchor type",
+     "detail": "incompatible combination must be rejected | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: layerAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #layer-dense-anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #layer-dense-anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #layer-dense-anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #layer-dense-anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "MODEL-ONLY: anchor rotation has no pixel effect in this default scene"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:motion": "ignored",
+    "stale:sourceMotion": "ignored",
+    "stale:layerAnchor": "WROTE into current emitter (not protected)",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 52
+  },
+  {
+   "editor": "splash",
+   "file": "Water_Splash_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] layer-crown-x",
+    "invalid [out of range] layer-crown-x",
+    "invalid [empty] layer-crown-y",
+    "invalid [out of range] layer-crown-y",
+    "invalid [empty] layer-crown-rotation",
+    "invalid [out of range] layer-crown-rotation",
+    "invalid [empty] layer-crown-timeOffset",
+    "invalid [out of range] layer-crown-timeOffset",
+    "invalid [fractional] layer-crown-timeOffset",
+    "invalid [empty] layer-crown-alpha",
+    "invalid [out of range] layer-crown-alpha",
+    "invalid [empty] layer-droplets-x",
+    "invalid [out of range] layer-droplets-x",
+    "invalid [empty] layer-droplets-y",
+    "invalid [out of range] layer-droplets-y",
+    "invalid [empty] layer-droplets-rotation",
+    "invalid [out of range] layer-droplets-rotation",
+    "invalid [empty] layer-droplets-timeOffset",
+    "invalid [out of range] layer-droplets-timeOffset",
+    "invalid [fractional] layer-droplets-timeOffset",
+    "invalid [empty] layer-droplets-alpha",
+    "invalid [out of range] layer-droplets-alpha",
+    "invalid [empty] layer-mist-x",
+    "invalid [out of range] layer-mist-x",
+    "invalid [empty] layer-mist-y",
+    "invalid [out of range] layer-mist-y",
+    "invalid [empty] layer-mist-rotation",
+    "invalid [out of range] layer-mist-rotation",
+    "invalid [empty] layer-mist-timeOffset",
+    "invalid [out of range] layer-mist-timeOffset",
+    "invalid [fractional] layer-mist-timeOffset",
+    "invalid [empty] layer-mist-alpha",
+    "invalid [out of range] layer-mist-alpha",
+    "invalid [empty] layer-ripple-x",
+    "invalid [out of range] layer-ripple-x",
+    "invalid [empty] layer-ripple-y",
+    "invalid [out of range] layer-ripple-y",
+    "invalid [empty] layer-ripple-rotation",
+    "invalid [out of range] layer-ripple-rotation",
+    "invalid [empty] layer-ripple-timeOffset",
+    "invalid [out of range] layer-ripple-timeOffset",
+    "invalid [fractional] layer-ripple-timeOffset",
+    "invalid [empty] layer-ripple-alpha",
+    "invalid [out of range] layer-ripple-alpha",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 32
+  },
+  {
+   "editor": "waterfall",
+   "file": "Waterfall_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] layer-streams-x",
+    "invalid [out of range] layer-streams-x",
+    "invalid [empty] layer-streams-y",
+    "invalid [out of range] layer-streams-y",
+    "invalid [empty] layer-streams-rotation",
+    "invalid [out of range] layer-streams-rotation",
+    "invalid [empty] layer-streams-timeOffset",
+    "invalid [out of range] layer-streams-timeOffset",
+    "invalid [fractional] layer-streams-timeOffset",
+    "invalid [empty] layer-streams-alpha",
+    "invalid [out of range] layer-streams-alpha",
+    "invalid [empty] layer-streams-anchor-x",
+    "invalid [out of range] layer-streams-anchor-x",
+    "invalid [empty] layer-streams-anchor-y",
+    "invalid [out of range] layer-streams-anchor-y",
+    "invalid [empty] layer-streams-anchor-rotation",
+    "invalid [out of range] layer-streams-anchor-rotation",
+    "invalid [empty] layer-fragments-x",
+    "invalid [out of range] layer-fragments-x",
+    "invalid [empty] layer-fragments-y",
+    "invalid [out of range] layer-fragments-y",
+    "invalid [empty] layer-fragments-rotation",
+    "invalid [out of range] layer-fragments-rotation",
+    "invalid [empty] layer-fragments-timeOffset",
+    "invalid [out of range] layer-fragments-timeOffset",
+    "invalid [fractional] layer-fragments-timeOffset",
+    "invalid [empty] layer-fragments-alpha",
+    "invalid [out of range] layer-fragments-alpha",
+    "invalid [empty] layer-fragments-anchor-x",
+    "invalid [out of range] layer-fragments-anchor-x",
+    "invalid [empty] layer-fragments-anchor-y",
+    "invalid [out of range] layer-fragments-anchor-y",
+    "invalid [empty] layer-fragments-anchor-rotation",
+    "invalid [out of range] layer-fragments-anchor-rotation",
+    "invalid [empty] layer-baseSprayFoam-x",
+    "invalid [out of range] layer-baseSprayFoam-x",
+    "invalid [empty] layer-baseSprayFoam-y",
+    "invalid [out of range] layer-baseSprayFoam-y",
+    "invalid [empty] layer-baseSprayFoam-rotation",
+    "invalid [out of range] layer-baseSprayFoam-rotation",
+    "invalid [empty] layer-baseSprayFoam-timeOffset",
+    "invalid [out of range] layer-baseSprayFoam-timeOffset",
+    "invalid [fractional] layer-baseSprayFoam-timeOffset",
+    "invalid [empty] layer-baseSprayFoam-alpha",
+    "invalid [out of range] layer-baseSprayFoam-alpha",
+    "invalid [empty] layer-baseSprayFoam-anchor-x",
+    "invalid [out of range] layer-baseSprayFoam-anchor-x",
+    "invalid [empty] layer-baseSprayFoam-anchor-y",
+    "invalid [out of range] layer-baseSprayFoam-anchor-y",
+    "invalid [empty] layer-baseSprayFoam-anchor-rotation",
+    "invalid [out of range] layer-baseSprayFoam-anchor-rotation",
+    "invalid [bone anchor without a name] layer anchor type",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: layerAnchor",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [selection change] #layer-streams-anchor-type",
+    "stale-anchor [selection change] #layer-streams-anchor-space",
+    "stale-anchor [selection change] #layer-streams-anchor-name",
+    "stale-anchor [selection change] #layer-streams-anchor-slot",
+    "stale-anchor [selection change] #layer-streams-anchor-x",
+    "stale-anchor [selection change] #layer-streams-anchor-y",
+    "stale-anchor [selection change] #layer-streams-anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-type",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-space",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-name",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-slot",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-x",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-y",
+    "stale-anchor [delete without re-add] #layer-streams-anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-type",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-space",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-name",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-x",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-y",
+    "stale-anchor [delete and re-add with the same id] #layer-streams-anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-type",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-space",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-name",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-slot",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-x",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-y",
+    "stale-anchor [preset load / refreshControls] #layer-streams-anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streams-anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:layerAnchor": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 54
+  },
+  {
+   "editor": "wind",
+   "file": "Wind_Gust_Lab.html",
+   "checks": [
+    "model: two emitters can be created without a budget error",
+    "invalid [empty] emitter-x",
+    "invalid [out of range] emitter-x",
+    "invalid [empty] emitter-y",
+    "invalid [out of range] emitter-y",
+    "invalid [empty] emitter-rotation",
+    "invalid [out of range] emitter-rotation",
+    "invalid [empty] emitter-timeOffset",
+    "invalid [out of range] emitter-timeOffset",
+    "invalid [fractional] emitter-timeOffset",
+    "invalid [empty] emitter-seed",
+    "invalid [out of range] emitter-seed",
+    "invalid [fractional] emitter-seed",
+    "invalid [empty] layer-streaks-x",
+    "invalid [out of range] layer-streaks-x",
+    "invalid [empty] layer-streaks-y",
+    "invalid [out of range] layer-streaks-y",
+    "invalid [empty] layer-streaks-rotation",
+    "invalid [out of range] layer-streaks-rotation",
+    "invalid [empty] layer-streaks-timeOffset",
+    "invalid [out of range] layer-streaks-timeOffset",
+    "invalid [fractional] layer-streaks-timeOffset",
+    "invalid [empty] layer-streaks-alpha",
+    "invalid [out of range] layer-streaks-alpha",
+    "invalid [empty] layer-streaks-anchor-x",
+    "invalid [out of range] layer-streaks-anchor-x",
+    "invalid [empty] layer-streaks-anchor-y",
+    "invalid [out of range] layer-streaks-anchor-y",
+    "invalid [empty] layer-streaks-anchor-rotation",
+    "invalid [out of range] layer-streaks-anchor-rotation",
+    "invalid [empty] layer-dust-x",
+    "invalid [out of range] layer-dust-x",
+    "invalid [empty] layer-dust-y",
+    "invalid [out of range] layer-dust-y",
+    "invalid [empty] layer-dust-rotation",
+    "invalid [out of range] layer-dust-rotation",
+    "invalid [empty] layer-dust-timeOffset",
+    "invalid [out of range] layer-dust-timeOffset",
+    "invalid [fractional] layer-dust-timeOffset",
+    "invalid [empty] layer-dust-alpha",
+    "invalid [out of range] layer-dust-alpha",
+    "invalid [empty] layer-dust-anchor-x",
+    "invalid [out of range] layer-dust-anchor-x",
+    "invalid [empty] layer-dust-anchor-y",
+    "invalid [out of range] layer-dust-anchor-y",
+    "invalid [empty] layer-dust-anchor-rotation",
+    "invalid [out of range] layer-dust-anchor-rotation",
+    "invalid [bone anchor without a name] layer anchor type",
+    "invalid-anchor [empty] #anchor-x",
+    "invalid-anchor [out of range] #anchor-x",
+    "invalid-anchor [not a number] #anchor-x",
+    "invalid-anchor [empty] #anchor-y",
+    "invalid-anchor [out of range] #anchor-y",
+    "invalid-anchor [not a number] #anchor-y",
+    "invalid-anchor [empty] #anchor-rotation",
+    "invalid-anchor [out of range] #anchor-rotation",
+    "invalid-anchor [not a number] #anchor-rotation",
+    "invalid-anchor [bone without a name]",
+    "invalid-anchor [slot without a name]",
+    "invalid-anchor [attachment without a slot]",
+    "anchor: x/y/rotation edit equals the API-applied state (pixels, significant)",
+    "anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)",
+    "stale control cannot write into a re-created emitter with the same id: emitter",
+    "stale control cannot write into a re-created emitter with the same id: layer",
+    "stale control cannot write into a re-created emitter with the same id: layerVisible",
+    "stale control cannot write into a re-created emitter with the same id: layerAnchor",
+    "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+    "stale-anchor [selection change] #anchor-type",
+    "stale-anchor [selection change] #anchor-space",
+    "stale-anchor [selection change] #anchor-name",
+    "stale-anchor [selection change] #anchor-slot",
+    "stale-anchor [selection change] #anchor-x",
+    "stale-anchor [selection change] #anchor-y",
+    "stale-anchor [selection change] #anchor-rotation",
+    "stale-anchor [selection change] #layer-streaks-anchor-type",
+    "stale-anchor [selection change] #layer-streaks-anchor-space",
+    "stale-anchor [selection change] #layer-streaks-anchor-name",
+    "stale-anchor [selection change] #layer-streaks-anchor-slot",
+    "stale-anchor [selection change] #layer-streaks-anchor-x",
+    "stale-anchor [selection change] #layer-streaks-anchor-y",
+    "stale-anchor [selection change] #layer-streaks-anchor-rotation",
+    "stale-anchor [delete without re-add] #anchor-type",
+    "stale-anchor [delete without re-add] #anchor-space",
+    "stale-anchor [delete without re-add] #anchor-name",
+    "stale-anchor [delete without re-add] #anchor-slot",
+    "stale-anchor [delete without re-add] #anchor-x",
+    "stale-anchor [delete without re-add] #anchor-y",
+    "stale-anchor [delete without re-add] #anchor-rotation",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-type",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-space",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-name",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-slot",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-x",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-y",
+    "stale-anchor [delete without re-add] #layer-streaks-anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #anchor-type",
+    "stale-anchor [delete and re-add with the same id] #anchor-space",
+    "stale-anchor [delete and re-add with the same id] #anchor-name",
+    "stale-anchor [delete and re-add with the same id] #anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #anchor-x",
+    "stale-anchor [delete and re-add with the same id] #anchor-y",
+    "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-type",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-space",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-name",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-slot",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-x",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-y",
+    "stale-anchor [delete and re-add with the same id] #layer-streaks-anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #anchor-type",
+    "stale-anchor [preset load / refreshControls] #anchor-space",
+    "stale-anchor [preset load / refreshControls] #anchor-name",
+    "stale-anchor [preset load / refreshControls] #anchor-slot",
+    "stale-anchor [preset load / refreshControls] #anchor-x",
+    "stale-anchor [preset load / refreshControls] #anchor-y",
+    "stale-anchor [preset load / refreshControls] #anchor-rotation",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-type",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-space",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-name",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-slot",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-x",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-y",
+    "stale-anchor [preset load / refreshControls] #layer-streaks-anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #anchor-rotation",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-type",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-space",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-name",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-slot",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-x",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-y",
+    "stale-anchor [plain redraw (cfg object replaced, panel kept)] #layer-streaks-anchor-rotation"
+   ],
+   "failures": [
+    {
+     "name": "invalid-anchor [empty] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-x",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-y",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [empty] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [out of range] #anchor-rotation",
+     "detail": "rejected input must leave the whole model untouched | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [not a number] #anchor-rotation",
+     "detail": "a rejection must be reported |  | false !== true"
+    },
+    {
+     "name": "invalid-anchor [bone without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [slot without a name]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "invalid-anchor [attachment without a slot]",
+     "detail": "incompatible combination must be rejected without touching the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale control cannot write into a re-created emitter with the same id: emitterAnchor",
+     "detail": "a detached control changed live state | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [selection change] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete without re-add] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [delete and re-add with the same id] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-type",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-space",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-name",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-slot",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-x",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-y",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    },
+    {
+     "name": "stale-anchor [preset load / refreshControls] #anchor-rotation",
+     "detail": "a detached anchor control changed the model | + actual - expected | ... Skipped lines"
+    }
+   ],
+   "notes": {
+    "anchorPixels": {
+     "x": "pixel-significant",
+     "y": "pixel-significant",
+     "rotation": "pixel-significant"
+    },
+    "spineAnchorSequence": {
+     "bone": "main",
+     "slot": "shadow",
+     "att": "shadow"
+    },
+    "stale:emitter": "ignored",
+    "stale:layer": "ignored",
+    "stale:layerVisible": "ignored",
+    "stale:layerAnchor": "ignored",
+    "stale:emitterAnchor": "WROTE into current emitter (not protected)",
+    "anchorConnected:selection change": false,
+    "anchorConnected:delete without re-add": false,
+    "anchorConnected:delete and re-add with the same id": false,
+    "anchorConnected:preset load / refreshControls": false,
+    "anchorConnected:plain redraw (cfg object replaced, panel kept)": true
+   },
+   "backend": {
+    "actual": "webgl2",
+    "requested": "webgl2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixi": "8.22.0"
+   },
+   "adapter": {
+    "webgpu": null,
+    "webgl": {
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   },
+   "seconds": 34
+  }
+ ]
+}

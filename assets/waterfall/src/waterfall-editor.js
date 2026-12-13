@@ -28,7 +28,7 @@ const WaterfallEditor=(()=>{
  // resolve the live target at event time through commit().
  const emitterById=id=>cfg.emitters.find(e=>e.id===id)||null;
  const numberOf=el=>el.value.trim()===''?NaN:Number(el.value);
- const rebuildPanels=()=>{buildEmitters();buildLayers()};
+ const rebuildPanels=()=>{buildEmitters();buildLayers();buildAnchor()};
  const reject=msg=>{status(msg,true);rebuildPanels()};
  // Commits one control edit to the LIVE model. A control that is no longer part of the current panel (detached,
  // or its emitter id was re-used) is ignored. The edit is validated with core.normalize BEFORE it is committed,
@@ -227,6 +227,8 @@ const WaterfallEditor=(()=>{
  }
  function buildAnchor(){
   const root=$('anchorControls');root.replaceChildren();if(!selected())return;
+  // BUG-024: capture only the emitter id; commit() resolves the live emitter at event time (stale control => ignored).
+  const emitterId=selected().id;
   const fields={type:['world','skeleton','bone','slot','attachment'],
     space:['world','local']};
   for(const [key,options] of Object.entries(fields)){
@@ -235,7 +237,7 @@ const WaterfallEditor=(()=>{
    const select=document.createElement('select');select.id='anchor-'+key;
    options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.append(o)});
    select.value=selected()?.anchor[key];
-   select.onchange=()=>{selected().anchor[key]=select.value;redraw()};
+   select.onchange=()=>commit(select,emitterId,live=>{live.anchor[key]=select.value});
    label.append(select);root.append(label);
   }
   for(const key of ['name','slot','x','y','rotation']){
@@ -245,8 +247,11 @@ const WaterfallEditor=(()=>{
    input.type=['x','y','rotation'].includes(key)?'number':'text';
    input.id='anchor-'+key;input.value=selected()?.anchor[key];
    input.onchange=()=>{
-    const value=input.type==='number'?Number(input.value):input.value;
-    selected().anchor[key]=value;redraw();
+    const isNumber=input.type==='number',value=isNumber?numberOf(input):input.value;
+    commit(input,emitterId,live=>{
+     if(isNumber&&!Number.isFinite(value))throw Error('Invalid anchor '+key);
+     live.anchor[key]=value;
+    });
    };
    label.append(input);root.append(label);
   }

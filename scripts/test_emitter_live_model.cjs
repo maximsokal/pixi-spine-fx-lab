@@ -151,6 +151,7 @@ async function runEditor(browser,key,fx){
    return pref.find(o=>o!==cur)??opts.find(o=>o!==cur);
   };
   const manifestFor=i=>buildManifest(fx,layers,VALUES[i]);
+  let deferredSpineAnchor=null;
   const cap={};const expectedCount=(fx.defect)+(fx.anchors==='live'?3*7:0);
   // ------------------------------------------------------------------ qualify (control images)
   if(want('qualify')){
@@ -210,8 +211,8 @@ async function runEditor(browser,key,fx){
       await T('contract ['+id+'] '+ctl.id+' is disabled by the product contract',async()=>{
        A.equal(await page.locator(ctl.sel).isDisabled(),true)});
       continue}
-     const live=ctl.anchor&&fx.anchors==='live';
-     const name=(live?'characterize-live':'model')+' ['+id+'] '+ctl.id;
+     // BUG-024: Steam's layer-anchor controls are asserted like every other control (no characterization exemption).
+     const name='model ['+id+'] '+ctl.id;
      let before,expected,afterUi,newVal;
      try{
       await openDetails();
@@ -236,7 +237,6 @@ async function runEditor(browser,key,fx){
       A.equal(errNow,false,'status error: '+await statusText());
       rec(name,true);
      }catch(e){rec(name,false,e.message.split('\n').slice(0,2).join(' | '));continue}
-     if(live)continue; // Steam live anchors: model characterization only (not changed by BUG-020)
      // pixels: UI result must equal API-applied control; significance must be proven (or allow-listed)
      await T('pixels ['+id+'] '+ctl.id,async()=>{
       await seekF(FRAME);const ui=await shot();
@@ -327,7 +327,7 @@ async function runEditor(browser,key,fx){
   if(want('invalid')){
    await resetAll();await page.locator('#addEmitter').click();await openDetails();
    const ids=(await get()).emitters.map(e=>e.id);
-   const numeric=manifestFor(0).filter(c=>c.kind==='number'&&!(c.anchor&&fx.anchors==='live'));
+   const numeric=manifestFor(0).filter(c=>c.kind==='number');
    await page.selectOption('#emitterSelect',ids[0]);
    const setRaw=(sel,v)=>page.evaluate(([sel,v])=>{const el=document.querySelector(sel);el.value=v;
     el.dispatchEvent(new Event('change',{bubbles:true}))},[sel,v]);
@@ -355,7 +355,7 @@ async function runEditor(browser,key,fx){
      });
     }
    }
-   if(fx.anchors==='captured'){
+   if(fx.anchors){
     await T('invalid [bone anchor without a name] layer anchor type',async()=>{
      await openDetails();const L=layers[0],sel='#layer-'+L+'-anchor-type';
      const b=await get();
@@ -366,6 +366,100 @@ async function runEditor(browser,key,fx){
      A.notEqual(await page.locator(sel).inputValue(),'bone','selector reverts');
      await act({sel:'#layer-'+L+'-anchor-x',kind:'number'},9);
      A.equal((await get()).emitters[0].layers[L].anchor.x,9,'editing continues');
+    });
+   }
+   // ---- BUG-024/025: emitter-anchor controls (#anchor-*) ----
+   {
+    const AK=['type','space','name','slot','x','y','rotation'];
+    const shows=async(s,id)=>{ // every #anchor-* control displays the model value
+     const a=s.emitters.find(e=>e.id===id).anchor,bad=[];
+     for(const k of AK){const v=await page.locator('#anchor-'+k).inputValue();if(String(v)!==String(a[k]))bad.push(k+':'+v+'!='+a[k])}
+     return bad};
+    const prep=async()=>{await resetAll();await page.locator('#addEmitter').click();await openDetails();
+     const ids=(await get()).emitters.map(e=>e.id);await page.selectOption('#emitterSelect',ids[0]);await openDetails();return ids};
+    const anchorRaw=(k,raw)=>page.evaluate(([k,raw])=>{const el=document.querySelector('#anchor-'+k);el.value=raw;
+     el.dispatchEvent(new Event('change',{bubbles:true}))},[k,raw]);
+    for(const k of ['x','y','rotation'])for(const [label,raw] of [['empty',''],['out of range','1e12'],['not a number','abc']]){
+     await T('invalid-anchor ['+label+'] #anchor-'+k,async()=>{
+      const ids=await prep();const before=await get();
+      await anchorRaw(k,raw);
+      A.deepEqual(await get(),before,'rejected input must leave the whole model untouched');
+      A.equal(await statusErr(),true,'a rejection must be reported');
+      await openDetails();
+      A.deepEqual(await shows(await get(),ids[0]),[],'anchor controls must display the model after a rejection');
+      await act({sel:'#anchor-'+k,kind:'number'},7);
+      A.equal((await get()).emitters[0].anchor[k],7,'editing is not blocked after a rejection');
+     });
+    }
+    for(const [label,steps] of [
+     ['bone without a name',[['select','type','bone']]],
+     ['slot without a name',[['select','type','slot']]],
+     ['attachment without a slot',[['text','name','n1'],['select','type','attachment']]]]){
+     await T('invalid-anchor ['+label+']',async()=>{
+      const ids=await prep();
+      let before=await get();
+      for(const [kind,k,v] of steps.slice(0,-1)){await act({sel:'#anchor-'+k,kind},v);before=await get()}
+      const [kind,k,v]=steps.at(-1);
+      await page.selectOption('#anchor-'+k,v);
+      A.deepEqual(await get(),before,'incompatible combination must be rejected without touching the model');
+      A.equal(await statusErr(),true);
+      await openDetails();
+      A.deepEqual(await shows(await get(),ids[0]),[],'selector must revert to the model value');
+      await act({sel:'#anchor-x',kind:'number'},9);
+      A.equal((await get()).emitters[0].anchor.x,9,'editing continues');
+     });
+    }
+    if(fx.anchors==='live')await T('anchor: layer anchor x with type=world changes pixels and equals the API-applied state',async()=>{
+     const ids=await prep();const L0=layers[0];
+     await act({sel:'#layer-'+L0+'-anchor-type',kind:'select'},'world');await openDetails();
+     await seekF(FRAME);const prev=await shot();
+     const before=await get();const expected=clone(before);expected.emitters[0].layers[L0].anchor.x=40;
+     await act({sel:'#layer-'+L0+'-anchor-x',kind:'number'},40);
+     A.deepEqual(await get(),expected);
+     await seekF(FRAME);const ui=await shot();
+     const api=await renderCtl(expected);
+     A.equal(diffPx(ui,api),0,'UI render differs from the API-applied state');
+     A.ok(diffPx(prev,api)>0,'a world layer anchor x edit must change pixels');
+    });
+    await T('anchor: x/y/rotation edit equals the API-applied state (pixels, significant)',async()=>{
+     const ids=await prep();
+     for(const [k,val] of [['x',37],['y',-23],['rotation',31]]){
+      await seekF(FRAME);const prev=await shot();
+      const before=await get();const expected=clone(before);expected.emitters[0].anchor[k]=val;
+      await act({sel:'#anchor-'+k,kind:'number'},val);
+      A.deepEqual(await get(),expected);
+      await seekF(FRAME);const ui=await shot();
+      const api=await renderCtl(expected);
+      A.equal(diffPx(ui,api),0,k+': UI render differs from the API-applied state');
+      if(diffPx(prev,api)>0)(result.notes.anchorPixels??={})[k]='pixel-significant';
+      else if(k==='rotation')(result.notes.anchorPixels??={})[k]='MODEL-ONLY: anchor rotation has no pixel effect in this default scene';
+      else A.fail(k+': the anchor edit must change pixels');
+      await setS(expected);await page.selectOption('#emitterSelect',ids[0]);await openDetails();
+     }
+    });
+    // Loading the Spine sample leaves a skeleton in the page, which would pollute every later section (enabled, export).
+    // The test is therefore deferred to the very end of the run.
+    deferredSpineAnchor=()=>T('anchor: bone -> slot -> attachment can be created through the real fields (Spine sample, pixels UI==API)',async()=>{
+     const ids=await prep();
+     await page.evaluate(()=>E.loadSample());await page.waitForFunction(()=>!!E.getModel(),null,{timeout:30000});
+     await openDetails();
+     const nm=await page.evaluate(()=>{const sk=E.getModel().skeleton;
+      const bone=(sk.bones.find(b=>b.data.name!=='root')||sk.bones[0]).data.name;
+      const slot=sk.slots.find(s=>s.getAttachment());return {bone,slot:slot.data.name,att:slot.getAttachment().name}});
+     // name/slot are filled while the type is still world (accepted), then the type moves bone -> slot -> attachment.
+     const steps=[['text','name',nm.bone],['text','slot',nm.slot],['select','type','bone'],
+      ['text','name',nm.slot],['select','type','slot'],['text','name',nm.att],['select','type','attachment'],['select','type','world']];
+     let expected=clone(await get());
+     for(const [kind,k,v] of steps){
+      expected.emitters[0].anchor[k]=v;
+      await act({sel:'#anchor-'+k,kind},v);
+      A.deepEqual(await get(),expected,'step '+k+'='+v);
+      await seekF(FRAME);const ui=await shot();
+      const api=await renderCtl(expected);
+      A.equal(diffPx(ui,api),0,'step '+k+'='+v+': UI render differs from the API-applied state');
+      await setS(expected);await page.selectOption('#emitterSelect',ids[0]);await openDetails();
+     }
+     result.notes.spineAnchorSequence=nm;
     });
    }
   }
@@ -387,9 +481,10 @@ async function runEditor(browser,key,fx){
    const s0=await get();
    A.equal(s0.emitters[1].id,second,'id is reused after delete+add (precondition of the scenario)');
    for(const k of Object.keys(classes)){
-    const documented=k==='emitterAnchor'||(k==='layerAnchor'&&fx.anchors==='live');
-    await T((documented?'characterize-stale':'stale')+' control cannot write into a re-created emitter with the same id: '+k,async()=>{
+    // BUG-024: no characterization exemption; every class (incl. emitterAnchor and Steam's layerAnchor) is asserted.
+    await T('stale control cannot write into a re-created emitter with the same id: '+k,async()=>{
      const before=await get();
+     A.equal(await page.evaluate(k=>window.__stale[k].isConnected,k),false,'precondition: the held control must be detached, otherwise the check is vacuous');
      await page.evaluate(k=>{const el=window.__stale[k];
       if(el.type==='checkbox')el.checked=!el.checked;
       else if(el.tagName==='SELECT'){const o=[...el.options].find(x=>x.value!==el.value);el.value=o.value}
@@ -398,10 +493,50 @@ async function runEditor(browser,key,fx){
      const after=await get();
      const changed=JSON.stringify(after)!==JSON.stringify(before);
      result.notes['stale:'+k]=changed?'WROTE into current emitter (not protected)':'ignored';
-     if(documented){return} // BUG-020 scope: documented separately, not asserted
      A.deepEqual(after,before,'a detached control changed live state');
     });
-    await page.evaluate(()=>{});
+   }
+   // ---- BUG-024/025: every anchor control (emitter anchor, and layer anchors where the editor has them) ----
+   // A held control is either still connected (then it IS the current control and its edit must work) or detached
+   // (then it must not change the model at all). Detachment is asserted as a precondition for the "must not write" cases.
+   const AK=['type','space','name','slot','x','y','rotation'];
+   const asels=[...AK.map(k=>'#anchor-'+k),...(fx.anchors?AK.map(k=>'#layer-'+L+'-anchor-'+k):[])];
+   const holdAnchors=()=>page.evaluate(s=>{window.__sa={};for(const q of s)window.__sa[q]=document.querySelector(q)},asels);
+   const isConn=q=>page.evaluate(q=>window.__sa[q].isConnected,q);
+   const fireAnchor=q=>page.evaluate(q=>{const el=window.__sa[q];
+    if(el.tagName==='SELECT'){const o=[...el.options].find(x=>x.value!==el.value);el.value=o.value}
+    else if(el.type==='number')el.value=String(Number(el.value)+3);else el.value=el.value+'z';
+    el.dispatchEvent(new Event('change',{bubbles:true}))},q);
+   const fresh=async()=>{await resetAll();await page.locator('#addEmitter').click();await openDetails();
+    return (await get()).emitters.map(e=>e.id)};
+   const scenarios={
+    'selection change':async ids=>{await holdAnchors();await page.selectOption('#emitterSelect',ids[0]);await openDetails();return false},
+    'delete without re-add':async()=>{await holdAnchors();await page.locator('#removeEmitter').click();await openDetails();return false},
+    'delete and re-add with the same id':async()=>{await holdAnchors();await page.locator('#removeEmitter').click();
+     await page.locator('#addEmitter').click();await openDetails();return false},
+    'preset load / refreshControls':async()=>{await holdAnchors();const s=await get();await setS(s);await openDetails();return null},
+    'plain redraw (cfg object replaced, panel kept)':async()=>{await holdAnchors();await page.evaluate(()=>E.render());return true}
+   };
+   for(const [sname,setup] of Object.entries(scenarios)){
+    for(const q of asels){
+     await T('stale-anchor ['+sname+'] '+q,async()=>{
+      const ids=await fresh();
+      const mustWork=await setup(ids);
+      const conn=await isConn(q);
+      if(mustWork===false)A.equal(conn,false,'precondition: the held control must be detached (vacuous otherwise)');
+      if(mustWork===true)A.equal(conn,true,'precondition: the control is still the current one');
+      result.notes['anchorConnected:'+sname]=conn;
+      const before=await get();
+      await fireAnchor(q);
+      const after=await get();
+      if(!conn)A.deepEqual(after,before,'a detached anchor control changed the model');
+      else{ // a current control must work, and only in the emitter it was built for
+       A.notDeepEqual(after,before,'a current anchor control must still write');
+       const selId=await page.evaluate(()=>document.querySelector('#emitterSelect').value);
+       for(const e of after.emitters)if(e.id!==selId)A.deepEqual(e,before.emitters.find(x=>x.id===e.id),'unselected emitter '+e.id+' changed');
+      }
+     });
+    }
    }
   }
   // ------------------------------------------------------------------ enabled / visible matrix (g)
@@ -596,6 +731,7 @@ async function runEditor(browser,key,fx){
     });
    }
   }
+  if(deferredSpineAnchor)await deferredSpineAnchor();
   A.deepEqual(pageErrors,[],'page errors');
   A.deepEqual(external,[],'no external requests');
  }catch(e){rec('fatal',false,e.stack||e.message)}
@@ -647,14 +783,16 @@ async function main(){
   for(const k of keys){
    const t0=Date.now();
    const r=await runEditor(browser,k,EDITORS[k]);r.seconds=Math.round((Date.now()-t0)/1000);all.push(r);
-   const stale=r.failures.filter(f=>!/^characterize/.test(f.name));
+   // A run that executed no check proves nothing (e.g. --only with an unknown section): it is a failure, not a pass.
+   if(r.checks.length===0)r.failures.push({name:'no checks executed',detail:'--only='+(flag('only')||'')});
+   const stale=r.failures;
    console.log((stale.length?'FAIL ':'PASS ')+k.padEnd(9)+' checks='+r.checks.length+' failed='+stale.length+' backend='+(r.backend?.actual||'?')+' '+r.seconds+'s');
    for(const f of stale.slice(0,Number(process.env.SHOW_FAILS||6)))console.log('   - '+f.name+' :: '+f.detail);
    if(r.notes&&Object.keys(r.notes).length)console.log('   notes '+JSON.stringify(r.notes).slice(0,900));
   }
  }finally{await browser.close()}
  if(flag('json'))fs.writeFileSync(flag('json'),JSON.stringify({backend,hardware,dir,editors:all},null,1));
- const failed=all.filter(r=>r.failures.some(f=>!/^characterize/.test(f.name)));
+ const failed=all.filter(r=>r.failures.length>0);
  console.log('RESULT '+(failed.length?'FAIL':'PASS')+' editors='+all.length+' failedEditors='+failed.map(r=>r.editor).join(','));
  process.exitCode=failed.length?1:0;
 }

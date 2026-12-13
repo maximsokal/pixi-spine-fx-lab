@@ -31,7 +31,7 @@ const SteamEditor=(()=>{
  // resolve the live target at event time through commit().
  const emitterById=id=>cfg.emitters.find(e=>e.id===id)||null;
  const numberOf=el=>el.value.trim()===''?NaN:Number(el.value);
- const rebuildPanels=()=>{buildEmitters();buildLayers()};
+ const rebuildPanels=()=>{buildEmitters();buildLayers();buildAnchor()};
  const reject=msg=>{status(msg,true);rebuildPanels()};
  // Commits one control edit to the LIVE model. A control that is no longer part of the current panel (detached,
  // or its emitter id was re-used) is ignored. The edit is validated with core.normalize BEFORE it is committed,
@@ -228,7 +228,7 @@ const SteamEditor=(()=>{
     label.textContent='Anchor '+key;
     const field=document.createElement('select');field.id='layer-'+name+'-anchor-'+key;
     for(const v of options){const o=document.createElement('option');o.value=v;o.textContent=v;field.append(o)}
-    field.value=anchor[key];field.onchange=()=>{selected().layers[name].anchor[key]=field.value;redraw()};
+    field.value=anchor[key];field.onchange=()=>mutateLayer(field,name,l=>{l.anchor[key]=field.value});
     label.append(field);anchorBox.append(label);
    }
    for(const key of ['name','slot','x','y','rotation']){
@@ -238,11 +238,11 @@ const SteamEditor=(()=>{
     field.type=['x','y','rotation'].includes(key)?'number':'text';
     field.id='layer-'+name+'-anchor-'+key;field.value=anchor[key];
     field.onchange=()=>{
-     const v=field.type==='number'?Number(field.value):field.value;
-     if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>10000)){
-      status('Invalid layer anchor '+key,true);return;
-     }
-     selected().layers[name].anchor[key]=v;redraw();
+     const v=field.type==='number'?numberOf(field):field.value;
+     mutateLayer(field,name,l=>{
+      if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>10000))throw Error('Invalid layer anchor '+key);
+      l.anchor[key]=v;
+     });
     };
     label.append(field);anchorBox.append(label);
    }
@@ -261,6 +261,8 @@ const SteamEditor=(()=>{
  }
  function buildAnchor(){
   const root=$('anchorControls');root.replaceChildren();if(!selected())return;
+  // BUG-024: capture only the emitter id; commit() resolves the live emitter at event time (stale control => ignored).
+  const emitterId=selected().id;
   const fields={type:['world','skeleton','bone','slot','attachment'],
     space:['world','local']};
   for(const [key,options] of Object.entries(fields)){
@@ -269,7 +271,7 @@ const SteamEditor=(()=>{
    const select=document.createElement('select');select.id='anchor-'+key;
    options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.append(o)});
    select.value=selected()?.anchor[key];
-   select.onchange=()=>{selected().anchor[key]=select.value;redraw()};
+   select.onchange=()=>commit(select,emitterId,live=>{live.anchor[key]=select.value});
    label.append(select);root.append(label);
   }
   for(const key of ['name','slot','x','y','rotation']){
@@ -279,8 +281,11 @@ const SteamEditor=(()=>{
    input.type=['x','y','rotation'].includes(key)?'number':'text';
    input.id='anchor-'+key;input.value=selected()?.anchor[key];
    input.onchange=()=>{
-    const value=input.type==='number'?Number(input.value):input.value;
-    selected().anchor[key]=value;redraw();
+    const isNumber=input.type==='number',value=isNumber?numberOf(input):input.value;
+    commit(input,emitterId,live=>{
+     if(isNumber&&!Number.isFinite(value))throw Error('Invalid anchor '+key);
+     live.anchor[key]=value;
+    });
    };
    label.append(input);root.append(label);
   }
