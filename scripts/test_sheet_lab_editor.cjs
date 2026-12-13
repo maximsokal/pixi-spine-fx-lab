@@ -355,6 +355,7 @@ test('RED 2: a stale encoding error neither marks ready=false, blocks export nor
  A.ok(f.editor.exportJson(),'export of the new PNG is available while the old demo encode is still running');
  const status=f.nodes.status.textContent;
  d.waiting[0].fail(Error('old encoder exploded'));
+ await flush();                                         // the stale rejection is fully processed (catch/finally) before anything is checked
  A.equal(await f.editor.ready,true,'a superseded startup demo does not report failure');
  A.equal(f.nodes.status.textContent,status,'stale error left the status alone');A.equal(f.nodes.status.dataset.error,'false');
  A.ok(f.editor.exportJson(),'export still available after the stale error');
