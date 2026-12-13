@@ -27,8 +27,7 @@ COPY_KNOWN = re.compile(r'copyExternalImageToTexture.*Failed to copy content fro
 UNAVAILABLE_TEXT = re.compile(r'^Renderer mismatch: webgl\d?$')   # the developer demo's strict-renderer error when WebGPU is absent
 MIN_TICKS = 3
 MIN_FRAMES = 8
-SETTLE_MS = 20
-FRAME_MS = 17
+FRAME_SKEW = 1e-7    # virtual frame = 1000/60 ms * (1 + FRAME_SKEW): the demo's floor((t-start)*.06) can never land one frame short
 Image_ = namedtuple('Image_', 'size data')
 
 
@@ -159,8 +158,16 @@ PROBE = r"""(()=>{
  const S=window.__fxProbe={submits:0,rendered:0,renders:0,seeks:0,phases:[],settings:null,device:null,events:[],ignoreSeek:false,frozen:false,
    deviceLost:false,seekPhase:null,pendingSeek:false};
  const T=()=>Math.round(performance.now());
- const raf=window.requestAnimationFrame.bind(window);
- window.requestAnimationFrame=cb=>raf(t=>{if(S.frozen)return;cb(t);});
+ // Phase control without clock.pause_at/run_for (they race the clock's own real-time pump on Playwright 1.51.0 and stall rAF).
+ // The (fake, real-time) rAF is used until pause(); then rAF callbacks are queued and run ONLY by advance(frames) at an exact virtual timestamp.
+ const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window);
+ Object.assign(S,{virtual:false,queue:[],vt:0,lastT:0,vid:0});
+ window.requestAnimationFrame=cb=>{
+   if(S.virtual){const id=--S.vid;S.queue.push({id,cb});return id;}
+   return raf(t=>{S.lastT=t;if(S.frozen)return;if(S.virtual){S.queue.push({id:0,cb});return;}cb(t);});};
+ window.cancelAnimationFrame=id=>{if(id<0||S.virtual){S.queue=S.queue.filter(q=>q.id!==id);}return caf(id);};
+ S.pause=()=>new Promise(done=>{S.virtual=true;raf(()=>raf(()=>{S.vt=S.lastT;done(S.vt);}));});   // two real frames: in-flight callbacks land in the queue
+ S.advance=frames=>{for(let i=0;i<frames;i++){S.vt+=1000/60*(1+FRAME_SKEW_JS);const q=S.queue;S.queue=[];for(const {cb} of q){if(!S.frozen)cb(S.vt);}}return S.vt;};
  addEventListener('error',e=>S.events.push({t:T(),kind:'pageerror',msg:String(e.message)}));
  addEventListener('unhandledrejection',e=>S.events.push({t:T(),kind:'pageerror',msg:String(e.reason)}));
  if(window.GPUQueue){const o=GPUQueue.prototype.submit;GPUQueue.prototype.submit=function(...a){S.submits++;return o.apply(this,a);};}
@@ -193,8 +200,14 @@ PROBE = r"""(()=>{
 })();"""
 
 
+PROBE = PROBE.replace('FRAME_SKEW_JS', repr(FRAME_SKEW))
+
+
 class Oracle:
-    """Attach BEFORE navigation: the Playwright clock must be installed first so the probe's rAF wrapper sits on top."""
+    """Attach BEFORE navigation: the Playwright clock is installed first so the probe's rAF wrapper sits on top of the
+    fake rAF (the startup timing the NOT RUN signature was defined against). The clock only supplies the real-time pump;
+    pausing and stepping time is done by the probe's virtual frame pump (pause/advance), never by clock.pause_at/run_for,
+    which race that pump on Playwright 1.51.0."""
 
     def __init__(self, page, progress_timeout_ms=None):
         self.page = page
@@ -203,6 +216,14 @@ class Oracle:
         page.on('pageerror', lambda e: self.pyerr.append((time.time() * 1000, str(e))))
         page.clock.install()
         page.add_init_script(PROBE)
+
+    def pause(self):
+        """Stop real animation frames; the demo's queued callbacks now run only through advance()."""
+        self.page.evaluate('__fxProbe.pause()')
+
+    def advance(self, frames):
+        """Run exactly `frames` virtual 1/60 s frames. A separate method so a negative control can withhold time."""
+        return self.page.evaluate('n=>__fxProbe.advance(n)', int(frames))
 
     def snapshot(self):
         s = self.page.evaluate('({submits:__fxProbe.submits,rendered:__fxProbe.rendered,renders:__fxProbe.renders,seeks:__fxProbe.seeks,phases:__fxProbe.phases.slice(),'
@@ -235,25 +256,25 @@ class Oracle:
                           (self.timeout, base['rendered'], now['rendered'], base['seeks'], now['seeks'], base['submits'], now['submits']))
         self.check_environment(target, 'before pixel comparison')
         geo = loop_geometry(self.snapshot()['settings'])
-        self.page.clock.pause_at(int(time.time() * 1000) + 5000)
-        self.page.clock.run_for(SETTLE_MS)        # let the demo tick (seek+render) at the paused time before sampling
+        self.pause()
+        self.advance(1)                           # let the demo tick (seek+render) at the paused time before sampling
         d0, d0b = decoded(canvas.screenshot()), decoded(canvas.screenshot())
         idle = changed_pixels(d0, d0b)
         if idle:
             raise Verdict(FAIL, 'canvas unstable while time is paused (%d px)' % idle)
         frames = geo['frames']
         ph0 = self.snapshot()['phases'][-1:]
-        self.page.clock.run_for(geo['stepMs'])
+        self.advance(geo['stepFrames'])
         s1 = self.snapshot()
         d1, ph1 = decoded(canvas.screenshot()), s1['phases'][-1:]
         if not ph0 or not ph1 or ph1[0] % frames == ph0[0] % frames:
-            raise Verdict(FAIL, 'animation time did not advance: displayed phase %s -> %s after %d ms of clock time' %
-                          (ph0[:1], ph1[:1], geo['stepMs']))
+            raise Verdict(FAIL, 'animation time did not advance: displayed phase %s -> %s after %d frames (%d ms) of virtual time' %
+                          (ph0[:1], ph1[:1], geo['stepFrames'], geo['stepMs']))
         moved = changed_pixels(d0, d1)
         if moved == 0:
             raise Verdict(FAIL, 'developer example is frozen: phase %s -> %s but 0 decoded pixels changed (ticks=%d, GPU calls=%d)' %
                           (ph0[0], ph1[0], s1['rendered'], s1['submits']))
-        self.page.clock.run_for(geo['periodMs'] - geo['stepMs'])
+        self.advance(geo['frames'] - geo['stepFrames'])
         same = None
         for _ in range(6):                          # bounded search for the SAME phase (rAF granularity)
             d2, s2 = decoded(canvas.screenshot()), self.snapshot()
@@ -261,7 +282,7 @@ class Oracle:
             if ph2 and ph2[0] % frames == ph0[0] % frames:
                 same = changed_pixels(d0, d2)
                 break
-            self.page.clock.run_for(FRAME_MS)
+            self.advance(1)
         if same is None:
             raise Verdict(FAIL, 'loop did not return to phase %s after one full period of %d frames (last phase %s)' % (ph0[0], frames, ph2[:1]))
         if same != 0:

@@ -7,7 +7,7 @@ software-WebGPU signature on the unmodified demo), 1 any control did not fail as
 
 Controls (each must FAIL with the stated reason; the unmodified demo must PASS):
   rendering-stopped  the demo's requestAnimationFrame loop is really stopped (counter proven flat);
-  no-time-advance    the page clock is not advanced between the two samples;
+  no-time-advance    virtual time is not advanced between the two samples;
   unchanged-image    ticks and render calls continue, but runtime.seek/pose.seek are ignored (image stays);
   render-skipped     runtime.seek keeps being called but app.render() does nothing: a completed seek is not a render.
 """
@@ -46,7 +46,7 @@ def scenario(browser, data, target, name):
                 pre = {'ticksBefore': before, 'ticksAfter2.5s': page.evaluate('__fxProbe.rendered')}
                 pre['reallyStopped'] = pre['ticksBefore'] == pre['ticksAfter2.5s']
             elif name == 'no-time-advance':
-                page.clock.run_for = lambda ms: None
+                o.advance = lambda frames: None   # virtual time is never advanced between the samples
             elif name == 'unchanged-image':
                 page.evaluate('window.__fxProbe.ignoreSeek=true')
             elif name == 'render-skipped':

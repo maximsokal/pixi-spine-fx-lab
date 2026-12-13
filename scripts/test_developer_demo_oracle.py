@@ -4,8 +4,12 @@
 Run: python scripts/test_developer_demo_oracle.py
 The browser-backed behaviour and the negative controls are exercised by scripts/test_developer_demo_controls.py.
 """
+import shutil
+import subprocess
 import unittest
+from unittest import mock
 
+import developer_demo_oracle
 from developer_demo_oracle import (PASS, FAIL, NOT_RUN, Verdict, backend_status, classify, combine, changed_pixels,
                                    exit_code, guard_not_run, loop_geometry, unavailable_status, Image_ as Img)
 
@@ -142,6 +146,32 @@ class NotRunGuards(unittest.TestCase):
         self.assertEqual(guard_not_run(NOT_RUN, [], ['https://example.com/'])[0], FAIL)
         self.assertEqual(guard_not_run(PASS, ['x'], ['y']), (PASS, None))             # only NOT RUN is rewritten
         self.assertEqual(guard_not_run(FAIL, [], []), (FAIL, None))
+
+
+class TimeControl(unittest.TestCase):
+    """BUG-028: phase control must not go through Playwright's clock.pause_at/run_for (units trap + 1.51.0 rAF stall)."""
+
+    def test_pause_and_advance_use_the_probe_not_the_playwright_clock(self):
+        page = mock.MagicMock()
+        o = developer_demo_oracle.Oracle(page)
+        page.clock.reset_mock()
+        o.pause()
+        o.advance(30)
+        page.evaluate.assert_any_call('__fxProbe.pause()')
+        page.evaluate.assert_any_call('n=>__fxProbe.advance(n)', 30)
+        self.assertEqual(page.clock.method_calls, [])             # neither pause_at nor run_for nor any other clock call
+
+    def test_oracle_source_never_calls_pause_at_or_run_for(self):
+        import inspect
+        code = inspect.getsource(developer_demo_oracle.Oracle)
+        self.assertNotIn('pause_at', code.replace('pause_at/run_for', ''))
+        self.assertNotIn('.run_for(', code)
+
+    @unittest.skipUnless(shutil.which('node'), 'node is required to parse the probe')
+    def test_probe_is_valid_javascript_without_placeholders(self):
+        self.assertNotIn('FRAME_SKEW_JS', developer_demo_oracle.PROBE)
+        r = subprocess.run(['node', '--check', '-'], input=developer_demo_oracle.PROBE, text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == '__main__':
