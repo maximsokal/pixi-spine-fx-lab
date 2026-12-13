@@ -1,0 +1,2 @@
+PASS ripples-webgl 10.536s renderer=1 t=0.3350s diff=0px vsUnedited=11282 vsNone=5776
+RESULT PASS mode=software cases=1 failed=0

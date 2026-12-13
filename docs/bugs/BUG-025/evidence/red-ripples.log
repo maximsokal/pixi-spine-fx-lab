@@ -1,0 +1,4 @@
+FAIL ripples   checks=154 failed=106 backend=webgl2 28s
+   notes {"anchorPixels":{"x":"pixel-significant","y":"pixel-significant","rotation":"pixel-significant"},"stale:emitter":"WROTE into current emitter (not protected)","stale:layer":"WROTE into current emitter (not protected)","stale:layerVisible":"WROTE into current emitter (not protected)","stale:layerAnchor":"WROTE into current emitter (not protected)","stale:emitterAnchor":"WROTE into current emitter (not protected)","anchorConnected:selection change":false,"anchorConnected:delete without re-add":false,"anchorConnected:delete and re-add with the same id":false,"anchorConnected:preset load / refreshControls":false,"anchorConnected:plain redraw (cfg object replaced, panel kept)":true,"spineAnchorSequence":{"bone":"main","slot":"shadow","att":"shadow"}}
+RESULT FAIL editors=1 failedEditors=ripples
+exit=1
