@@ -1,0 +1,30 @@
+{
+  "atel": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "timeout": 30,
+        "command": "wsl.exe -e /home/maxim/.local/bin/atel --project /mnt/e/muse/Spine2D_curve_optimization/promo/PixiSpineFXLab/pixi-spine-fx-lab hook antigravity SessionStart"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "wsl.exe -e /home/maxim/.local/bin/atel --project /mnt/e/muse/Spine2D_curve_optimization/promo/PixiSpineFXLab/pixi-spine-fx-lab hook antigravity PostToolUse"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "timeout": 30,
+        "command": "wsl.exe -e /home/maxim/.local/bin/atel --project /mnt/e/muse/Spine2D_curve_optimization/promo/PixiSpineFXLab/pixi-spine-fx-lab hook antigravity Stop"
+      }
+    ]
+  }
+}

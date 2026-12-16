@@ -7,3 +7,4 @@ qa-results/
 .statik/index.db
 .DS_Store
 Thumbs.db
+.atel/

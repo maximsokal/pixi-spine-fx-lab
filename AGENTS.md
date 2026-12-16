@@ -12,3 +12,11 @@ This repository is an offline PixiJS/Spine effect-editor skill, not a TypeScript
 - Confirm each effect remains in the registry and its offline editor, PNG sequence, and developer ZIP paths remain reachable. Preserve the PixiJS/Spine version contract unless an upgrade is explicitly approved.
 - Report analyzer warnings and known dynamic-reference limitations. Do not blanket-ignore source directories or remove code solely from an analyzer report.
 - For a mathematical engineering task, read [the development-only math research workflow](references/math-research/README.md) after you inspect the local contract and tests. Use it for curve interpolation, numerical precision, geometry, transforms, matrix or graph algorithms, deterministic timing, estimation, optimization, or repeated mathematical edge cases. Skip it for unrelated UI, formatting, routine documentation, and administration. Keep research sources, caches, Lean, and scientific tools out of runtime code, package dependencies, builds, and release artifacts.
+
+## Cross-checking a previous report with Atel
+
+If Atel is available, cross-check the report from a previous run against the recorded tool calls. Include the session ID, the command that actually ran, its exit code, and the verification result. Do not treat a missing record as a PASS or as proof that the command was never run. Do not publish raw logs.
+
+- Sessions: `wsl.exe -e /home/maxim/.local/bin/atel --project "/mnt/e/muse/Spine2D_curve_optimization/promo/PixiSpineFXLab/pixi-spine-fx-lab" sessions`
+- Calls: the same with `actions --session <ID>` instead of `sessions`
+- A missing exit code is `unknown`. `result_observed` does not mean success.
