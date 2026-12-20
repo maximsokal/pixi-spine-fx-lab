@@ -136,3 +136,9 @@ This repository is not affiliated with Esoteric Software or the PixiJS project.
 ## Repository architecture checks
 
 The repository includes pinned dependency-cruiser and Knip checks. See [docs/architecture-tooling.md](docs/architecture-tooling.md) for scope, commands, statik installation, known dynamic-reference limitations, baseline results, and the proposed CI rollout. These are repository-maintenance tools; they are not dependencies of the offline editor.
+
+### Export to Re-Polish (Spine 4.2)
+
+Load JSON, atlas and pages together. Select the default skin and a clip with a stationary identity root. Enable Burn and sparks. Choose FX-only for sparks over live animation, or baked for an empty setup-pose clip with no extra emitters. For baked, start after frame zero and include at least three frames. The first and last PNGs show the unfiltered pose.
+
+Bake PNG Sequence at 60 fps. Pass the downloaded ZIP directly to `spine-tool sheet-to-frames --sequence export.zip --skeleton original.json --out imported --json`. Keep the exact JSON used at capture. Use a fresh output directory. This creates a scheduled copy and loose frames for packing.
