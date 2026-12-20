@@ -145,8 +145,8 @@ Bake PNG Sequence at 60 fps. Pass the downloaded ZIP directly to `spine-tool she
 
 ### Open a Re-Polish job
 
-1. In the offline Burn editor, select all files from the job directory together via the multi-file picker. Include job.json, asset.json, asset.atlas and every PNG. Use Spine 4.2 JSON and the default skin.
+1. In the offline Burn editor, select all files from the job directory together via the multi-file picker. Include job.json, asset.json, asset.atlas and every PNG. Use Spine 4.2 JSON. Confirm the requested skin for FX-only. Baked requires default.
 2. Read the brief in the asset panel. Confirm the selected animation. The brief guides the artist and does not automatically set colors or motion.
 3. Enable Burn and sparks. Select a visible interval at 60 fps. For the local walk example, use start 60 and six frames. If an FX-only frame is empty, select another interval. No partial ZIP is downloaded.
-4. Bake and pass the ZIP back to Re-Polish with the unchanged job files. The placement includes the job asset fingerprint. The page checks local files without uploading them.
-For moving baked captures, use an identity setup root with ordered XY translation keys from time zero (linear, stepped or Spine 4.2 Bezier), no other tracks, animation enabled at 1x, and a capture inside the key interval. The last key must follow the return frame. The first and last PNGs show unfiltered poses at their actual sample times.
+4. Bake and pass the ZIP back to Re-Polish with the unchanged job files. The placement includes the job asset fingerprint and echoes the Skill jobId. The page checks local files without uploading them.
+For moving baked captures, use an identity setup root with ordered XY translation keys from time zero (linear, stepped or Spine 4.2 Bezier), only optional adjacent draw swaps or resets outside the window, animation enabled at 1x, and a capture inside the key interval. The last key must follow the return frame. The first and last PNGs show unfiltered poses at their actual sample times.

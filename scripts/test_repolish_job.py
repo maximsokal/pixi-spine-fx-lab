@@ -51,6 +51,7 @@ def verify(html, folder, output=None):
             assert meta['jobFingerprint'] == job['fingerprint']
             assert meta['animation'] == job['animation']
             assert meta['skin'] == job['skin']
+            assert meta.get('jobId') == job.get('jobId')
         if output:
             pending.value.save_as(output)
         assert not requests, requests

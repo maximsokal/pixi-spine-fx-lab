@@ -631,7 +631,7 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
   const digest = fileDigest;
   const textures = [];
   for (const [name, image] of asset.images) textures.push({name,sha256:await digest(image)});
-  return {contract:'re-polish.fx/v1', jobFingerprint:asset.job?.fingerprint, content:mode, containsSkeleton:baked,
+  return {contract:'re-polish.fx/v1', jobFingerprint:asset.job?.fingerprint, jobId:asset.job?.jobId, content:mode, containsSkeleton:baked,
     skeletonSha256:await digest(asset.skeleton), atlasSha256:await digest(asset.atlas), textures,
     skeletonName:asset.skeletonName, spine:doc.skeleton.spine, animation, skin:skin || 'default',
     size:{width:crop.width,height:crop.height}, loop:false,startFrame,endFrame:startFrame+count,
