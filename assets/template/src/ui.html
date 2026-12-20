@@ -598,16 +598,24 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
   const above = doc.slots.at(-1)?.name;
   const baked = mode === 'baked';
   const keys = clip?.bones?.[root]?.translate;
-  const moving = baked && Array.isArray(keys) && keys.length === 2 &&
+  const moving = baked && Array.isArray(keys) && keys.length >= 2 &&
     Object.keys(clip).length === 1 && Object.keys(clip.bones).length === 1 &&
     Object.keys(clip.bones[root]).length === 1 && (keys[0].time ?? 0) === 0 &&
-    keys[1].time > (startFrame+count)/BAKE_FPS &&
-    keys.every(k=>Object.keys(k).every(f=>['time','x','y'].includes(f) && Number.isFinite(k[f]))) &&
+    keys.at(-1).time > (startFrame+count)/BAKE_FPS &&
+    keys.every((k,i)=>{
+      const from=k.time ?? 0, to=keys[i+1]?.time, c=k.curve;
+      if (i && !(from > (keys[i-1].time ?? 0))) return false;
+      if (!Object.keys(k).every(f=>f==='curve'||(['time','x','y'].includes(f)&&Number.isFinite(k[f])))) return false;
+      if (c===undefined) return true;
+      if (to===undefined) return false;
+      return c==='stepped'||(Array.isArray(c)&&c.length===8&&c.every(Number.isFinite)&&
+        [0,4].every(j=>from<=c[j]&&c[j]<=c[j+2]&&c[j+2]<=to));
+    }) &&
     $('animPlay').checked && settings.animationSpeed === 1;
   if (!/^4\.2\./.test(doc.skeleton.spine) || !above || !clip || (!moving && clip.bones?.[root]) ||
-      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake two linear root keys at 1x without draw order.');
+      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake root translation keys at 1x without draw order.');
   if (baked && (startFrame === 0 || (!moving && Object.keys(clip).length) || count < 3 || settings.multiEmitters.enabled))
-    throw Error('Baked needs a positive start, setup or two linear root translation keys, at least three frames and no extra emitters.');
+    throw Error('Baked needs a positive start, setup or root translation keys, at least three frames and no extra emitters.');
   if (!$('effect').checked || (!baked && !(settings.sparks > 0))) throw Error('Enable Burn and sparks before exporting.');
   if (asset.job && (animation !== asset.job.animation || skin !== asset.job.skin)) throw Error('Select the requested job animation and skin.');
   const digest = fileDigest;
