@@ -50,6 +50,7 @@ def verify(html, folder, output=None):
             meta = json.loads(archive.read('sequence.json'))
             assert meta['jobFingerprint'] == job['fingerprint']
             assert meta['animation'] == job['animation']
+            assert meta['skin'] == job['skin']
         if output:
             pending.value.save_as(output)
         assert not requests, requests

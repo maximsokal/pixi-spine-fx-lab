@@ -356,8 +356,8 @@ async function readPolishJob(file, skeleton, atlasFile, images) {
   const doc = JSON.parse(await skeleton.text());
   if (job.spine !== doc.skeleton?.spine || !/^4\.2\.\d+$/.test(job.spine) ||
       !Object.hasOwn(doc.animations || {},job.animation) ||
-      job.skin !== 'default' || !doc.skins?.some(s=>s.name === job.skin))
-    throw Error('Job requires a matching Spine 4.2 version, animation and default skin.');
+      typeof job.skin !== 'string' || !job.skin.trim() || !doc.skins?.some(s=>s.name === job.skin))
+    throw Error('Job requires a matching Spine 4.2 version, animation and selected skin.');
   const pages = new spine.TextureAtlas(await atlasFile.text()).pages;
   const textures = [];
   for (const page of pages) {
@@ -623,7 +623,7 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
     }) &&
     $('animPlay').checked && settings.animationSpeed === 1;
   if (!/^4\.2\./.test(doc.skeleton.spine) || !above || !clip || (!moving && clip.bones?.[root]) ||
-      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake root translation keys at 1x with only adjacent swaps or resets outside the capture.');
+      (baked && skin !== 'default')) throw Error('Use a default 4.2 skin for baked mode and stationary root, or bake root translation keys at 1x with only adjacent swaps or resets outside the capture.');
   if (baked && (startFrame === 0 || (!moving && Object.keys(clip).length) || count < 3 || settings.multiEmitters.enabled))
     throw Error('Baked needs a positive start, setup or root translation keys, at least three frames and no extra emitters.');
   if (!$('effect').checked || (!baked && !(settings.sparks > 0))) throw Error('Enable Burn and sparks before exporting.');
