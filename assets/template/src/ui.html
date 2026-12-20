@@ -598,8 +598,18 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
   const above = doc.slots.at(-1)?.name;
   const baked = mode === 'baked';
   const keys = clip?.bones?.[root]?.translate;
+  const order = clip?.drawOrder ?? clip?.draworder ?? [];
+  const safeOrder = Array.isArray(order) && order.every((k,i)=>{
+    const t = k.time ?? 0, moves = k.offsets ?? [];
+    if (!Number.isFinite(t) || t < 0 || (i && t <= (order[i-1].time ?? 0)) ||
+        (t >= startFrame/BAKE_FPS && t < (startFrame+count)/BAKE_FPS) || !Array.isArray(moves)) return false;
+    if (!moves.length) return true;
+    const at = doc.slots.findIndex(s=>s.name===moves[0].slot);
+    return moves.length===1 && at>=0 && [1,-1].includes(moves[0].offset) && !!doc.slots[at+moves[0].offset];
+  });
   const moving = baked && Array.isArray(keys) && keys.length >= 2 &&
-    Object.keys(clip).length === 1 && Object.keys(clip.bones).length === 1 &&
+    safeOrder && Object.keys(clip).filter(k=>k!=='bones').every(k=>k==='drawOrder'||k==='draworder') &&
+    Object.keys(clip).length<=2 && Object.keys(clip.bones).length === 1 &&
     Object.keys(clip.bones[root]).length === 1 && (keys[0].time ?? 0) === 0 &&
     keys.at(-1).time > (startFrame+count)/BAKE_FPS &&
     keys.every((k,i)=>{
@@ -613,7 +623,7 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
     }) &&
     $('animPlay').checked && settings.animationSpeed === 1;
   if (!/^4\.2\./.test(doc.skeleton.spine) || !above || !clip || (!moving && clip.bones?.[root]) ||
-      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake root translation keys at 1x without draw order.');
+      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake root translation keys at 1x with only adjacent swaps or resets outside the capture.');
   if (baked && (startFrame === 0 || (!moving && Object.keys(clip).length) || count < 3 || settings.multiEmitters.enabled))
     throw Error('Baked needs a positive start, setup or root translation keys, at least three frames and no extra emitters.');
   if (!$('effect').checked || (!baked && !(settings.sparks > 0))) throw Error('Enable Burn and sparks before exporting.');
