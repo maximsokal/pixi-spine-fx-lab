@@ -343,7 +343,35 @@ function readVersion(bytes){if(!bytes.length)throw new Error('The skeleton file 
 async function installAsset(skeleton,atlasText,imageMap,name,binary=false,exportInfo=null){let data,version;try{data=binary?skeleton:JSON.parse(skeleton);version=binary?readVersion(skeleton):data?.skeleton?.spine;if(typeof version!=='string'||!/^4\.2\.(?:0|[1-9]\d*)$/.test(version))throw new Error('This preview requires Spine 4.2 exports. File version: '+(version||'unknown')+'.');}catch(e){setStatus(e.message,true);throw e;}const serial=++loadSerial;loading=true;renderAssetSelection();$('loading').style.display='grid';$('loading').textContent='Loading Spine export…';setPlaying(false);let newAtlas,newModel,newSources=[];try{newAtlas=new spine.TextureAtlas(atlasText);if(!newAtlas.pages.length)throw new Error('The atlas contains no texture pages.');for(const page of newAtlas.pages){const key=page.name.replace(/\\/g,'/');let blob=imageMap.get(key);if(!blob){const matches=[...imageMap.entries()].filter(([n])=>n.split('/').pop()===key.split('/').pop());if(matches.length===1)blob=matches[0][1];else if(matches.length>1)throw new Error('Ambiguous texture filename: '+page.name+'. Select the export folder files with unique page names.');}if(!blob)throw new Error('Missing atlas image: '+page.name+'. Select every image listed in the atlas.');const img=await imageFromBlob(blob);const source=new PIXI.ImageSource({resource:img,alphaMode:page.pma?'premultiplied-alpha':'premultiply-alpha-on-upload',autoGenerateMipmaps:false});newSources.push(source);page.setTexture(spine.SpineTexture.from(source));}
 const parser=binary?new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(newAtlas)):new spine.SkeletonJson(new spine.AtlasAttachmentLoader(newAtlas));const skeletonData=parser.readSkeletonData(data);newModel=new spine.Spine({skeletonData,autoUpdate:false});if(skeletonData.skins.length&&!skeletonData.defaultSkin){newModel.skeleton.setSkin(skeletonData.skins[0]);newModel.skeleton.setSlotsToSetupPose();}newModel.update(0);const b=newModel.getLocalBounds();if(!(b.width>0&&b.height>0))throw new Error('The setup pose has no visible attachments. Export a skeleton with a visible default skin.');if(serial!==loadSerial){newModel.destroy();newAtlas.dispose();newSources.forEach(x=>x.destroy());return;}
 if(multiFx){multiFx.destroy();multiFx=null;}if(fx){fx.destroy();fx=null;}if(model){subject.removeChild(model);model.destroy();}if(atlas)atlas.dispose();textureSources.forEach(x=>x.destroy());atlas=newAtlas;textureSources=newSources;model=newModel;subject.addChild(model);$('animation').replaceChildren();const setup=document.createElement('option');setup.value='';setup.textContent='Setup pose';$('animation').append(setup);for(const anim of skeletonData.animations){const o=document.createElement('option');o.value=anim.name;o.textContent=anim.name;$('animation').append(o);}if(skeletonData.animations.length)$('animation').value=skeletonData.animations.some(x=>x.name==='idle')?'idle':skeletonData.animations[0].name;$('skin').replaceChildren();for(const skin of skeletonData.skins){const o=document.createElement('option');o.value=skin.name;o.textContent=skin.name;$('skin').append(o);}if(skeletonData.skins.length){$('skin').value=skeletonData.skins.some(x=>x.name==='default')?'default':skeletonData.skins[0].name;model.skeleton.setSkinByName($('skin').value);model.skeleton.setSlotsToSetupPose();}$('skin').disabled=!skeletonData.skins.length;setAnimation();loadedAsset=exportInfo||{skeletonName:binary?'skeleton.skel':'skeleton.json',atlasName:'skeleton.atlas',skeleton:new Blob([binary?skeleton:skeleton],{type:binary?'application/octet-stream':'application/json'}),atlas:new Blob([atlasText],{type:'application/octet-stream'}),images:new Map(imageMap)};loadedAsset.version=version;fx=SpineBurnFx.createBurnTransition({PIXI,spine,app,host:subject,model,settings:{...cfg,reverse:$('reverse').checked},bounds:frameBox});fx.setProgress(progress);multiFx=FxEmitterRuntime.createEmitterLayers({PIXI,app,host:subject,model,settings:cfg.multiEmitters,bounds:frameBox});multiFx.seek(inverseEase(progress)*cfg.duration);filter=fx.filter;setProgress(progress);updateCenterHandle();updateEmitterHandles();$('assetName').textContent=name;setStatus('Loaded '+name+' · Spine '+version+' · '+newAtlas.pages.length+' atlas page'+(newAtlas.pages.length===1?'':'s')+' · '+skeletonData.animations.length+' animations');particles=[];maskAge=1;}catch(e){if(newModel&&newModel!==model)newModel.destroy();if(newAtlas&&newAtlas!==atlas)newAtlas.dispose();newSources.filter(x=>!textureSources.includes(x)).forEach(x=>x.destroy());setStatus(e.message,true);throw e;}finally{if(serial===loadSerial){loading=false;renderAssetSelection();$('loading').style.display='none';}}}
-async function loadFiles(files){if(loading||rendererBusy||bakeBusy){assetMessage('The preview is busy. Try again when it finishes.',true);return false;}const list=Array.from(files);const skeletons=list.filter(f=>/\.(json|skel)$/i.test(f.name)),atlases=list.filter(f=>/\.atlas$/i.test(f.name));if(skeletons.length!==1||atlases.length!==1){assetMessage('Select exactly one .json or .skel, one .atlas, and all atlas images. .spine editor projects must be exported first.',true);return false;}const images=new Map();for(const f of list.filter(f=>/\.(png|webp|jpe?g)$/i.test(f.name))){if(images.has(f.name)){assetMessage('Duplicate texture filename: '+f.name+'.',true);return false;}images.set(f.name,f);}try{const skel=skeletons[0],binary=/\.skel$/i.test(skel.name);const data=binary?new Uint8Array(await skel.arrayBuffer()):await skel.text(),atlasText=await atlases[0].text();if(loading||rendererBusy||bakeBusy){assetMessage('The preview is busy. Try again when it finishes.',true);return false;}await installAsset(data,atlasText,images,skel.name,binary,{skeletonName:skel.name,atlasName:atlases[0].name,skeleton:skel,atlas:atlases[0],images:new Map(images)});selectedSkeleton=skel;selectedAtlas=atlases[0];selectedImages=new Map(images);renderAssetSelection();assetMessage('Loaded '+skel.name+' into the preview.');return true;}catch(e){assetMessage(e.message,true);return false;}}
+async function fileDigest(blob) {
+  const bytes = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  return Array.from(new Uint8Array(bytes), n=>n.toString(16).padStart(2,'0')).join('');
+}
+
+async function readPolishJob(file, skeleton, atlasFile, images) {
+  const job = JSON.parse(await file.text());
+  if (job.contract !== 're-polish.job/v1' || job.skeleton !== skeleton.name ||
+      job.atlas !== atlasFile.name || !/\.json$/i.test(skeleton.name) ||
+      typeof job.brief !== 'string' || !job.brief.trim()) throw Error('Invalid Re-Polish 4.2 JSON job.');
+  const doc = JSON.parse(await skeleton.text());
+  if (job.spine !== doc.skeleton?.spine || !/^4\.2\.\d+$/.test(job.spine) ||
+      !Object.hasOwn(doc.animations || {},job.animation) ||
+      job.skin !== 'default' || !doc.skins?.some(s=>s.name === job.skin))
+    throw Error('Job requires a matching Spine 4.2 version, animation and default skin.');
+  const pages = new spine.TextureAtlas(await atlasFile.text()).pages;
+  const textures = [];
+  for (const page of pages) {
+    const image = images.get(page.name);
+    if (!image) throw Error('Missing job page: '+page.name);
+    textures.push({name:page.name,sha256:await fileDigest(image)});
+  }
+  const assets = {skeletonSha256:await fileDigest(skeleton),atlasSha256:await fileDigest(atlasFile),textures};
+  if (images.size !== pages.length || JSON.stringify(assets) !== JSON.stringify(job.assets) ||
+      await fileDigest(new Blob([JSON.stringify(assets)])) !== job.fingerprint)
+    throw Error('Job revision mismatch. Select the original JSON, atlas and PNGs.');
+  return job;
+}
+async function loadFiles(files){if(loading||rendererBusy||bakeBusy){assetMessage('The preview is busy. Try again when it finishes.',true);return false;}const list=Array.from(files),jobs=list.filter(f=>f.name==='job.json');const skeletons=list.filter(f=>f.name!=='job.json' && /\.(json|skel)$/i.test(f.name)),atlases=list.filter(f=>/\.atlas$/i.test(f.name));if(jobs.length>1||skeletons.length!==1||atlases.length!==1){assetMessage('Select exactly one .json or .skel, one .atlas, and all atlas images. .spine editor projects must be exported first.',true);return false;}const images=new Map();for(const f of list.filter(f=>/\.(png|webp|jpe?g)$/i.test(f.name))){if(images.has(f.name)){assetMessage('Duplicate texture filename: '+f.name+'.',true);return false;}images.set(f.name,f);}try{const skel=skeletons[0],binary=/\.skel$/i.test(skel.name);const job=jobs.length?await readPolishJob(jobs[0],skel,atlases[0],images):null;const data=binary?new Uint8Array(await skel.arrayBuffer()):await skel.text(),atlasText=await atlases[0].text();if(loading||rendererBusy||bakeBusy){assetMessage('The preview is busy. Try again when it finishes.',true);return false;}await installAsset(data,atlasText,images,skel.name,binary,{skeletonName:skel.name,atlasName:atlases[0].name,skeleton:skel,atlas:atlases[0],images:new Map(images),job});if(job){$('skin').value=job.skin;setSkin();$('animation').value=job.animation;setAnimation();$('handoffMode').value='fx-only';}selectedSkeleton=skel;selectedAtlas=atlases[0];selectedImages=new Map(images);renderAssetSelection();assetMessage(job ? job.animation+' / '+job.skin+' — '+job.brief : 'Loaded '+skel.name+' into the preview.');return true;}catch(e){assetMessage(e.message,true);return false;}}
 async function loadSample(){if(loading||rendererBusy||bakeBusy)return;const data=JSON.parse($('sampleData').textContent);const images=new Map(Object.entries(data.images).map(([name,b64])=>[name,new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/png'})]));const skeletonText=JSON.stringify(data.skeleton);await installAsset(skeletonText,data.atlas,images,data.label+' · built-in sample',false,{skeletonName:data.skeletonName,atlasName:data.atlasName,skeleton:new Blob([skeletonText],{type:'application/json'}),atlas:new Blob([data.atlas],{type:'text/plain'}),images:new Map(images)});}
 $('load').onclick=()=>{$('assetPanel').open=true;$('assetPanel').scrollIntoView({block:'nearest'});$('skeletonFile').focus({preventScroll:true});};$('selectAll').onclick=()=>$('files').click();$('files').onchange=()=>{loadFiles($('files').files);$('files').value='';};$('sample').onclick=()=>loadSample().catch(()=>{});$('animation').onchange=setAnimation;$('skin').onchange=setSkin;$('background').onchange=()=>{$('viewport').classList.toggle('checker',$('background').value==='checker');$('viewport').style.backgroundColor=$('background').value==='checker'?'':$('background').value;};$('play').onclick=()=>{
  if(playing){setPlaying(false);return;}
@@ -574,11 +602,11 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
   if (baked && (startFrame === 0 || Object.keys(clip).length || count < 3 || settings.multiEmitters.enabled))
     throw Error('A fixed handoff needs a positive start, an empty setup-pose clip, at least three frames and no extra emitters.');
   if (!$('effect').checked || (!baked && !(settings.sparks > 0))) throw Error('Enable Burn and sparks before exporting.');
-  const digest = async blob => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),
-    n=>n.toString(16).padStart(2,'0')).join('');
+  if (asset.job && (animation !== asset.job.animation || skin !== asset.job.skin)) throw Error('Select the requested job animation and skin.');
+  const digest = fileDigest;
   const textures = [];
   for (const [name, image] of asset.images) textures.push({name,sha256:await digest(image)});
-  return {contract:'re-polish.fx/v1', content:mode, containsSkeleton:baked,
+  return {contract:'re-polish.fx/v1', jobFingerprint:asset.job?.fingerprint, content:mode, containsSkeleton:baked,
     skeletonSha256:await digest(asset.skeleton), atlasSha256:await digest(asset.atlas), textures,
     skeletonName:asset.skeletonName, spine:doc.skeleton.spine, animation, skin:skin || 'default',
     size:{width:crop.width,height:crop.height}, loop:false,startFrame,endFrame:startFrame+count,
@@ -639,6 +667,11 @@ async function bakeSequence() {
       settings:settings.multiEmitters,bounds,worldOffset:{x:-crop.x,y:-crop.y}});
     target = PIXI.RenderTexture.create({ width: crop.width, height: crop.height, resolution: 1, antialias: false });
     if (backend === 'webgpu') gpuReadback = createGpuBakeReadback(target);
+    // Emitters sample model.worldTransform during the first seek. The FX-only
+    // capture hides the host, so prime its transform before advancing time.
+    if (handoff?.content === 'fx-only') {
+      app.renderer.render({container:root,target,clear:true,clearColor:[0,0,0,0]});
+    }
     const entries = [];
     let totalBytes = 0;
     for (let index = 0; index < count; index++) {
@@ -667,6 +700,15 @@ async function bakeSequence() {
       for (const child of hidden) child.renderable = true;
       if (edge) host.filters = filters;
       pngCanvas = gpuReadback ? await gpuReadback.read() : extractWebGlBakeCanvas(target);
+      if (handoff) {
+        const pixels = pngCanvas.getContext('2d').getImageData(0,0,crop.width,crop.height).data;
+        let visible = false, transparent = false;
+        for (let i=3; i<pixels.length && !(visible && transparent); i+=4) {
+          visible ||= pixels[i] > 0;
+          transparent ||= pixels[i] < 255;
+        }
+        if (!visible || !transparent) throw Error('Frame '+(index+first)+' needs visible pixels and transparency. Adjust the capture interval or effect.');
+      }
       const png = await canvasPng(pngCanvas);
       if (!gpuReadback) pngCanvas.width = pngCanvas.height = 1;
       pngCanvas = null;

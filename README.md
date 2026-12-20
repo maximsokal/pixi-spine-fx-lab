@@ -142,3 +142,10 @@ The repository includes pinned dependency-cruiser and Knip checks. See [docs/arc
 Load JSON, atlas and pages together. Select the default skin and a clip with a stationary identity root. Enable Burn and sparks. Choose FX-only for sparks over live animation, or baked for an empty setup-pose clip with no extra emitters. For baked, start after frame zero and include at least three frames. The first and last PNGs show the unfiltered pose.
 
 Bake PNG Sequence at 60 fps. Pass the downloaded ZIP directly to `spine-tool sheet-to-frames --sequence export.zip --skeleton original.json --out imported --json`. Keep the exact JSON used at capture. Use a fresh output directory. This creates a scheduled copy and loose frames for packing.
+
+### Open a Re-Polish job
+
+1. In the offline Burn editor, select all files from the job directory together via the multi-file picker. Include job.json, asset.json, asset.atlas and every PNG. Use Spine 4.2 JSON and the default skin.
+2. Read the brief in the asset panel. Confirm the selected animation. The brief guides the artist and does not automatically set colors or motion.
+3. Enable Burn and sparks. Select a visible interval at 60 fps. For the local walk example, use start 60 and six frames. If an FX-only frame is empty, select another interval. No partial ZIP is downloaded.
+4. Bake and pass the ZIP back to Re-Polish with the unchanged job files. The placement includes the job asset fingerprint. The page checks local files without uploading them.

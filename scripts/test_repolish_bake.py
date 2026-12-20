@@ -20,8 +20,16 @@ def check(html, source):
         for mode, clip in [('fx-only','idle'),('baked','handoff')]:
             page.select_option('#animation', clip)
             page.select_option('#handoffMode',mode)
+            start = 60 if mode == 'fx-only' else 15
             page.fill('#handoffStart','15')
             page.fill('#bakeFrames','6')
+            if mode == 'fx-only':
+                downloads = []
+                page.on('download', lambda download: downloads.append(download))
+                page.click('#bakeStart')
+                page.wait_for_function("document.querySelector('#bakeMessage').textContent.includes('Frame 15 needs visible pixels')", timeout=5000)
+                assert not downloads
+                page.fill('#handoffStart',str(start))
             try:
                 with page.expect_download(timeout=45000) as pending:
                     page.click('#bakeStart')
@@ -34,7 +42,7 @@ def check(html, source):
                 meta = json.loads(archive.read('sequence.json'))
                 assert meta['skeletonSha256'] == hashlib.sha256(source.read_bytes()).hexdigest()
                 assert meta['animation'] == clip and meta['content'] == mode
-                assert meta['startFrame'] == 15 and meta['endFrame'] == 21
+                assert meta['startFrame'] == start and meta['endFrame'] == start+6
                 frames = [archive.read(f'frames/frame_{n:05d}.png') for n in range(6)]
                 assert len(set(frames)) > 1
                 if mode == 'baked':
