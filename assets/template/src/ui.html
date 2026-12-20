@@ -597,10 +597,17 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
   const root = doc.bones[0].name, clip = doc.animations[animation];
   const above = doc.slots.at(-1)?.name;
   const baked = mode === 'baked';
-  if (!/^4\.2\./.test(doc.skeleton.spine) || !above || !clip || clip.bones?.[root] ||
-      (skin && skin !== 'default')) throw Error('Use a default skin, stationary root and named 4.2 clip.');
-  if (baked && (startFrame === 0 || Object.keys(clip).length || count < 3 || settings.multiEmitters.enabled))
-    throw Error('A fixed handoff needs a positive start, an empty setup-pose clip, at least three frames and no extra emitters.');
+  const keys = clip?.bones?.[root]?.translate;
+  const moving = baked && Array.isArray(keys) && keys.length === 2 &&
+    Object.keys(clip).length === 1 && Object.keys(clip.bones).length === 1 &&
+    Object.keys(clip.bones[root]).length === 1 && (keys[0].time ?? 0) === 0 &&
+    keys[1].time > (startFrame+count)/BAKE_FPS &&
+    keys.every(k=>Object.keys(k).every(f=>['time','x','y'].includes(f) && Number.isFinite(k[f]))) &&
+    $('animPlay').checked && settings.animationSpeed === 1;
+  if (!/^4\.2\./.test(doc.skeleton.spine) || !above || !clip || (!moving && clip.bones?.[root]) ||
+      (skin && skin !== 'default')) throw Error('Use a default 4.2 skin and stationary root, or bake two linear root keys at 1x without draw order.');
+  if (baked && (startFrame === 0 || (!moving && Object.keys(clip).length) || count < 3 || settings.multiEmitters.enabled))
+    throw Error('Baked needs a positive start, setup or two linear root translation keys, at least three frames and no extra emitters.');
   if (!$('effect').checked || (!baked && !(settings.sparks > 0))) throw Error('Enable Burn and sparks before exporting.');
   if (asset.job && (animation !== asset.job.animation || skin !== asset.job.skin)) throw Error('Select the requested job animation and skin.');
   const digest = fileDigest;
@@ -613,7 +620,7 @@ async function handoffSettings(mode, animation, skin, transform, crop, count, se
     space:'world',anchor:root,pivot:{origin:'top-left',x:transform.x,y:transform.y},
     pixelsPerUnit:transform.scaleX, position:{x:0,y:0},rotation:0,axes:'x-right-y-up',units:'px',
     alpha:'straight',blend:'normal',slot:'burn_fx',above,
-    ...(baked ? {handoff:{pose:'setup',layer:'skeleton',entryFrame:startFrame,returnFrame:startFrame+count,
+    ...(baked ? {handoff:{pose:moving?'root-translate':'setup',layer:'skeleton',entryFrame:startFrame,returnFrame:startFrame+count,
       boundaryFrames:[0,count-1],capture:'modelTransform'}} : {})};
 }
 
@@ -648,7 +655,7 @@ async function bakeSequence() {
   app.stop();
   try {
     const handoff = await handoffSettings($('handoffMode').value,animation,skin,transform,crop,count,settings);
-    const first = handoff?.content === 'fx-only' ? handoff.startFrame : 0;
+    const first = handoff?.content === 'fx-only' || handoff?.handoff?.pose === 'root-translate' ? handoff.startFrame : 0;
     root = new PIXI.Container();
     const host = new PIXI.Container();
     root.addChild(host);

@@ -149,3 +149,4 @@ Bake PNG Sequence at 60 fps. Pass the downloaded ZIP directly to `spine-tool she
 2. Read the brief in the asset panel. Confirm the selected animation. The brief guides the artist and does not automatically set colors or motion.
 3. Enable Burn and sparks. Select a visible interval at 60 fps. For the local walk example, use start 60 and six frames. If an FX-only frame is empty, select another interval. No partial ZIP is downloaded.
 4. Bake and pass the ZIP back to Re-Polish with the unchanged job files. The placement includes the job asset fingerprint. The page checks local files without uploading them.
+For moving baked captures, use an identity setup root with exactly two linear XY translation keys, no other tracks, animation enabled at 1x, and a capture inside the key interval. The last key must follow the return frame. The first and last PNGs show unfiltered poses at their actual sample times.
